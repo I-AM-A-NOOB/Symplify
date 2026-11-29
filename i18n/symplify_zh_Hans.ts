@@ -4,48 +4,47 @@
 <context>
     <name>CalculatorPage</name>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="199"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="423"/>
         <source>Calculator</source>
         <translation>计算器</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="242"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="466"/>
         <source>Calculate</source>
         <translation>计算</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="309"/>
-        <location filename="../qml/pages/CalculatorPage.qml" line="311"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="533"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="535"/>
         <source>Clear input</source>
         <translation>清除输入</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="506"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="831"/>
         <source>Result</source>
         <translation>结果</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="510"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="835"/>
         <source>Plot</source>
         <translation>绘图</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="269"/>
-        <location filename="../qml/pages/CalculatorPage.qml" line="272"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="493"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="496"/>
         <source>Examples</source>
         <translation>示例</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="213"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="437"/>
         <source>Code</source>
         <translation>公式模式</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="217"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="441"/>
         <source>Assign</source>
         <translation>赋值模式</translation>
     </message>
-
 </context>
 <context>
     <name>CommandBar</name>
@@ -54,47 +53,70 @@
         <source>More</source>
         <translation>更多</translation>
     </message>
-
 </context>
 <context>
     <name>HistoryCard</name>
     <message>
-        <location filename="../qml/components/HistoryCard.qml" line="225"/>
-        <location filename="../qml/components/HistoryCard.qml" line="487"/>
         <source>Send to input</source>
-        <translation>发送到输入框</translation>
+        <translation type="vanished">发送到输入框</translation>
     </message>
     <message>
-        <location filename="../qml/components/HistoryCard.qml" line="505"/>
         <source>Send result to input</source>
-        <translation>发送结果到输入框</translation>
+        <translation type="vanished">发送结果到输入框</translation>
     </message>
     <message>
-        <location filename="../qml/components/HistoryCard.qml" line="498"/>
         <source>Send normalized input</source>
-        <translation>发送规范化输入</translation>
+        <translation type="vanished">发送规范化输入</translation>
     </message>
     <message>
-        <location filename="../qml/components/HistoryCard.qml" line="516"/>
         <source>Copy value</source>
-        <translation>复制值</translation>
+        <translation type="vanished">复制值</translation>
     </message>
     <message>
-        <location filename="../qml/components/HistoryCard.qml" line="516"/>
+        <location filename="../qml/components/HistoryCard.qml" line="230"/>
+        <location filename="../qml/components/HistoryCard.qml" line="487"/>
+        <source>Recalculate</source>
+        <translation>重新计算</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/HistoryCard.qml" line="499"/>
+        <source>Send result to</source>
+        <translation>发送结果到</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/HistoryCard.qml" line="501"/>
+        <source>Calculator</source>
+        <translation>计算器</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/HistoryCard.qml" line="507"/>
+        <source>Assign</source>
+        <translation>赋值模式</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/HistoryCard.qml" line="513"/>
+        <source>Print</source>
+        <translation>打印</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/HistoryCard.qml" line="525"/>
+        <source>Copy original</source>
+        <translation>复制原式</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/HistoryCard.qml" line="529"/>
         <source>Copy result</source>
         <translation>复制结果</translation>
     </message>
     <message>
-        <location filename="../qml/components/HistoryCard.qml" line="521"/>
+        <location filename="../qml/components/HistoryCard.qml" line="534"/>
         <source>Copy LaTeX</source>
         <translation>复制 LaTeX</translation>
     </message>
     <message>
-        <location filename="../qml/components/HistoryCard.qml" line="526"/>
         <source>Copy expression</source>
-        <translation>复制表达式</translation>
+        <translation type="vanished">复制表达式</translation>
     </message>
-
 </context>
 <context>
     <name>HistoryPage</name>
@@ -133,102 +155,100 @@
         <source>Clear history</source>
         <translation>清空历史记录</translation>
     </message>
-
 </context>
 <context>
     <name>InputPane</name>
     <message>
-        <location filename="../qml/components/InputPane.qml" line="300"/>
+        <location filename="../qml/components/InputPane.qml" line="315"/>
         <source>Enter expression...</source>
         <translation>输入表达式……</translation>
     </message>
     <message>
-        <location filename="../qml/components/InputPane.qml" line="357"/>
+        <location filename="../qml/components/InputPane.qml" line="385"/>
         <source>name</source>
         <translation>变量名</translation>
     </message>
     <message>
-        <location filename="../qml/components/InputPane.qml" line="423"/>
+        <location filename="../qml/components/InputPane.qml" line="451"/>
         <source>expression</source>
         <translation>表达式</translation>
     </message>
-
 </context>
 <context>
     <name>KeyboardPanel</name>
     <message>
-        <location filename="../qml/components/KeyboardPanel.qml" line="76"/>
+        <location filename="../qml/components/KeyboardPanel.qml" line="118"/>
         <source>Shift</source>
         <translation>切换大小写</translation>
     </message>
     <message>
-        <location filename="../qml/components/KeyboardPanel.qml" line="96"/>
+        <location filename="../qml/components/KeyboardPanel.qml" line="138"/>
         <source>Move cursor left</source>
         <translation>向左移动光标</translation>
     </message>
     <message>
-        <location filename="../qml/components/KeyboardPanel.qml" line="111"/>
+        <location filename="../qml/components/KeyboardPanel.qml" line="153"/>
         <source>Move cursor right</source>
         <translation>向右移动光标</translation>
     </message>
     <message>
-        <location filename="../qml/components/KeyboardPanel.qml" line="131"/>
+        <location filename="../qml/components/KeyboardPanel.qml" line="173"/>
         <source>Undo</source>
         <translation>撤销</translation>
     </message>
     <message>
-        <location filename="../qml/components/KeyboardPanel.qml" line="146"/>
+        <location filename="../qml/components/KeyboardPanel.qml" line="188"/>
         <source>Redo</source>
         <translation>重做</translation>
     </message>
     <message>
-        <location filename="../qml/components/KeyboardPanel.qml" line="163"/>
+        <location filename="../qml/components/KeyboardPanel.qml" line="205"/>
         <source>Backspace</source>
         <translation>退格</translation>
     </message>
     <message>
-        <location filename="../qml/components/KeyboardPanel.qml" line="183"/>
+        <location filename="../qml/components/KeyboardPanel.qml" line="225"/>
         <source>Expand keyboard</source>
         <translation>展开键盘</translation>
     </message>
     <message>
-        <location filename="../qml/components/KeyboardPanel.qml" line="184"/>
+        <location filename="../qml/components/KeyboardPanel.qml" line="226"/>
         <source>Collapse keyboard</source>
         <translation>收起键盘</translation>
     </message>
-
 </context>
 <context>
     <name>LogPage</name>
     <message>
-        <location filename="../qml/pages/LogPage.qml" line="131"/>
+        <location filename="../qml/pages/LogPage.qml" line="147"/>
         <source>Log</source>
         <translation>日志</translation>
     </message>
     <message>
-        <location filename="../qml/pages/LogPage.qml" line="140"/>
+        <location filename="../qml/pages/LogPage.qml" line="179"/>
         <source>Copy log</source>
         <translation>复制日志</translation>
     </message>
     <message>
-        <location filename="../qml/pages/LogPage.qml" line="147"/>
+        <location filename="../qml/pages/LogPage.qml" line="186"/>
         <source>Clear log</source>
         <translation>清空日志</translation>
     </message>
     <message>
-        <location filename="../qml/pages/LogPage.qml" line="160"/>
+        <location filename="../qml/pages/LogPage.qml" line="199"/>
         <source>Log is empty.</source>
         <translation>还没有日志哦。</translation>
     </message>
-
     <message>
-        <location filename="../qml/pages/LogPage.qml" line="154"/>
+        <location filename="../qml/pages/LogPage.qml" line="158"/>
         <source>Select all</source>
+        <extracomment>A touch path that does not depend on a precise long-press: select everything, then copy it. Both actions are in the bar, so a touch reader never needs a drag gesture to get text out.</extracomment>
         <translation>全选</translation>
     </message>
     <message>
-        <location filename="../qml/pages/LogPage.qml" line="165"/>
+        <location filename="../qml/pages/LogPage.qml" line="171"/>
         <source>Copy selection</source>
+        <extracomment>The selected rich text as plain text. `TextEdit.copy` is the control&apos;s own selection, so a touch long-press selection works the same way as a mouse drag, and the action is reachable in the bar.</extracomment>
         <translation>复制选中内容</translation>
     </message>
 </context>
@@ -240,27 +260,32 @@
         <translation>Symplify</translation>
     </message>
     <message>
-        <location filename="../qml/MainWindow.qml" line="483"/>
+        <location filename="../qml/MainWindow.qml" line="486"/>
         <source>Calculator</source>
         <translation>计算器</translation>
     </message>
     <message>
-        <location filename="../qml/MainWindow.qml" line="488"/>
+        <location filename="../qml/MainWindow.qml" line="491"/>
         <source>Variables</source>
         <translation>变量</translation>
     </message>
     <message>
-        <location filename="../qml/MainWindow.qml" line="493"/>
+        <location filename="../qml/MainWindow.qml" line="496"/>
         <source>History</source>
         <translation>历史记录</translation>
     </message>
     <message>
-        <location filename="../qml/MainWindow.qml" line="498"/>
+        <location filename="../qml/MainWindow.qml" line="501"/>
+        <source>Print</source>
+        <translation>打印</translation>
+    </message>
+    <message>
+        <location filename="../qml/MainWindow.qml" line="506"/>
         <source>Log</source>
         <translation>日志</translation>
     </message>
     <message>
-        <location filename="../qml/MainWindow.qml" line="504"/>
+        <location filename="../qml/MainWindow.qml" line="512"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
@@ -279,34 +304,215 @@
         <source>Keyboard could not be loaded</source>
         <translation>键盘无法加载</translation>
     </message>
-
 </context>
 <context>
     <name>PlotPane</name>
     <message>
-        <location filename="../qml/components/PlotPane.qml" line="52"/>
+        <location filename="../qml/components/PlotPane.qml" line="44"/>
         <source>Plot</source>
         <translation>绘图</translation>
     </message>
     <message>
-        <location filename="../qml/components/PlotPane.qml" line="67"/>
-        <location filename="../qml/components/PlotPane.qml" line="68"/>
+        <location filename="../qml/components/PlotPane.qml" line="59"/>
+        <location filename="../qml/components/PlotPane.qml" line="60"/>
         <source>Reset plot view</source>
         <translation>重置视图</translation>
     </message>
     <message>
-        <location filename="../qml/components/PlotPane.qml" line="80"/>
-        <location filename="../qml/components/PlotPane.qml" line="81"/>
+        <location filename="../qml/components/PlotPane.qml" line="72"/>
+        <location filename="../qml/components/PlotPane.qml" line="73"/>
         <source>Zoom out</source>
         <translation>缩小</translation>
     </message>
     <message>
-        <location filename="../qml/components/PlotPane.qml" line="95"/>
-        <location filename="../qml/components/PlotPane.qml" line="96"/>
+        <location filename="../qml/components/PlotPane.qml" line="87"/>
+        <location filename="../qml/components/PlotPane.qml" line="88"/>
         <source>Zoom in</source>
         <translation>放大</translation>
     </message>
-
+</context>
+<context>
+    <name>PrintOptionsDialog</name>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="19"/>
+        <source>Advanced print options</source>
+        <translation>高级打印选项</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="45"/>
+        <source>Source form</source>
+        <translation>源码格式</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="60"/>
+        <source>Assignment target</source>
+        <translation>赋值目标</translation>
+    </message>
+    <message>
+        <source>empty = expression only</source>
+        <translation type="vanished">留空 = 仅表达式</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="74"/>
+        <source>Precision</source>
+        <translation>精度</translation>
+    </message>
+    <message>
+        <source>blank = printer default</source>
+        <translation type="vanished">留空 = 打印机默认</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="69"/>
+        <source>Target variable; leave empty for expression only</source>
+        <translation>赋值目标变量；留空则只输出表达式</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="90"/>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="94"/>
+        <source>Default</source>
+        <extracomment>0 is the printer&apos;s own precision (17 for most, 15 for R/Mathematica, 9 for GLSL). The explicit range is 1..50.</extracomment>
+        <translation>默认</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="106"/>
+        <source>Error on unsupported constructs</source>
+        <translation>遇到不支持的结构时报错</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="113"/>
+        <source>Use fully qualified module names</source>
+        <translation>使用完整模块名</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="120"/>
+        <source>Contract matrices</source>
+        <translation>矩阵收缩</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="127"/>
+        <source>Requires gradient</source>
+        <translation>需要梯度</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="135"/>
+        <source>torch dtype (default torch.float64)</source>
+        <translation>torch 数据类型（默认 torch.float64）</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="142"/>
+        <source>Auto assert</source>
+        <translation>自动断言</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="149"/>
+        <source>Auto declare</source>
+        <translation>自动声明</translation>
+    </message>
+</context>
+<context>
+    <name>PrintPage</name>
+    <message>
+        <source>Export the current result as source code. The output is an expression or one assignment line; headers, program units and imports are not added.</source>
+        <translation type="vanished">将当前结果导出为源代码。输出为表达式或一条赋值语句；不会自动添加头文件、程序单元或导入语句。</translation>
+    </message>
+    <message>
+        <source>No result to export. Calculate an expression in the Calculator first.</source>
+        <translation type="vanished">没有可导出的结果。请先在计算器中计算一个表达式。</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation type="vanished">格式</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation type="vanished">刷新</translation>
+    </message>
+    <message>
+        <source>Code format</source>
+        <translation type="vanished">代码格式</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="331"/>
+        <source>Language</source>
+        <translation>语言</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="345"/>
+        <source>Version</source>
+        <translation>版本</translation>
+    </message>
+    <message>
+        <source>Source form</source>
+        <translation type="vanished">源码格式</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="314"/>
+        <source>Convert</source>
+        <translation>转换</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="318"/>
+        <source>Convert expression</source>
+        <translation>转换表达式</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="355"/>
+        <location filename="../qml/pages/PrintPage.qml" line="356"/>
+        <source>Advanced options</source>
+        <translation>高级选项</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="379"/>
+        <source>The expression from the Calculator will appear here unless this field has content.</source>
+        <translation>计算器页面的表达式将同步显示在这里，除非有内容占据</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="424"/>
+        <location filename="../qml/pages/PrintPage.qml" line="493"/>
+        <source>Converting…</source>
+        <translation>正在转换…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="426"/>
+        <source>Failed</source>
+        <translation>失败</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="427"/>
+        <source>Ready</source>
+        <translation>就绪</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="446"/>
+        <location filename="../qml/pages/PrintPage.qml" line="447"/>
+        <source>Copy code</source>
+        <translation>复制代码</translation>
+    </message>
+    <message>
+        <source>Expression</source>
+        <translation type="vanished">原式</translation>
+    </message>
+    <message>
+        <source>Converted result</source>
+        <translation type="vanished">转换结果</translation>
+    </message>
+    <message>
+        <source>Generating code…</source>
+        <translation type="vanished">正在生成代码…</translation>
+    </message>
+    <message>
+        <source>Preparing the result…</source>
+        <translation type="vanished">正在准备结果…</translation>
+    </message>
+    <message>
+        <source>No code yet.</source>
+        <translation type="vanished">尚无代码。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="305"/>
+        <source>Print</source>
+        <translation>打印</translation>
+    </message>
 </context>
 <context>
     <name>ResultPane</name>
@@ -332,29 +538,33 @@
         <translation>后端：就绪</translation>
     </message>
     <message>
+        <location filename="../qml/components/ResultPane.qml" line="141"/>
         <location filename="../qml/components/ResultPane.qml" line="142"/>
-        <location filename="../qml/components/ResultPane.qml" line="143"/>
         <source>Cancel calculation</source>
         <translation>取消计算</translation>
     </message>
     <message>
+        <location filename="../qml/components/ResultPane.qml" line="154"/>
         <location filename="../qml/components/ResultPane.qml" line="155"/>
-        <location filename="../qml/components/ResultPane.qml" line="156"/>
         <source>Copy result</source>
         <translation>复制结果</translation>
     </message>
     <message>
+        <location filename="../qml/components/ResultPane.qml" line="166"/>
         <location filename="../qml/components/ResultPane.qml" line="167"/>
-        <location filename="../qml/components/ResultPane.qml" line="168"/>
         <source>Copy LaTeX</source>
         <translation>复制 LaTeX</translation>
     </message>
     <message>
-        <location filename="../qml/components/ResultPane.qml" line="224"/>
+        <location filename="../qml/components/ResultPane.qml" line="223"/>
         <source>Press Ctrl+Return to calculate</source>
         <translation>按下 Ctrl+Return 执行计算</translation>
     </message>
-
+    <message>
+        <location filename="../qml/components/ResultPane.qml" line="244"/>
+        <source>Formula too long to typeset; showing the result text above.</source>
+        <translation>公式过长，无法排版；上方仅显示结果文本。</translation>
+    </message>
 </context>
 <context>
     <name>SearchBar</name>
@@ -363,7 +573,6 @@
         <source>Search...</source>
         <translation>搜索……</translation>
     </message>
-
 </context>
 <context>
     <name>SettingsAboutSection</name>
@@ -398,7 +607,6 @@
         <source>GPLv3</source>
         <translation>GPLv3</translation>
     </message>
-
 </context>
 <context>
     <name>SettingsFileSection</name>
@@ -438,7 +646,6 @@
         <source>Every setting, including the remembered window geometry, goes back to its default. This cannot be undone.</source>
         <translation>包括记住的窗口大小和位置在内的所有设置都将恢复默认值，且无法撤销。</translation>
     </message>
-
 </context>
 <context>
     <name>SettingsInterfaceSection</name>
@@ -586,14 +793,13 @@
     </message>
     <message>
         <source>Reset to default</source>
-        <translation>重置此设置</translation>
+        <translation type="vanished">重置此设置</translation>
     </message>
     <message>
         <location filename="../qml/components/SettingsInterfaceSection.qml" line="242"/>
         <source>Forget the saved geometry and let the system place the window.</source>
         <translation>清空窗口记忆并让系统决定窗口位置。</translation>
     </message>
-
 </context>
 <context>
     <name>SettingsLanguageSection</name>
@@ -618,7 +824,6 @@
         <source>System default</source>
         <translation>系统默认语言</translation>
     </message>
-
 </context>
 <context>
     <name>SettingsPage</name>
@@ -627,7 +832,6 @@
         <source>Settings</source>
         <translation>设置</translation>
     </message>
-
 </context>
 <context>
     <name>SettingsParserSection</name>
@@ -712,7 +916,6 @@
         <source>Read x! as factorial(x).</source>
         <translation>将 x! 读作 factorial(x)。</translation>
     </message>
-
 </context>
 <context>
     <name>SettingsWorkspaceSection</name>
@@ -874,182 +1077,191 @@
         <translation>例如：#ff6b6b, #ff9f43, #ffd93d</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="231"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="226"/>
+        <source>Indent rainbow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="227"/>
+        <source>Tint each indentation level. Useful when a nested, Lisp-style expression spans several lines.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="245"/>
         <source>Code font</source>
         <translation>代码字体</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="232"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="246"/>
         <source>Typesets expressions (inputs, results, variables, history, log). A monospace face is recommended.</source>
         <translation>输入、结果、变量、历史记录、日志中的表达式使用的字体。强烈推荐使用等宽字体。</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="242"/>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="471"/>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="528"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="256"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="485"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="542"/>
         <source>Font size</source>
         <translation>字体大小</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="252"/>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="481"/>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="544"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="266"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="495"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="558"/>
         <source>Font family</source>
         <translation>字体族</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="266"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="280"/>
         <source>e.g. Cascadia Mono, Consolas</source>
         <translation>例如：Cascadia Mono, Consolas</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="609"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="623"/>
         <source>Random formulas</source>
         <translation>随机公式</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="626"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="640"/>
         <source>One LaTeX formula per line</source>
         <translation>每行一条 LaTeX 公式</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="653"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="667"/>
         <source>Full screen in Zen mode</source>
         <translation>专注模式下全屏</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="654"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="668"/>
         <source>Hide the window frame and use the whole screen when Zen mode starts.</source>
         <translation>进入专注模式时隐藏窗口边框并使用整个屏幕。</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="586"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="600"/>
         <source>Empty result watermark</source>
         <translation>空白结果水印</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="587"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="601"/>
         <source>What the empty result pane shows: the app&apos;s Σ monogram, or a random piece of maths.</source>
         <translation>空白结果区显示的内容：应用的 Σ 标志，或随机一段数学。</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="286"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="300"/>
         <source>Custom keyboard</source>
         <translation>自定义键盘</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="287"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="301"/>
         <source>Switch the on-screen layout, or copy the default into your settings folder to edit.</source>
         <translation>切换屏幕键盘布局，或将默认布局复制到设置文件夹中编辑。</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="292"/>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="334"/>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="387"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="306"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="348"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="401"/>
         <source>Built-in default</source>
         <translation>默认布局</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="298"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="312"/>
         <source>Configuration</source>
         <translation>配置</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="299"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="313"/>
         <source>Files live in the keyboards folder beside config.yaml.</source>
         <translation>文件位于 config.yaml 所在目录的 keyboards 文件夹中。</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="347"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="361"/>
         <source>New configuration</source>
         <translation>新建配置</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="363"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="377"/>
         <source>New</source>
         <translation>新建</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="368"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="382"/>
         <source>Name</source>
         <translation>名称</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="375"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="389"/>
         <source>my-keyboard.yaml</source>
         <translation>my-keyboard.yaml</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="380"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="394"/>
         <source>Copy from</source>
         <translation>复制自</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="406"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="420"/>
         <source>OK</source>
         <translation>确定</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="427"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="441"/>
         <source>Refresh</source>
         <translation>刷新</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="439"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="453"/>
         <source>Open directory</source>
         <translation>打开目录</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="460"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="474"/>
         <source>Keyboard font</source>
         <translation>键盘字体</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="461"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="475"/>
         <source>Typesets text keys; LaTeX keys use the LaTeX font at this size. A serif face is recommended.</source>
         <translation>用于文本按键；LaTeX 按键使用 LaTeX 字体并采用此字体大小。推荐使用衬线字体。</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="495"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="509"/>
         <source>e.g. Cambria, Georgia, serif</source>
         <translation>例如：Cambria, Georgia, serif</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="517"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="531"/>
         <source>LaTeX font</source>
         <translation>LaTeX 字体</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="518"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="532"/>
         <source>Typesets results and LaTeX keycaps. Keycaps follow the keyboard size; only fonts with OpenType math tables are listed.</source>
         <translation>用于 LaTeX 结果和 LaTeX 按键。按键使用键盘字体大小；此处只列出带 OpenType 数学表的字体。</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="558"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="572"/>
         <source>Default (STIX Two Math)</source>
         <translation>默认（STIX Two Math）</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="665"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="679"/>
         <source>Reset workspace layout</source>
         <translation>重置工作区布局</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="666"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="680"/>
         <source>Restore the Calculator and Variables panel layout to defaults. Other workspace settings are unaffected.</source>
         <translation>将计算器和变量面板的布局恢复为默认设置。其他工作区设置不受影响。</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="681"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="695"/>
         <source>That font cannot be used</source>
         <translation>这个字体无法使用</translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="682"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="696"/>
         <source>%1 carries a math table the typesetter cannot read, so results would render in the built-in font instead. Pick another one.</source>
         <translation>%1 的数学表无法被排版器读取，结果将改用内置字体。请选择其他字体。</translation>
     </message>
-
 </context>
 <context>
     <name>TitleBarButtons</name>
@@ -1071,7 +1283,6 @@
         <source>Enter full screen</source>
         <translation>进入全屏</translation>
     </message>
-
 </context>
 <context>
     <name>VariableCellEditor</name>
@@ -1080,42 +1291,40 @@
         <source>name</source>
         <translation>变量名</translation>
     </message>
-
 </context>
 <context>
     <name>VariableDetailsPanel</name>
     <message>
         <location filename="../qml/components/VariableDetailsPanel.qml" line="38"/>
-        <location filename="../qml/components/VariableDetailsPanel.qml" line="160"/>
+        <location filename="../qml/components/VariableDetailsPanel.qml" line="169"/>
         <source>Calculating…</source>
         <translation>正在计算……</translation>
     </message>
     <message>
-        <location filename="../qml/components/VariableDetailsPanel.qml" line="174"/>
+        <location filename="../qml/components/VariableDetailsPanel.qml" line="183"/>
         <source>Type</source>
         <translation>类型</translation>
     </message>
     <message>
-        <location filename="../qml/components/VariableDetailsPanel.qml" line="197"/>
+        <location filename="../qml/components/VariableDetailsPanel.qml" line="206"/>
         <source>name</source>
         <translation>变量名</translation>
     </message>
     <message>
-        <location filename="../qml/components/VariableDetailsPanel.qml" line="213"/>
+        <location filename="../qml/components/VariableDetailsPanel.qml" line="222"/>
         <source>expression</source>
         <translation>表达式</translation>
     </message>
     <message>
-        <location filename="../qml/components/VariableDetailsPanel.qml" line="230"/>
+        <location filename="../qml/components/VariableDetailsPanel.qml" line="239"/>
         <source>Duplicate</source>
         <translation>创建副本</translation>
     </message>
     <message>
-        <location filename="../qml/components/VariableDetailsPanel.qml" line="238"/>
+        <location filename="../qml/components/VariableDetailsPanel.qml" line="247"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
-
 </context>
 <context>
     <name>VariablesPage</name>
@@ -1125,78 +1334,77 @@
         <translation>没有选择任何变量</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="411"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="412"/>
         <source>No variables yet. Add one with the + button above.</source>
         <translation>还没有任何变量。使用“+”按钮添加变量。</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="412"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="413"/>
         <source>No variables match this search.</source>
         <translation>没有匹配的变量。</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="511"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="513"/>
         <source>Variables</source>
         <translation>变量</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="532"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="531"/>
         <source>Fuzzy</source>
         <translation>模糊搜索</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="532"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="531"/>
         <source>Name</source>
         <translation>名称</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="532"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="531"/>
         <source>Value</source>
         <translation>值</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="533"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="532"/>
         <source>Type</source>
         <translation>类型</translation>
     </message>
     <message>
+        <location filename="../qml/pages/VariablesPage.qml" line="558"/>
         <location filename="../qml/pages/VariablesPage.qml" line="559"/>
-        <location filename="../qml/pages/VariablesPage.qml" line="560"/>
         <source>Abort variable calculation</source>
         <translation>中止变量计算</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="569"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="568"/>
         <source>Add variable</source>
         <extracomment>The table&apos;s own actions. Everything here may fold into the overflow menu when the row runs short — the search box and the title have already given what they can by then.</extracomment>
         <translation>新建变量</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="574"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="573"/>
         <source>Delete variable</source>
         <translation>删除变量</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="580"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="579"/>
         <source>Edit expression (double-click the cell)</source>
         <translation>编辑表达式（双击单元格）</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="586"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="585"/>
         <source>Rename variable (double-click the cell)</source>
         <translation>重命名变量（双击单元格）</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="607"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="606"/>
         <source>Hide details</source>
         <translation>隐藏详细信息</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="607"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="606"/>
         <source>Show details</source>
         <translation>显示详细信息</translation>
     </message>
-
 </context>
 <context>
     <name>VariantsCard</name>
@@ -1236,16 +1444,20 @@
         <translation>全部复制</translation>
     </message>
     <message>
-        <location filename="../qml/components/VariantsCard.qml" line="225"/>
+        <location filename="../qml/components/VariantsCard.qml" line="196"/>
+        <source>Formula too long to typeset; showing the expression above.</source>
+        <translation>公式过长，无法排版；上方仅显示表达式。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/VariantsCard.qml" line="234"/>
         <source>Copy expression</source>
         <translation>复制表达式</translation>
     </message>
     <message>
-        <location filename="../qml/components/VariantsCard.qml" line="229"/>
+        <location filename="../qml/components/VariantsCard.qml" line="238"/>
         <source>Copy LaTeX</source>
         <translation>复制 LaTeX</translation>
     </message>
-
 </context>
 <context>
     <name>WarningDialog</name>
@@ -1255,10 +1467,10 @@
         <extracomment>The signal carries its own title (a refused name is the title), so this is only what an empty-handed caller would see.</extracomment>
         <translation>警告</translation>
     </message>
-
     <message>
         <location filename="../qml/components/WarningDialog.qml" line="26"/>
         <source>%1 is a SymPy built-in. You asked for it.</source>
+        <extracomment>Source strings for the viewmodel&apos;s reserved-name warnings. They are not drawn here; lupdate scans QML only, so these keep the translations in the same context `python/viewmodel/warnings.py` asks for.</extracomment>
         <translation>%1 是 SymPy 内置名称。这是你自找的。</translation>
     </message>
     <message>
@@ -1275,6 +1487,5 @@
         <source>Exit Zen mode</source>
         <translation>退出专注模式</translation>
     </message>
-
 </context>
 </TS>

@@ -189,6 +189,15 @@ QQC2.Control {
                         naturalHeight: row.modelData.naturalHeight
                         source: row.modelData.latexUrl
                     }
+
+                    Text {
+                        Layout.fillWidth: true
+                        visible: row.modelData.latexTooLong === true
+                        text: qsTr("Formula too long to typeset; showing the expression above.")
+                        wrapMode: Text.WordWrap
+                        typography: Typography.Caption
+                        color: Theme.currentTheme.colors.textSecondaryColor
+                    }
                 }
 
                 //: The app's ordinary focus ring for this variant (Tab/Backtab

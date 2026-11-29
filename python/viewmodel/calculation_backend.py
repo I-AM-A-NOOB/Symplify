@@ -43,6 +43,12 @@ class ProcessBackend(QObject):
     timedOut = Signal(int)
     failed = Signal(int, str)
     cancelled = Signal(int)
+    #: A code-export request. Kept separate from `finished` so a print is
+    #: never mistaken for a calculation result (and never starts variants).
+    printed = Signal(int, object)
+    printTimedOut = Signal(int)
+    printFailed = Signal(int, str)
+    printCancelled = Signal(int)
 
     #: A request older than this is terminated. The boundary reports it as a
     #: timeout; the model never sees it.
@@ -67,6 +73,9 @@ class ProcessBackend(QObject):
         #: (Windows Job Object) and the reaper.
         self._worker = ChildProcess(worker_main, sandboxed=True)
         self._active_id: int | None = None
+        #: ``evaluate``/``assign``/``variable``/``print``; chooses which signal
+        #: reports a timeout, failure or cancellation.
+        self._active_kind: str | None = None
         self._deadline = 0.0
         #: Bumped whenever the worker is replaced, so the scope sender knows to
         #: send a snapshot instead of a delta.
@@ -90,6 +99,16 @@ class ProcessBackend(QObject):
         app = QCoreApplication.instance()
         if app is not None:
             app.aboutToQuit.connect(self.shutdown)
+
+    @property
+    def variants_pending(self) -> bool:
+        """True while optional variant rows still own the worker.
+
+        The displayed result is already complete, but a print submitted now
+        would replace the variant computation and lose its cards. The export
+        page treats this as "still preparing" rather than as idle.
+        """
+        return self._variants_id is not None
 
     @property
     def generation(self) -> int:
@@ -130,17 +149,24 @@ class ProcessBackend(QObject):
     ) -> None:
         """Send one request, replacing anything already in flight."""
         self.cancel()
-        self._expect_variants = kind != "variable"
+        self._expect_variants = kind not in ("variable", "print", "print_expression")
+        self._active_kind = kind
         try:
             self._worker.send(
                 (request_id, kind, payload, scope, self._parse_policy)
             )
             self._worker_started = True
         except Exception as exc:  # noqa: BLE001 - start/pipe failure is a status
+            failed_kind = self._active_kind
             self._stop_worker()
             self._active_id = None
+            self._active_kind = None
             self._stop_poll_timer()
-            self.failed.emit(request_id, f"{type(exc).__name__}: {exc}")
+            message = f"{type(exc).__name__}: {exc}"
+            if failed_kind in ("print", "print_expression"):
+                self.printFailed.emit(request_id, message)
+            else:
+                self.failed.emit(request_id, message)
             return
 
         self._active_id = request_id
@@ -162,10 +188,12 @@ class ProcessBackend(QObject):
         if self._active_id is None and self._variants_id is None:
             return
         active_id = self._active_id
+        active_kind = self._active_kind
         # Only optional variant rows are pending: their result is already on
         # screen, so the next request must not block on this worker's reap.
         retire_async = self._active_id is None
         self._active_id = None
+        self._active_kind = None
         self._variants_id = None
         self._variants_deadline = 0.0
         if retire_async:
@@ -173,12 +201,16 @@ class ProcessBackend(QObject):
         else:
             self._stop_worker()
         if notify and active_id is not None:
-            self.cancelled.emit(active_id)
+            if active_kind in ("print", "print_expression"):
+                self.printCancelled.emit(active_id)
+            else:
+                self.cancelled.emit(active_id)
 
     def shutdown(self) -> None:
         """Stop the poll and terminate the worker (application exit)."""
         self._stop_poll_timer()
         self._active_id = None
+        self._active_kind = None
         self._stop_worker()
 
     def _stop_poll_timer(self) -> None:
@@ -206,6 +238,7 @@ class ProcessBackend(QObject):
         """Terminate and reap the child; idempotent and never raises."""
         self._variants_id = None
         self._variants_deadline = 0.0
+        self._active_kind = None
         self._generation += 1
         self._worker_started = False
         self._worker.stop()
@@ -251,10 +284,20 @@ class ProcessBackend(QObject):
                 if active_id is not None:
                     if reply_id != active_id:
                         return
+                    active_kind = self._active_kind
+                    if active_kind in ("print", "print_expression"):
+                        if phase != "print":
+                            return
+                        self._active_id = None
+                        self._active_kind = None
+                        self._stop_poll_timer()
+                        self.printed.emit(active_id, payload)
+                        return
                     if phase != "result":
                         return
                     expect_variants = self._expect_variants
                     self._active_id = None
+                    self._active_kind = None
                     if expect_variants:
                         self._variants_id = active_id
                         self._variants_deadline = (
@@ -286,10 +329,15 @@ class ProcessBackend(QObject):
         now = time.monotonic()
         if active_id is not None:
             if now >= self._deadline:
+                timeout_kind = self._active_kind
                 self._stop_poll_timer()
                 self._active_id = None
+                self._active_kind = None
                 self._stop_worker()
-                self.timedOut.emit(active_id)
+                if timeout_kind in ("print", "print_expression"):
+                    self.printTimedOut.emit(active_id)
+                else:
+                    self.timedOut.emit(active_id)
         elif now >= self._variants_deadline:
             self._finish_variants(variants_id)
 
@@ -303,7 +351,12 @@ class ProcessBackend(QObject):
 
     def _fail(self, request_id: int, message: str) -> None:
         """Report a dead/unsynchronised worker and drop it."""
+        failed_kind = self._active_kind
         self._stop_poll_timer()
         self._active_id = None
+        self._active_kind = None
         self._stop_worker()
-        self.failed.emit(request_id, message)
+        if failed_kind in ("print", "print_expression"):
+            self.printFailed.emit(request_id, message)
+        else:
+            self.failed.emit(request_id, message)

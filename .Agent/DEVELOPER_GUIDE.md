@@ -61,6 +61,9 @@ python/
   code_style.py                 # spans(text, scope, policy): the ONE colour-span list, merging
                                 # lexer.py with brackets.py; theme(family, dark) -> (styles,
                                 # brackets); to_rich_text() for the read-only Text items.
+  syntax.py                     # Pygments spans for generated Print code, keyed by print
+                                # format id; lazy Pygments import, bracket overlay, no Qt.
+  smt_lexer.py                  # The local Pygments SMT-LIB lexer (upstream Pygments has none).
   editing.py                    # What an editor key does (pure Python, zero Qt): one Edit per
                                 # key — pairs, skip-over, wrap, empty-pair Backspace, Tab/Shift+Tab,
                                 # Return indent. See Code editing.
@@ -113,6 +116,9 @@ python/
                                 # canonical order (zero Qt/SymPy). Settings and the parser share
                                 # this vocabulary.
   plot_programs.py              # attach qmlmathplot display programs to a result (worker side)
+  printing.py                   # Format id -> SymPy code printer (C/C++/Fortran/Python/NumPy/
+                                # Julia/Rust/...), render/render_value -> PrintResult. Runs in
+                                # the Compute worker; the UI only sees strings and metadata.
   result_payload.py             # Success|Failure + Variant -> ResultView/VariantView/PlotSpec;
                                 # the one conversion at the Compute/UI boundary (no Qt).
   scope_cache.py                # The Compute worker's name -> (revision, object) cache (zero
@@ -130,8 +136,10 @@ python/
   worker_protocol.py            # UI/worker DTOs and scope sync (zero Qt, zero SymPy; the Store
                                 # worker must be able to import it without the model package):
                                 # StoreEntry, VariableView, ResultView, VariantView, PlotSpec,
+                                # PrintExpression/PrintFormat/PrintRequest/PrintResult and
+                                # PRINT_FORMATS,
                                 # ScopeSnapshot/ScopeDelta + ScopeState, ParsePolicy. See
-                                # "Protocol DTOs" under Calculation backend.
+                                # "Protocol DTOs" and "Code export" under Calculation backend.
   viewmodel/                    # Qt bridge (QObject + models). The ONLY layer that imports Qt
                                 # (besides main.py). State that must survive page switches lives here.
     input_mode.py               #   InputMode (CODE=0 / ASSIGN=1) — UI state, not model state
@@ -140,8 +148,8 @@ python/
                                 #   the UI boundary does not load SymPy. See Calculation backend.
     inline_backend.py           #   InlineBackend (synchronous, legacy Success/Failure): tests
                                 #   and headless only; imported lazily when no backend is given.
-    main_viewmodel.py           #   Root VM; aggregates children; signals sendToCode/sendToAssign/
-                                #   sendToResult/sendToCanonical (text fallbacks after a parser change).
+    main_viewmodel.py           #   Root VM; aggregates children; recalculate + sendResultTo
+                                #   transfer signals and the session Print draft.
     calculator_viewmodel.py      #   Result state, input persistence, clear_result, the `variants`
                                 #   rows, and the qmlmathplot.Plot (curves, legend, theme, error)
     latex_service.py             #   LatexRenderService: one spawned renderer (sandboxed, with a
@@ -179,6 +187,8 @@ python/
     log_viewmodel.py            #   LogViewModel (formattedLogs)
     highlighter.py              #   CodeHighlighter (QSyntaxHighlighter) for TextArea.textDocument;
                                 #   paints code_style spans, knows nothing about the rules
+    syntax_highlighter.py       #   SyntaxHighlighter (QSyntaxHighlighter) for the Print page's
+                                #   read-only code view; paints syntax.syntax_spans()
   accent.py                     # The accent shades Windows derives (Lab/HSL ramp), ported
                                 # from windowsthemefinetuner; zero Qt
   system_accent.py              # The OS accent capture (QPalette Highlight/Accent under each
@@ -199,6 +209,7 @@ python/
   version.py                    # Runtime version copy (kept in sync with pyproject)
 tests/
   test_model.py                 # Behaviour contract of the model + viewmodels
+  test_printing.py              # Every registered code printer: source, assignment, errors
   test_protocol.py              # Worker DTOs: JSON round trips, revision deltas, full recovery
   test_store.py                 # Store revisions, deltas, rename/delete/clear, JSON snapshot
   test_process.py               # Real backend/renderer process boundaries in child interpreters
@@ -209,7 +220,7 @@ qml/
   MainWindow.qml                # FluentWindow + navigationItems (middle items + Log/Settings
                                 # pinned bottom; do NOT give items position:Top — RinUI caps that
                                 # section at 20% height and it scrolls/splits badly on short windows)
-  pages/                        # Calculator / Variables / History / Log / Settings
+  pages/                        # Calculator / Variables / History / Print / Log / Settings
   components/                   # Reusable pieces (+ qmldir, whose list is held to the
                                 # directory by `test_the_components_directory_and_its_qmldir_agree`):
                                 #   CodeSurface (a code input's box, in the code theme's colours),
@@ -220,8 +231,9 @@ qml/
                                 #     surface, ink, and the highlighter on the area's document — so
                                 #     the calculator's Assign row and the Variables editors cannot
                                 #     drift apart; each page keeps its own keys), CodeScrollArea
-                                #     (the Code input's ScrollableTextArea construction, shared by
-                                #     Code mode, Assign's value and the Variables details field),
+                                #     (the Code input's own ScrollView + TextArea construction,
+                                #     shared by Code mode, Assign's value and the Variables
+                                #     details field),
                                 #   CodeContextMenu (the app's context menu for a text input, and
                                 #     the press that opens it: one line per field, and the field's
                                 #     own Qt menu switched off with it — see the context-menu
@@ -314,6 +326,8 @@ docs/
   architecture.md               # Model-first walkthrough: the two requests, the data flow
                                 # (sources in, sinks out), the backend boundary, the write path
                                 # and the error kinds.
+  printing-options.md           # Code-export reference: UI selectors, format registry, DTOs,
+                                # Fortran source forms and the unsupported-construct limits.
 icon/
   Symplify.svg                  # The application icon, authored (Illustrator). The only source, and
                                 # the file the *running app* draws with (see the icon bullet under
@@ -555,9 +569,12 @@ transparent corner, not `srgba(255,255,255,1)`.
 
 - **Contract.** `submit(request_id, kind, payload, scope)`, `cancel()`, `shutdown()`, and the
   signals `finished(int, object)`, `variantsReady(int, object)`, `timedOut(int)`,
-  `failed(int, str)`. `payload` is the
-  expression text (`evaluate`) or an `Assignment` (`assign`) — never a display string assembled
-  in the VM, and never a sympy object interpreted by QML. `shutdown()` is idempotent and must
+  `failed(int, str)`, plus `printed(int, object)`, `printTimedOut(int)`,
+  `printFailed(int, str)` and `printCancelled(int)` for the `"print"` kind. `payload` is the
+  expression text (`evaluate`), an `Assignment` (`assign`) or a
+  `PrintRequest` (`print`) or `PrintExpression` (`print_expression`) — never a display
+  string assembled in the VM, and never a sympy
+  object interpreted by QML. `shutdown()` is idempotent and must
   tolerate a QTimer whose C++ object Qt already deleted: closing with the Variables page active
   runs it from both `aboutToQuit` and `VariablesPage.onDestruction`, and the page's call can be
   the later one. `_stop_poll_timer` / `_start_poll_timer` are the guarded accessors; do not call
@@ -570,7 +587,13 @@ transparent corner, not `srgba(255,255,255,1)`.
   the Compute worker returns, and `CommitRequest(expected_revision, candidate)` makes a stale
   editor a conflict instead of an overwrite. The UI receives `VariableView` (the display columns
   including `latex` and `warning`), `ResultView` (with `error_kind` so follow-up decisions never
-  re-parse a message) and `VariantView`, never a SymPy object. `ScopeDelta` carries the entries
+  re-parse a message, and `srepr` for code export) and `VariantView`, never a SymPy object.
+  `PRINT_FORMATS`/`PrintFormat` are the zero-SymPy format catalogue the Export page's
+  language/version pickers (and the Advanced dialog's Fortran Fixed/Free choice) read;
+  `PrintRequest` carries a restored-result `srepr` plus a format id and optional
+  `assign_to`; `PrintExpression` carries editable input text plus the sparse native printer
+  `settings` for the same worker to evaluate first; `PrintResult` is the source string or the
+  printer's error. `ScopeDelta` carries the entries
   changed between two Store revisions and `ScopeSnapshot` is the full-recovery message; the pure
   `ScopeState` applies either one and raises `ScopeStaleError` (caller behind), `ScopeGapError`
   (changes missing) or `ScopeConflictError` (a name the scope cannot accept) **before mutating**,
@@ -601,8 +624,10 @@ transparent corner, not `srgba(255,255,255,1)`.
   `tests/test_protocol.py`, `tests/test_store.py` and `tests/test_scope.py` lock JSON round trips,
   revision monotonicity, delta application, conflict/no-mutation paths, snapshot recovery,
   only-changed restoration, the srepr corpus/refusals and the no-Qt/no-SymPy import proof;
-  `tests/test_process.py` runs the Store in a real child process and exercises the Compute cache
-  across a snapshot and a delta.
+  `tests/test_printing.py` holds every registered format to a real printer and assignment policy;
+  `tests/test_process.py` runs the Store in a real child process, exercises the Compute cache
+  across a snapshot and a delta, sends a `print` request through the worker, and loads the Print
+  page in an offscreen QML engine.
 - **`InlineBackend`** keeps the old behaviour for tests and headless callers: evaluate in this
   process, emit the legacy `Success | Failure`, then compute variants and emit them before
   `submit` returns. It has no timeout. It is the one backend path that still builds SymPy
@@ -620,6 +645,34 @@ transparent corner, not `srgba(255,255,255,1)`.
   the ViewModel: `doit()`, `expand`, `factor` and `N` are symbolic work and remain inside the
   request's timeout. The frontend only renders each row's LaTeX. The worker is disposable and must
   not import Qt.
+- **Code export reuses the Calculator worker, not a third process.** There are two request
+  kinds: `print` carries a `PrintRequest` with a `ResultView.srepr` and deliberately skips
+  scope/policy (the restored value is the input); `print_expression` carries a
+  `PrintExpression`, applies the current `ParsePolicy`, syncs the scope, runs
+  `Calculator.evaluate`, and prints the resulting value. The second is what the editable Print
+  page uses; it never writes the Calculator's input, history or result. Both return a
+  `PrintResult` and never execute generated source.
+  `python/printing.py` is the only id-to-printer map (C89/C99/C11, C++11/C++17, Fortran 95/2003
+  in fixed or free source form, Python, NumPy/SciPy/JAX/CuPy, Octave, R, Julia, Rust, JavaScript,
+  GLSL, Mathematica, Maple,
+  SMT-LIB, PyTorch, TensorFlow). Aesara/Theano are deliberately absent: their printers need an
+  optional runtime and are deprecated in SymPy 1.14. The output is an expression or one
+  assignment line; headers, program units and imports are not added. The source is never
+  executed. The UI never imports SymPy: it reads `PRINT_FORMATS` from `worker_protocol`.
+  The **Print page** (`qml/pages/PrintPage.qml`) is the only export surface and has no
+  counterpart button on Calculator/History. It uses the Calculator's page shape: the title,
+  the one accent **Convert** button (also Ctrl+Return), then the language/version pickers; the
+  **Advanced options** dialog holds Fortran's Fixed/Free source form and the native printer
+  settings; its precision SpinBox uses 0 for the printer default and 1..50 for an explicit value. Then a two-column workspace. The left side is a `CodeScrollArea` (the Calculator's editor) mirroring
+  `CalculatorViewModel.inputText` until the user types; once the user edits it — including
+  clearing it — the text is the page's own and the Calculator mirror is not reinserted. The
+  right side is a borderless, read-only code view with a ResultPane-style status/copy header.
+  Conversion is explicit, not automatic. `currentInputText()` is a slot so the sync does not depend on QML binding order;
+  `printReady`/`printFailed` fill the right side. A busy calculation, unfinished variants, or a
+  second export produces a warning dialog instead of cancelling work; there is deliberately
+  **no export queue** in this release. The page has no on-screen keyboard: it would consume the
+  height the two panes need, and `KeyboardPanel` is still coupled to `InputPane`'s focus/insertion
+  logic. One result's `srepr` is capped at 200 kB in `result_payload`.
 - **Scope sync is revisioned.** `VariablesModel` mirrors the Store entries and revision locally
   (never a `store.snapshot()` IPC just to build a request) and retains the last
   `MAX_SCOPE_HISTORY` mutation deltas. `CalculatorViewModel` asks
@@ -915,9 +968,9 @@ transparent corner, not `srgba(255,255,255,1)`.
   * **The editor is not always ours, which is why this is a component and not three lines per page.**
     `CodeField`/`CodeArea` and RinUI's `TextField`s take the one line; the Calculator's Code box takes
     the same component as a *sibling* of the box (`editor: codeArea.textArea`, filling the same rect,
-    `visible` with the box), because its editor is an item inside RinUI's `ScrollableTextArea` and no
-    page can reach it. `editor` is what the menu's Cut/Copy/Paste act on, and it is `required`, so a
-    field cannot be wired to nothing.
+    `visible` with the box), because its editor lives inside `CodeScrollArea`'s own `ScrollView` and
+    no page can reach the stock child. `editor` is what the menu's Cut/Copy/Paste act on, and it is
+    `required`, so a field cannot be wired to nothing.
   * **How it was verified** (all measured, all five surfaces — Assign name/value, both search fields
     and the settings fields, the Code box): a right click opens exactly one `TextInputMenu` whose
     top-left is *at the pointer* — read off the rendered pixels (the changed-pixel box of a
@@ -1004,15 +1057,16 @@ transparent corner, not `srgba(255,255,255,1)`.
   root, which is where roles land) — without that line the role lands nowhere,
   `card.error` is `undefined`, and `card.error !== ""` marks **every** card as an error (the only
   clue is `Unable to assign [undefined] to QString` in the console).
-- **The result text is a second restore path.** The history card's menu keeps *Send to input*
-  (the original text, so the user can fix it under the current parser policy), adds *Send result
-  to input* (the canonical result string goes to Code mode, or to the same name as `name =
-  result` in Assign mode), and *Send normalized input* (`ResultView.canonical_input`, generated
-  in the worker). *Normalized input* is the original expression with parser syntax made explicit
-  (`2x` -> `2*x`, `x^2` -> `x**2`, `sin x` -> `sin(x)`) while calls such as `integrate` stay
-  unevaluated; it is the right fallback when the original text no longer parses but its computed
-  result is not what the user wants to continue editing. Both fallback actions are disabled when
-  their string is empty; normalized input can also be sent for an error card.
+- **History has one recalculate intent and one result-send submenu.** The card action and the
+  menu's *Recalculate* use `ResultView.canonical_input` (generated in the worker): syntax is
+  made explicit (`2x` -> `2*x`, `x^2` -> `x**2`, `sin x` -> `sin(x)`) while calls such as
+  `integrate` stay unevaluated. It returns to the original Code/Assign destination, preserving an
+  assignment's name/operator; it is disabled when canonical input is empty.
+  *Send result to* is one submenu — Calculator / Assign / Print — dispatched through the single
+  `sendResultTo` signal, so a future destination never adds another top-level History action.
+  The Print target writes the session `printDraft`; the Print page owns the draft from there.
+  Copy original, copy result and copy LaTeX stay separate. This is the Win11 Send-to shape:
+  one intent menu, not four parallel send actions.
 - **A `ListView` has no `moveCurrentIndexUp/Down()`** — those methods belong to `GridView`; calling
   them on a ListView throws `TypeError: Property 'moveCurrentIndexDown' ... is not a function`. A
   ListView moves with `incrementCurrentIndex()` / `decrementCurrentIndex()`, which **clamp** at the
@@ -1342,19 +1396,22 @@ transparent corner, not `srgba(255,255,255,1)`.
   nothing for a plain `Flickable` (it has no style-made bars to replace), and a page that imports
   `QtQuick.Controls` under a namespace must qualify the container too (`QQC2.ScrollView`) — a bare
   `ScrollView` there is a hard "is not a type" at load, which RinUI surfaces as its error page.
-- **The Log and the Calculator's code input are RinUI `ScrollableTextArea`s.** Two things come with
-  that component. (1) It logs `ReferenceError: defaultHeight is not defined` on every instance —
-  line 20 binds `implicitHeight` to a property that does not exist. That is RinUI's own bug, its
-  gallery example triggers it too, and it is harmless noise: don't chase it. (2) **It does not
-  scroll.** An instrumented run with 80 log lines left the view on the *oldest* entry with the rest
-  clipped by the card and no bar, identical with and without pinning `implicitHeight` on the
-  instance. The tail-follow itself is one line —
-  `onTextChanged: textArea.cursorPosition = textArea.length` — but whether the pane scrolls at all
-  for overflowing content is still unverified.
-  The `Flickable` + `TextEdit` version that preceded it **did** scroll, and is worth remembering if
-  the wrapper ever has to go: drive `contentY` imperatively from `onContentHeightChanged`, because a
-  binding on `contentY` breaks the moment a Flickable writes that property itself. Its attached
-  `ScrollBar` never became visible in the captures either.
+- **The Log is a RinUI `ScrollableTextArea`; `CodeScrollArea` is our own `ScrollView` + `TextArea`.**
+  The Log still carries the wrapper's two known bugs: it logs `ReferenceError: defaultHeight is not
+  defined` on every instance (harmless noise; don't chase it), and **it does not scroll** — an
+  instrumented run with 80 log lines stayed on the oldest entry. Its tail-follow is one line
+  (`onTextChanged: textArea.cursorPosition = textArea.length`), but whether the pane scrolls at all
+  for overflowing content is still unverified. The `Flickable` + `TextEdit` version that preceded it
+  **did** scroll; if the wrapper ever has to go, drive `contentY` imperatively from
+  `onContentHeightChanged`, because a binding on `contentY` breaks the moment a Flickable writes
+  that property itself.
+  **The code input cannot use a stock `ScrollableTextArea`.** It gives its inner `TextArea` the
+  *outer* width, so as soon as a vertical bar appears (or a long token stays unbroken) the content
+  is wider than `availableWidth` and Qt adds a horizontal bar over the text. `CodeScrollArea` owns a
+  `QQC2.ScrollView` + `QQC2.TextArea` instead: `contentWidth` and the `TextArea` width are pinned to
+  `availableWidth`, and `QQC2.ScrollBar.horizontal.policy` is `AlwaysOff`. This is also why the
+  component imports `QtQuick.Controls.Basic as QQC2` — a bare `ScrollView` would resolve to RinUI's
+  type, not the one with the attached-bar contract this file uses.
 
 - **Only `TextArea` / `TextEdit` expose `textDocument`, so only they can take a code highlighter.**
   QQC2's `TextField` does not — probed, not assumed: `typeof tf.textDocument === "undefined"`, against
@@ -1485,11 +1542,10 @@ transparent corner, not `srgba(255,255,255,1)`.
   in the middle of the page. The Log page's empty state, declared beside the flickable on the page
   itself, was always right; History's now sits there too.
 - **`QQuickTableView` puts `columnSpacing` between columns, and the provider has to pay for it.**
-  The Variables page's fixed columns plus its flexible one summed to `width - 4` — four pixels short
-  of the view, you would think — but the view adds 4px between each of the three columns, so the
-  content came out 4px *wider* than the view and RinUI's bar answered with a horizontal scroll bar
-  across the bottom of the table. The provider now subtracts `columnSpacing * (columns - 1)` as well
-  as the two fixed widths. Note the vertical bar *overlays* the content rather than taking room from
+  The Variables page's columns summed to `width - 4` once — four pixels short of the view, you would
+  think — but the view adds 4px between each of the three columns, so the content came out 4px
+  *wider* than the view. The provider subtracts `columnSpacing * (columns - 1)` before it divides
+  the remaining width, and its proportional widths now guarantee the sum is the view's width. Note the vertical bar *overlays* the content rather than taking room from
   it (RinUI's bars are overlays throughout), so the last column's right edge sits under it once the
   rows overflow — harmless for the left-aligned type text, and the price of a bar that never
   reflows the table.
@@ -1842,17 +1898,19 @@ that run one curve in both directions, so only the entering one is exposed.)
 
 ## Rendering / display
 
-- **LaTeX is not typeset past `MAX_LATEX_CHARS` (1000 characters of source), on purpose.** The cost
-  is linear in the glyph count but the numbers are large: measured on this machine, ~57 ms and
-  0.84 MB of SVG at 1000 characters, and a `2**100000` result — 30103 digits — takes **3.9 s and
-  produces 27 MB**, once per history card and once per result/variant render (all in
-  the renderer process; only the Variables details panel still typesets on the UI thread, and only
-  while it is open), with the data URL held per entry.
-  `latex_to_svg` returns `''` above the cap, which is the `('', 0, 0)` contract every surface
-  already leans on (`test_latex_style_renders_and_reports_empty`): the strip takes no space and the
-  outcome box above carries the value. The cap is what makes the raised
-  digit cap safe — with `str()` unlimited a result can be arbitrarily long, and this is where that
-  stops.
+- **LaTeX has separate source caps per consumer.** `MAX_LATEX_CHARS` stays **1000** for History
+  and keyboard keycaps; `MAX_LATEX_CHARS_CALCULATOR` is **1500** for the live result and its
+  variants. The Calculator has one result and a handful of variants; History may hold hundreds of
+  cached SVGs. The cost is linear in the glyph count but the numbers are large: measured on this
+  machine, ~57 ms and 0.84 MB at 1000 characters, and a `2**100000` result — 30103 digits — takes
+  **3.9 s and produces 27 MB** (all in the renderer process; only the Variables details panel still
+  typesets on the UI thread, and only while it is open).
+  `LatexRenderService` checks the owner's cap before sending a job and emits
+  `tooLong(token, length, cap)`; `LatexJobs` maps it to the target and the Calculator marks
+  `resultLatexTooLong` / `variant.latexTooLong`. The result and variant surfaces show a caption
+  saying the formula was left as text, instead of silently going blank. `latex_to_svg` still
+  returns `''` above its supplied cap, the `('', 0, 0)` contract every surface leans on
+  (`test_latex_style_renders_and_reports_empty`).
 
 - LaTeX: `Success.latex` (`python/model/latex.py`'s `render_latex` / `render_latex_definition`, sympy) → **`render_data_url(latex, style)`**
   (`python/latex_render.py`) returns `(data URL, width, height)` — a percent-encoded SVG data URL
@@ -2212,8 +2270,10 @@ One lexer, one span list, two renderers. Anything that colours code contributes 
 - **Renderers**: `viewmodel/highlighter.py` (`QSyntaxHighlighter`, attached to the editable input's
   `textArea.textDocument`) and `code_style.to_rich_text` (markup, for read-only `Text` items). A
   second painter would lose — `setFormat` is last-write-wins, so two highlighters on one document
-  erase each other. A future Pygments, or any other language, becomes another *span producer*
-  behind the same function, never a second painter. The read-only labels use the
+  erase each other. The expression editor and its rich-text labels share `code_style.spans`;
+  generated Print code uses a second *span producer*, `syntax.syntax_spans`, because it is a
+  different grammar. Both feed the same `CodeSpan`/`Style` renderer contract, never a second
+  painter on one document. The read-only labels use the
   second renderer: `vm.highlighted(text, dark)` returns the markup and the pages
   bind it into a `Text` with `textFormat: Text.RichText` — the Calculator's outcome
   line (the value, or a failure), the History card's two lines, and the
@@ -2228,6 +2288,31 @@ One lexer, one span list, two renderers. Anything that colours code contributes 
   holding a name blank or stale. And rich text collapses runs of spaces, so the
   History card's `=`-alignment padding is `&nbsp;` — the one place the markup leaks
   into the surrounding text.
+- **Generated Print code is its own Pygments producer.** `python/syntax.py` maps the exact
+  `PrintFormat` id — not the display language — to a Pygments lexer: NumPy/SciPy/JAX/CuPy/PyTorch/
+  TensorFlow are Python, Fortran fixed form is `fortranfixed` while free form is `fortran`, and
+  C++/C share `cpp`/`c`. Pygments has Mathematica (`mma`), Maple and GLSL lexers; it has **no
+  SMT-LIB lexer**, so `python/smt_lexer.py` supplies one for the forms `smtlib_code` emits
+  (commands, sorts, attributes, quoted symbols, strings, comments and word operators), with the
+  command/keyword/sort split cross-checked against the SMT-LIB organisation's
+  `SMT-LIB/vscode-smt` TextMate grammar. An unknown
+  format or a Pygments failure returns no spans, leaving the control's ink; it never breaks the
+  conversion. Pygments is imported lazily inside `syntax.py`, so page construction and app startup
+  do not pay for it, and the SMT lexer is imported only for an SMT-LIB preview.
+  `viewmodel/syntax_highlighter.py` is the matching `QSyntaxHighlighter`; it attaches to the Print
+  page's `codeText.textDocument`, paints the same `CodeSpan`/`Style` contract, and overlays the
+  rainbow bracket pass after masking Pygments' strings and comments. The Print page attaches it at
+  `Component.onCompleted` with the selected format, and `printReady` calls
+  `vm.setCodeSyntaxLanguage(codeText, formatId)` because the result (unlike the document) does not
+  exist at page build. It has its own `_syntax_highlighters` registry and document token, and
+  `MainViewModel.refreshCodeHighlighting` recolours it in place too; otherwise a live OS theme
+  switch would leave generated code on the old palette. `scripts/build_windows.py` includes
+  `pygments.lexers` because Pygments imports lexer modules dynamically by registry name.
+  The theme extractor now pulls the generated-code scopes too: `comment`,
+  `keyword.control`/`keyword.other`, `storage.type`/`support.type`/`entity.name.type`, and
+  `support.function`/`support.class`. `code_style._alias_syntax_styles` remains the fallback for
+  a family that names none of one (comments then use the family's placeholder, the other kinds
+  the nearest expression colour), so a partial extraction cannot leave a kind unpainted.
 - **`Text.elide` is silently ignored for `Text.RichText`** — probed on Qt 6.11:
   plain and styled text truncate, rich text paints at its full painted width and
   bleeds over whatever sits beside it (that was the overflow on the Calculator's
@@ -2303,7 +2388,8 @@ One lexer, one span list, two renderers. Anything that colours code contributes 
   indistinguishable from text on its dark one.
   Scopes map onto our kinds — `constant.numeric` for numbers, `constant.language`/`variable.language`
   for SymPy constants, `entity.name.function`/`support.function` for callables, `variable.other` for
-  stored variables, `keyword.operator` for operators. **Selectors match by prefix in both
+  stored variables, `keyword.operator` for operators, and `comment` / `keyword.control` /
+  `storage.type`/`support.type` / `support.function` for the generated-code kinds. **Selectors match by prefix in both
   directions**, which is how TextMate and VS Code read them: a theme selector `constant` selects our
   `constant.numeric` just as a selector `constant.numeric.decimal` would, and specificity is the
   selector's own segment count with later entries winning ties. Getting that wrong is what once left
@@ -2453,8 +2539,8 @@ frozen build, which is how a broken LaTeX renderer shipped in 0.5.1 looking like
 and nothing else. Before it, Qt's warnings went to a console a packaged build does not have
 (`--windows-console-mode=disable` leaves `sys.stdout` as `None`), and an uncaught exception went
 nowhere the user could look. What that stream carries is not academic: RinUI emits
-`ScrollableTextArea.qml:20 … ReferenceError: defaultHeight is not defined` on every instantiation,
-and `Dialog.qml:22/24 … TypeError: Cannot read property 'width'/'height' of null` — all of them
+`ScrollableTextArea.qml:20 … ReferenceError: defaultHeight is not defined` when the Log page
+builds, and `Dialog.qml:22/24 … TypeError: Cannot read property 'width'/'height' of null` — all of them
 visible in the page now, invisible before.
 
 **And it has to survive shutdown.** Qt keeps printing while the interpreter tears its modules down —
@@ -3472,14 +3558,15 @@ instead of riding across the panel; unset, the frame spans the page as before. T
 already anchored to `details.left`.
 
 **Two traps that only show up with the panel open.** The column widths come from the view's own width
-(`QQuickTableView.columnWidthProvider`), and the view does *not* re-ask when that width changes — the
-panel narrows the table and the columns stayed as wide as before, which is a horizontal scroll bar over
-content that all fits. `onWidthChanged: varTable.forceLayout()` is what re-runs the provider — but
-the panel *animates* its width, so that fires on every frame and the frame that runs last is not
-necessarily the one at the final width: the columns could end up sized for an intermediate one and
-the bar came back (measured intermittently — same widths, open/close/open). The animation therefore
-relayouts once more when it stops (`onRunningChanged: if (!running) varTable.forceLayout()`), which is
-the only moment that decides it.
+(`QQuickTableView.columnWidthProvider`), and the view does *not* re-ask when that width changes.
+`onWidthChanged: varTable.forceLayout()` is what re-runs the provider — but the panel *animates* its
+width, so that fires on every frame and the frame that last runs is not necessarily the final width:
+the columns could end up sized for an intermediate one. The animation therefore relayouts once more
+when it stops (`onRunningChanged: if (!running) varTable.forceLayout()`), which is the only moment
+that decides it. The provider itself is now proportional (70/80/70 minima, 220/110 maxima) rather
+than two fixed columns plus a 140px minimum: the fixed version could sum to more than the view as
+soon as the panel narrowed it, and with both bars declared away that clipped the Type column instead
+of producing a scroll bar.
 And `page.selectedRow` reads the *selection* first, falling back to the view's `currentIndex.row`: a
 click sets the selection, but the arrow keys move only the current row, which RinUI's delegate paints as
 selected too, so without the fallback the panel ignored the keyboard. The same pair of ideas bites when

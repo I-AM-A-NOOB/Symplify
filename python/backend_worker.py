@@ -6,11 +6,14 @@ spawned interpreter must not import PySide6, and this file can be tested without
 a GUI.
 
 Protocol (both directions): ``(request_id, ...)``.
-- Parent → child: ``(request_id, "evaluate"|"assign"|"variable", payload, scope,
-  parse_policy)``; older callers may omit the final field and get the default
-  policy. ``"assign"`` and ``"variable"`` both carry an :class:`Assignment`;
-  ``"variable"`` is the Variables page's write and deliberately skips the
-  optional variant rows, because it has no cards to show. ``None`` asks the
+- Parent → child: ``(request_id, "evaluate"|"assign"|"variable"|"print"|
+  "print_expression", payload, scope, parse_policy)``; older callers may omit the
+  final field and get the default policy. ``"assign"`` and ``"variable"`` both
+  carry an :class:`Assignment`; ``"variable"`` is the Variables page's write and
+  deliberately skips the optional variant rows, because it has no cards to
+  show. ``"print"`` carries a ``PrintRequest`` (already-result srepr) and
+  ``"print_expression"`` a ``PrintExpression`` (editable text evaluated against
+  the request's scope/policy first). ``None`` asks the
   worker to exit. ``scope`` is either the legacy mapping of already-built SymPy
   objects, a :class:`~python.worker_protocol.ScopeSnapshot`, or a
   :class:`~python.worker_protocol.ScopeDelta`; ``parse_policy`` is a validated
@@ -21,6 +24,8 @@ Protocol (both directions): ``(request_id, ...)``.
   immediately; the variants are the display rows for a success (empty for a
   failure), because `doit()` and the polynomial forms are symbolic work too and
   remain inside the request's deadline. ``variable`` sends the result only.
+  ``print`` and ``print_expression`` send one ``(request_id, "print",
+  PrintResult, ())`` message and no variants.
   No SymPy object crosses this pipe: the worker converts at the boundary with
   :func:`python.result_payload.result_view`.
 
@@ -38,9 +43,12 @@ from .model.calculator import Assignment, Calculator, ErrorKind, Failure, Succes
 from .model.srepr import restore_srepr
 from .model.variants import variants
 from .plot_programs import with_plot
+from .printing import render as render_code
+from .printing import render_value as render_value_code
 from .result_payload import assignment_candidate, result_view, variant_views
 from .sandbox import apply_worker_limits
 from .scope_cache import ScopeCache
+from .worker_protocol import PrintExpression, PrintRequest, PrintResult
 
 
 def _assignment_entry(kind: str, payload: Any, result: Any) -> Any:
@@ -82,6 +90,72 @@ def worker_main(connection: Any) -> None:
                 # calculator's default policy.
                 request_id, kind, payload, scope = request
                 parse_policy = None
+            if kind == "print":
+                # Printing is a pure function of the result's srepr. It must
+                # not sync scope or mutate the parser policy: the next
+                # calculation's cache is unrelated to this export.
+                if isinstance(payload, PrintRequest):
+                    printed = render_code(payload)
+                else:
+                    printed = PrintResult(
+                        format_id="unknown",
+                        label="",
+                        is_error=True,
+                        error_message="print payload is not a PrintRequest",
+                    )
+                try:
+                    connection.send((request_id, "print", printed, ()))
+                except (BrokenPipeError, EOFError, OSError):
+                    return
+                continue
+            if kind == "print_expression":
+                # Editable Export-page text: parse against the same scope and
+                # policy as a calculation, then print the value without
+                # touching the Calculator's input, history or result.
+                if not isinstance(payload, PrintExpression):
+                    printed = PrintResult(
+                        format_id="unknown",
+                        label="",
+                        is_error=True,
+                        error_message="print payload is not a PrintExpression",
+                    )
+                else:
+                    try:
+                        if parse_policy is not None:
+                            calculator.set_parse_policy(parse_policy)
+                        scope_objects = scope_cache.sync(scope)
+                        result = calculator.evaluate(
+                            payload.expression, scope_objects
+                        )
+                        if isinstance(result, Success):
+                            printed = render_value_code(
+                                result.value,
+                                payload.format_id,
+                                payload.assign_to,
+                                payload.settings,
+                            )
+                        else:
+                            message = result.message
+                            if result.hint:
+                                message = f"{message} — {result.hint}"
+                            printed = PrintResult(
+                                format_id=payload.format_id,
+                                label=payload.format_id,
+                                is_error=True,
+                                error_message=message,
+                            )
+                    except Exception as exc:  # noqa: BLE001 - report, never escape
+                        printed = PrintResult(
+                            format_id=payload.format_id,
+                            label=payload.format_id,
+                            is_error=True,
+                            error_message=f"{type(exc).__name__}: {exc}",
+                        )
+                try:
+                    connection.send((request_id, "print", printed, ()))
+                except (BrokenPipeError, EOFError, OSError):
+                    return
+                continue
             try:
                 if parse_policy is not None:
                     calculator.set_parse_policy(parse_policy)

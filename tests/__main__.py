@@ -7,14 +7,25 @@ just saves remembering them.
 
 from . import (
     test_model,
+    test_printing,
     test_process,
     test_protocol,
     test_scope,
     test_settings,
     test_store,
+    test_syntax,
 )
 
-MODULES = (test_model, test_protocol, test_store, test_scope, test_settings, test_process)
+MODULES = (
+    test_model,
+    test_printing,
+    test_protocol,
+    test_store,
+    test_scope,
+    test_settings,
+    test_process,
+    test_syntax,
+)
 
 
 def main() -> int:

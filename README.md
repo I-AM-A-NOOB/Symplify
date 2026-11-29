@@ -72,7 +72,7 @@ result/plot ratio and keyboard collapsed state (P3).
   allowlisted syntax choices (`^` as power, implicit multiplication, implicit
   application, function exponentiation, split symbols, factorial notation).
   Existing values stay `srepr`-backed and are independent of the policy; History
-  keeps the original input plus *Send result* / *Send normalized input* fallbacks.
+  keeps the original input, a canonical *Recalculate*, and a *Send result to* submenu.
 
 ### AI assistance
 

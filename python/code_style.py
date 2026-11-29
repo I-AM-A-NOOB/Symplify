@@ -48,6 +48,14 @@ class Style(Enum):
     CONSTANT = auto()
     STRING = auto()
     OPERATOR = auto()
+    #: Categories Pygments can name but the expression lexer cannot. The theme
+    #: extractor reads their scopes (`comment`, `keyword`, `storage.type`/…,
+    #: `support.function`/…); `_alias_syntax_styles` remains the fallback for a
+    #: family that names none of one.
+    COMMENT = auto()
+    KEYWORD = auto()
+    TYPE = auto()
+    BUILTIN = auto()
     UNKNOWN = auto()
     BRACKET = auto()
     #: A bracket whose partner never came (or a closer with no opener). Its
@@ -106,10 +114,34 @@ def theme(family: str, dark: bool) -> tuple[Mapping[Style, str], tuple[str, ...]
         for name, color in layer["styles"].items()
         if name in _STYLE_BY_NAME
     }
+    _alias_syntax_styles(styles, layer)
     brackets = tuple(layer["brackets"]) or code_themes.VSCODE_BRACKET_COLORS[
         "dark" if dark else "light"
     ]
     return styles, brackets
+
+
+def _alias_syntax_styles(
+    styles: dict[Style, str], layer: code_themes.ThemeLayer
+) -> None:
+    """Give the Pygments-only kinds a colour when the family omits one.
+
+    The extractor reads ``comment``, ``keyword``, ``type`` and ``builtin``
+    scopes too, but upstream themes are not uniform. A family that names none
+    borrows the closest existing entry instead of leaving the kind unpainted:
+    comments use the family's placeholder (its muted ink, already resolved to a
+    solid over its own background), keywords/types use ``constant`` and builtins
+    use ``callable``. An explicit entry in ``styles`` always wins.
+    """
+    if Style.COMMENT not in styles and layer["placeholder"]:
+        styles[Style.COMMENT] = layer["placeholder"]
+    for target, source in (
+        (Style.KEYWORD, Style.CONSTANT),
+        (Style.TYPE, Style.CONSTANT),
+        (Style.BUILTIN, Style.CALLABLE),
+    ):
+        if target not in styles and source in styles:
+            styles[target] = styles[source]
 
 
 def surface(family: str, dark: bool) -> tuple[str, str, str]:

@@ -44,7 +44,12 @@ from python.code_themes import FAMILIES, VSCODE_BRACKET_COLORS
 from python.editing import Edit
 from python.editing import apply as edit_apply
 from python.indent_rainbow import spans as indent_spans
-from python.latex_render import MAX_LATEX_CHARS, LatexStyle, render_data_url
+from python.latex_render import (
+    MAX_LATEX_CHARS,
+    MAX_LATEX_CHARS_CALCULATOR,
+    LatexStyle,
+    render_data_url,
+)
 from python.lexer import TokenKind, tokenize
 from python.model.calculator import (
     Assignment,
@@ -862,6 +867,80 @@ def new_vm(backend=None):
     return MainViewModel(store, calculation_backend=backend)
 
 
+def test_print_exports_the_current_result_and_clears_with_it():
+    vm = new_vm()
+    vm.calculator.calculate("sin(x) + x**2/2")
+    assert vm.calculator.resultSrepr
+    assert vm.calculator.printSource == ""
+    assert vm.calculator.printBusy is False
+    assert any(row["id"] == "c99" for row in vm.calculator.printFormats)
+
+    vm.calculator.printResult("c99")
+    assert vm.calculator.printBusy is False
+    assert vm.calculator.printError == ""
+    assert "pow(x, 2)" in vm.calculator.printSource
+    assert "sin(x)" in vm.calculator.printSource
+
+    vm.calculator.printResult("python")
+    assert "math.sin(x)" in vm.calculator.printSource
+
+    vm.calculator.clear_result()
+    assert vm.calculator.resultSrepr == ""
+    assert vm.calculator.printSource == ""
+    assert vm.calculator.printError == ""
+
+
+def test_convert_expression_prints_without_touching_calculator_state():
+    vm = new_vm()
+    assert vm.calculator.resultText == ""
+    vm.calculator.convertExpression("sin(x) + x**2/2", "c99")
+    assert vm.calculator.printBusy is False
+    assert vm.calculator.printError == ""
+    assert "pow(x, 2)" in vm.calculator.printSource
+    assert vm.calculator.resultText == ""
+    assert vm.history.count == 0
+
+
+def test_print_draft_is_a_session_property():
+    vm = new_vm()
+    changes = []
+    vm.printDraftChanged.connect(lambda: changes.append(vm.printDraft))
+    assert vm.printDraft == ""
+    vm.printDraft = "sin(x) + x**2/2"
+    assert vm.printDraft == "sin(x) + x**2/2"
+    assert changes == ["sin(x) + x**2/2"]
+
+
+def test_convert_expression_accepts_assignment_and_native_settings():
+    vm = new_vm()
+    vm.calculator.convertExpression(
+        "sin(x)", "python", "", {"fully_qualified_modules": False}
+    )
+    assert vm.calculator.printError == ""
+    assert "math." not in vm.calculator.printSource
+
+    vm.calculator.convertExpression("sin(x)", "c99", "y")
+    assert vm.calculator.printError == ""
+    assert vm.calculator.printSource.startswith("y = ")
+
+
+def test_print_refuses_a_busy_backend_without_cancelling_it():
+    backend = DeferredBackend()
+    vm = new_vm(backend)
+    vm.calculator.calculate("x + 1")
+    assert vm.calculator.backendBusy is True
+    before = len(backend.requests)
+
+    seen = []
+    vm.calculator.warningOccurred.connect(
+        lambda title, content: seen.append((title, content))
+    )
+    vm.calculator.printResult("c99")
+
+    assert len(backend.requests) == before
+    assert seen and seen[0][0] == "Backend busy"
+
+
 def test_the_static_sympy_name_table_matches_the_runtime():
     import sympy
 
@@ -1453,7 +1532,7 @@ def test_failed_code_request_records_input_and_reason():
 
 
 def test_failed_assign_card_can_be_sent_back():
-    """The card keeps name/op/expression, so Send to input can restore them."""
+    """The card keeps name/op/expression, so Recalculate can restore them."""
     vm = new_vm()
     vm.calculator.calculateAssign("y", "+=", "2z")
     assert vm.history.count == 1
@@ -2501,6 +2580,48 @@ def test_a_live_theme_change_recolours_attached_highlighters():
     assert light and dark and light != dark, (light, dark)
 
 
+def test_the_print_preview_colours_generated_code():
+    """The Print page's document takes the Pygments path, not the expression
+    lexer: `int` is a target type, and its comment uses the theme's comment
+    colour rather than ordinary ink."""
+    store = SettingsStore(temp_dir() / "config.yaml")
+    store.load()
+    vm = MainViewModel(store)
+
+    target = StubTextDocument("int x = 1; // note")
+    vm.attachCodeSyntaxHighlighting(target, "c99", True)
+    assert len(vm._syntax_highlighters) == 1
+
+    colors = target.colors()
+    assert "#e5c07b" in colors, colors       # One Dark type
+    assert "#d19a66" in colors, colors       # One Dark number
+    assert "#5c6370" in colors, colors       # One Dark comment
+
+    vm.refreshCodeHighlighting(False)
+    assert target.colors() != colors
+
+
+def test_the_print_preview_can_switch_to_smtlib():
+    """The result names its format; the attached document must move grammar
+    without being rebuilt (the page still has the same TextEdit)."""
+    store = SettingsStore(temp_dir() / "config.yaml")
+    store.load()
+    vm = MainViewModel(store)
+
+    target = StubTextDocument("int x = 1;")
+    vm.attachCodeSyntaxHighlighting(target, "c99", True)
+    # What QML gives `setCodeSyntaxLanguage`: the editor, whose textDocument
+    # property is the wrapper the highlighter was attached through.
+    target.setProperty("textDocument", target)
+    target.doc.setPlainText("(set-logic QF_LIA)")
+    vm.setCodeSyntaxLanguage(target, "smtlib")
+
+    colors = target.colors()
+    # `set-logic` is a Keyword; the SMT-LIB uppercase logic is a sort/type.
+    assert "#abb2bf" in colors, colors
+    assert "#e5c07b" in colors, colors
+
+
 def test_a_family_with_no_bracket_colours_follows_vscode():
     """A family that names no bracket colours still colourises brackets.
 
@@ -2816,6 +2937,58 @@ def test_a_result_too_long_to_typeset_reports_no_artwork():
     at_cap = render_data_url("1" * MAX_LATEX_CHARS, LatexStyle())
     assert at_cap[0].startswith("data:image/svg+xml")
     assert render_data_url("1" * (MAX_LATEX_CHARS + 1), LatexStyle()) == ("", 0, 0)
+
+
+def test_calculator_latex_cap_is_larger_than_history():
+    """The live Calculator gets 1500 chars; History/keycaps stay at 1000."""
+    from python.viewmodel.latex_service import LatexRenderService
+
+    service = LatexRenderService()
+    notices = []
+    service.tooLong.connect(
+        lambda token, length, cap: notices.append((token, length, cap))
+    )
+    style = LatexStyle()
+    service.request("history-too-long", "1" * (MAX_LATEX_CHARS + 1), style, owner="history")
+    service.request(
+        "calculator-too-long",
+        "1" * (MAX_LATEX_CHARS_CALCULATOR + 1),
+        style,
+        owner="calculator",
+    )
+    assert notices == [
+        ("history-too-long", MAX_LATEX_CHARS + 1, MAX_LATEX_CHARS),
+        ("calculator-too-long", MAX_LATEX_CHARS_CALCULATOR + 1, MAX_LATEX_CHARS_CALCULATOR),
+    ]
+    service.shutdown()
+
+
+def test_calculator_variant_marks_over_long_latex():
+    vm = new_vm()
+    from python.worker_protocol import VariantView
+
+    result = vm.calculator._legacy_view(
+        Calculator().evaluate("x + 1", {}), 1
+    )
+    result = result.__class__(
+        request_id=1,
+        expression="x + 1",
+        text="x + 1",
+        latex="1" * (MAX_LATEX_CHARS_CALCULATOR + 1),
+        is_error=False,
+        error_message="",
+        hint="",
+        variants=(VariantView("doit", "x + 1", "1" * (MAX_LATEX_CHARS_CALCULATOR + 1)),),
+        plot=(),
+        scope_revision=0,
+        profile_id="default",
+    )
+    vm.calculator._apply_result(result)
+    vm.calculator._apply_variants(
+        (VariantView("doit", "x + 1", "1" * (MAX_LATEX_CHARS_CALCULATOR + 1)),)
+    )
+    assert vm.calculator.resultLatexTooLong is True
+    assert vm.calculator.variants[0]["latexTooLong"] is True
 
 
 def test_latex_style_renders_and_reports_empty():

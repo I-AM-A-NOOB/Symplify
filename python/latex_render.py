@@ -33,6 +33,9 @@ _SVG_HEIGHT_RE = re.compile(r'height="([\d.]+)"')
 #: result line above carries the value, so "" is the honest answer: the outcome is
 #: still reported, the app does not stall, and nothing tries to hold 27 MB.
 MAX_LATEX_CHARS = 1000
+#: The Calculator's live result and its variant rows are few and transient, so
+#: they may carry a slightly larger formula than the capped History cards.
+MAX_LATEX_CHARS_CALCULATOR = 1500
 
 
 def latex_to_svg(
@@ -40,6 +43,7 @@ def latex_to_svg(
     size: float | None = None,
     color: str | None = None,
     font: str | None = None,
+    max_chars: int = MAX_LATEX_CHARS,
 ) -> str:
     """Render a LaTeX string to an SVG string, or ``''`` if it cannot be parsed.
 
@@ -54,7 +58,7 @@ def latex_to_svg(
             Math. ziamath takes a file, not a family, and fails outright on a
             font without a MATH table rather than falling back to another one.
     """
-    if len(latex) > MAX_LATEX_CHARS:
+    if len(latex) > max_chars:
         return ""
     try:
         from ziamath.zmath import Latex
@@ -132,7 +136,11 @@ def svg_data_url(markup: str) -> str:
     return _DATA_URL_PREFIX + quote(markup, safe="")
 
 
-def render_data_url(latex: str, style: LatexStyle) -> tuple[str, int, int]:
+def render_data_url(
+    latex: str,
+    style: LatexStyle,
+    max_chars: int = MAX_LATEX_CHARS,
+) -> tuple[str, int, int]:
     """Render ``latex`` for QML: ``(data URL, width, height)``.
 
     ``('', 0, 0)`` when ziamath cannot typeset it, which is the one contract every
@@ -149,6 +157,7 @@ def render_data_url(latex: str, style: LatexStyle) -> tuple[str, int, int]:
             size=style.size or None,
             color=style.color or None,
             font=style.font or None,
+            max_chars=max_chars,
         )
         if not svg:
             return ("", 0, 0)

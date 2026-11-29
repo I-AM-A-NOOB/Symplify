@@ -59,6 +59,8 @@ VariantsCard 1.0 VariantsCard.qml
 # that plus the wiring to a viewmodel's `warningOccurred`.
 MessageDialog 1.0 MessageDialog.qml
 WarningDialog 1.0 WarningDialog.qml
+# PrintOptionsDialog is the Print page's collapsed advanced-settings dialog.
+PrintOptionsDialog 1.0 PrintOptionsDialog.qml
 # PageBody is a page's scrolling body: the inset, the attached bar and the height it
 # scrolls to, in the one place all four scaffold pages share.
 PageBody 1.0 PageBody.qml
@@ -69,6 +71,7 @@ PageScaffold 1.0 PageScaffold.qml
 # surface (outcome, formula, alternatives, watermark) and the plot (header, masked
 # frame, Tab stop). The page owns the split geometry and sizes both.
 ResultPane 1.0 ResultPane.qml
+ResultWatermark 1.0 ResultWatermark.qml
 PlotPane 1.0 PlotPane.qml
 # InputPane is the calculator's input half: the Code/Assign stage, both editors and
 # the on-screen keyboard, with the focus/cursor helpers the keyboard drives.

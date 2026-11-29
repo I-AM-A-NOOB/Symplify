@@ -173,6 +173,18 @@ TARGETS: dict[str, list[str]] = {
     "string": ["string.quoted.double.python"],
     "operator": ["keyword.operator"],
     "unknown": ["invalid.illegal", "invalid"],
+    #: Generated-code kinds (Pygments). These are deliberately after the
+    #: expression-only scopes so the committed table keeps its old line order;
+    #: `code_style` aliases any family that names none.
+    "comment": ["comment"],
+    "keyword": ["keyword.control", "keyword.other", "keyword"],
+    "type": ["storage.type", "support.type", "entity.name.type"],
+    "builtin": [
+        "support.function.builtin",
+        "support.class.builtin",
+        "support.function",
+        "support.class",
+    ],
 }
 
 _RAW = "https://raw.githubusercontent.com/{repo}/{ref}/{path}"

@@ -498,6 +498,11 @@ FluentWindow {
             icon: "ic_fluent_history_20_regular"
         },
         {
+            title: qsTr("Print"),
+            page: Qt.resolvedUrl("pages/PrintPage.qml"),
+            icon: "ic_fluent_code_20_regular"
+        },
+        {
             title: qsTr("Log"),
             page: Qt.resolvedUrl("pages/LogPage.qml"),
             icon: "ic_fluent_info_20_regular",
@@ -520,43 +525,14 @@ FluentWindow {
         onActivated: vm.focusPrev()
     }
 
-    // History "send to input": restore an entry in the calculator and
-    // navigate back to it. Qt.resolvedUrl is required -- safePush's
+    // History transfer routes. One recalculate intent plus one result
+    // destination dispatcher; adding a future destination does not add another
+    // top-level History action. Qt.resolvedUrl is required -- safePush's
     // createComponent resolves relative paths against NavigationView.qml.
     Connections {
         target: vm
 
-        function onSendToCode(expression) {
-            calcVM.inputText = expression
-            calcVM.inputMode = 0
-            calcVM.clear_result()
-            navigationView.push(Qt.resolvedUrl("pages/CalculatorPage.qml"))
-        }
-
-        function onSendToAssign(name, op, expr) {
-            calcVM.assignName = name
-            calcVM.assignOperator = op
-            calcVM.assignValue = expr
-            calcVM.inputMode = 1
-            calcVM.clear_result()
-            navigationView.push(Qt.resolvedUrl("pages/CalculatorPage.qml"))
-        }
-
-        function onSendToResult(mode, name, result) {
-            if (mode === "Assign") {
-                calcVM.assignName = name
-                calcVM.assignOperator = "="
-                calcVM.assignValue = result
-                calcVM.inputMode = 1
-            } else {
-                calcVM.inputText = result
-                calcVM.inputMode = 0
-            }
-            calcVM.clear_result()
-            navigationView.push(Qt.resolvedUrl("pages/CalculatorPage.qml"))
-        }
-
-        function onSendToCanonical(mode, name, op, expression) {
+        function onRecalculate(mode, name, op, expression) {
             if (mode === "Assign") {
                 calcVM.assignName = name
                 calcVM.assignOperator = op
@@ -565,6 +541,27 @@ FluentWindow {
             } else {
                 calcVM.inputText = expression
                 calcVM.inputMode = 0
+            }
+            calcVM.clear_result()
+            navigationView.push(Qt.resolvedUrl("pages/CalculatorPage.qml"))
+        }
+
+        function onSendResultTo(target, result, name, op) {
+            if (target === "print") {
+                vm.printDraft = result
+                navigationView.push(Qt.resolvedUrl("pages/PrintPage.qml"))
+                return
+            }
+            if (target === "assign") {
+                calcVM.assignName = name
+                calcVM.assignOperator = op || "="
+                calcVM.assignValue = result
+                calcVM.inputMode = 1
+            } else if (target === "calculator") {
+                calcVM.inputText = result
+                calcVM.inputMode = 0
+            } else {
+                return
             }
             calcVM.clear_result()
             navigationView.push(Qt.resolvedUrl("pages/CalculatorPage.qml"))

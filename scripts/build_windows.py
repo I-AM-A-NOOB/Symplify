@@ -78,6 +78,10 @@ CMD = [
     "--include-package-data=ziafont",
     # latex2mathml ships a symbol table that ziamath reads at runtime
     "--include-package-data=latex2mathml",
+    # Pygments finds lexers by name through its registry, so its lexer modules
+    # are imported dynamically and Nuitka cannot see them from `python/syntax.py`.
+    # The styles package is not used: the app paints with its own theme table.
+    "--include-package=pygments.lexers",
     # fontTools reads installed fonts (python/fonts.py: which ones can typeset
     # maths). Imported lazily inside functions, so make it explicit — but only
     # `ttLib`, which is the whole of our usage (`TTCollection`, `TTFont`).

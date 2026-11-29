@@ -33,6 +33,21 @@ def assignment_candidate(name: str, value: Any) -> StoreEntryCandidate:
     )
 
 
+def _safe_srepr(value: Any) -> str:
+    """The result's constructor syntax, or ``""`` if SymPy cannot spell it.
+
+    A missing/oversized srepr must never turn a successful calculation into a
+    failed one; printing is simply disabled for that result.
+    """
+    try:
+        source = sympy.srepr(value)
+    except Exception:  # noqa: BLE001 - export is optional extra data
+        return ""
+    # This string crosses the worker pipe and is stored by the UI. Keep a
+    # pathological result from doubling the reply's size without bound.
+    return source if len(source) <= 200_000 else ""
+
+
 def result_view(
     result: Result,
     request_id: int,
@@ -58,6 +73,7 @@ def result_view(
             profile_id=profile_id,
             entry=entry,
             canonical_input=canonical_input,
+            srepr=_safe_srepr(result.value),
         )
     return ResultView(
         request_id=request_id,

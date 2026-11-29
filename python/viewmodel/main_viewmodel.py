@@ -45,6 +45,7 @@ from .latex_service import LatexRenderService
 from .log_viewmodel import LogViewModel
 from .search import HistoryFilterModel, VariablesFilterModel
 from .settings_viewmodel import SettingsViewModel
+from .syntax_highlighter import attach as attach_syntax
 from .variables_viewmodel import VariablesViewModel
 
 
@@ -52,22 +53,21 @@ class MainViewModel(QObject):
     """Holds the shared models and exposes all sub-viewmodels to QML.
 
     Signals:
-        sendToCode: Requested by the history page to restore a code entry
-            in the calculator's Code input. Args: expression (str).
-        sendToAssign: Requested by the history page to restore an assign
-            entry in the calculator's Assign input. Args:
-            name (str), operator (str), expression (str).
+        recalculate: Requested by a History card. Sends the canonical input
+            back to the original mode. Args: mode, name, operator, canonical
+            expression.
+        sendResultTo: Requested by a History card's "Send result to" submenu.
+            Args: target, result, name, operator. The target is "calculator",
+            "assign" or "print"; unknown targets are ignored.
     """
 
-    sendToCode = Signal(str)
-    sendToAssign = Signal(str, str, str)
-    #: Restore the canonical result text instead of the original input, for a
-    #: result whose source text no longer parses under the current policy.
-    #: Args: mode, name, result.
-    sendToResult = Signal(str, str, str)
-    #: Restore the canonical input text (syntax normalized, still unevaluated).
-    #: Args: mode, name, operator, canonical expression.
-    sendToCanonical = Signal(str, str, str, str)
+    #: Restore the normalized input (syntax normalized, still unevaluated) to
+    #: the original Code/Assign destination.
+    recalculate = Signal(str, str, str, str)
+    #: Route one result to a destination. Kept as one signal so adding a new
+    #: destination does not add another top-level History action.
+    sendResultTo = Signal(str, str, str, str)
+    printDraftChanged = Signal()
     #: `keyboardRevision` changed: LaTeX keycaps must ask for new artwork.
     keyboardStyleChanged = Signal()
     #: A batch of keycap artwork arrived (a QML binding dependency: the cache
@@ -227,6 +227,12 @@ class MainViewModel(QObject):
         #: owns the highlighter; the token is how `refreshBracketMatch` finds it.
         self._code_highlighters: dict[int, object] = {}
         self._next_highlighter_token = 1
+        #: Pygments highlighters for the Print page's generated code. They use
+        #: the same token-on-the-document registry as the expression
+        #: highlighters, but a separate token property and language because a
+        #: generated target is a different grammar.
+        self._syntax_highlighters: dict[int, object] = {}
+        self._next_syntax_token = 1
         #: Rich-text markup memo for the read-only labels: `(plain text, dark,
         #: scope revision) -> markup`. A table cell's binding is re-evaluated on
         #: every resize frame while the details panel animates, and each call used
@@ -263,6 +269,7 @@ class MainViewModel(QObject):
             signal.connect(self._invalidate_scope)
         self._keyboard_layout = self._settings.keyboardLayout
         self._zen_mode = False
+        self._print_draft = ""
         self._keyboard_load_error = ""
         self._keyboard_load_error_shown = False
         self._load_keyboard()
@@ -622,6 +629,21 @@ class MainViewModel(QObject):
         """The settings viewmodel (appearance, workspace, window, config path)."""
         return self._settings
 
+    def _get_print_draft(self) -> str:
+        return self._print_draft
+
+    def _set_print_draft(self, text: str) -> None:
+        if not isinstance(text, str):
+            raise TypeError("printDraft must be a string")
+        if text == self._print_draft:
+            return
+        self._print_draft = text
+        self.printDraftChanged.emit()
+
+    #: The Print page's session draft. It survives page switches without a
+    #: disk write and is also the target for History's "Send result to > Print".
+    printDraft = Property(str, _get_print_draft, _set_print_draft, notify=printDraftChanged)
+
     @Slot(str)
     def copyText(self, text: str) -> None:
         """Copy ``text`` to the system clipboard."""
@@ -729,15 +751,61 @@ class MainViewModel(QObject):
             lambda *_: self._code_highlighters.pop(token, None)
         )
 
+    @Slot(QObject, str, bool)
+    def attachCodeSyntaxHighlighting(
+        self, text_document: QObject, format_id: str, dark: bool
+    ) -> None:
+        """Colour the Print page's read-only generated-code document.
+
+        ``text_document`` is its ``TextEdit.textDocument``, and ``format_id``
+        is the Print target that produced the source. The language can move
+        after attachment (`setCodeSyntaxLanguage`), so a page that attaches
+        before its first conversion still has the right grammar once a result
+        lands. Like the expression highlighter, this one lives on the document
+        and is recoloured in place by `refreshCodeHighlighting`.
+        """
+        styles, bracket_colors = self._palette(dark)
+        highlighter = attach_syntax(
+            text_document, format_id, styles, bracket_colors
+        )
+        token = self._next_syntax_token
+        self._next_syntax_token += 1
+        self._syntax_highlighters[token] = highlighter
+        document = text_document.textDocument()
+        document.setProperty("symplifySyntaxHighlighterToken", token)
+        highlighter.destroyed.connect(
+            lambda *_: self._syntax_highlighters.pop(token, None)
+        )
+
+    @Slot(QObject, str)
+    def setCodeSyntaxLanguage(self, editor: QObject, format_id: str) -> None:
+        """Point an attached generated-code highlighter at ``format_id``.
+
+        The Print page calls this when ``printReady`` names the format, because
+        the highlighter is attached at page construction (the document exists
+        then, the result does not) and ``format_id`` is only known per result.
+        """
+        document = editor.property("textDocument")
+        if document is None:
+            return
+        text_document = document.textDocument()
+        token = text_document.property("symplifySyntaxHighlighterToken")
+        if token is None:
+            return
+        highlighter = self._syntax_highlighters.get(int(token))
+        if highlighter is not None:
+            highlighter.set_language(format_id)
+
     @Slot(bool)
     def refreshCodeHighlighting(self, dark: bool) -> None:
-        """Recolour every attached code input for the active theme.
+        """Recolour every attached code input and generated-code preview.
 
         Called from `MainWindow` on `Theme.currentThemeChanged` (the OS scheme
         change and the settings switch both end there) and on a settings change.
         A page switch used to hide this: RinUI rebuilt the page and the
         highlighter was attached again; a live theme change leaves the document
-        (and its old palette) in place.
+        (and its old palette) in place. The Print preview has its own registry
+        because its grammar is the target language, not the expression language.
         """
         styles, bracket_colors = self._palette(dark)
         for token, highlighter in list(self._code_highlighters.items()):
@@ -750,6 +818,11 @@ class MainViewModel(QObject):
             except RuntimeError:
                 # The QObject was deleted before its `destroyed` hook ran.
                 self._code_highlighters.pop(token, None)
+        for token, highlighter in list(self._syntax_highlighters.items()):
+            try:
+                highlighter.set_palette(styles, bracket_colors)
+            except RuntimeError:
+                self._syntax_highlighters.pop(token, None)
 
     @Slot(QObject)
     def refreshBracketMatch(self, editor: QObject) -> None:

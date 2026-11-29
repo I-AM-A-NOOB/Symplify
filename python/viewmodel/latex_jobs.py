@@ -28,6 +28,8 @@ class LatexJobs(QObject):
 
     rendered = Signal(object, str, int, int)
     failed = Signal(object, str)
+    #: A source was too long to typeset (target, source length, cap).
+    tooLong = Signal(object, int, int)
 
     def __init__(
         self,
@@ -44,6 +46,7 @@ class LatexJobs(QObject):
         self._seq = 0
         service.rendered.connect(self._on_rendered)
         service.failed.connect(self._on_failed)
+        service.tooLong.connect(self._on_too_long)
 
     @property
     def owner(self) -> str:
@@ -71,3 +74,8 @@ class LatexJobs(QObject):
         target = self._pending.pop(token, None)
         if target is not None:
             self.failed.emit(target, message)
+
+    def _on_too_long(self, token: str, length: int, cap: int) -> None:
+        target = self._pending.pop(token, None)
+        if target is not None:
+            self.tooLong.emit(target, length, cap)

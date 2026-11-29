@@ -16,7 +16,16 @@ from qmlmathplot.protocol import Program
 
 from ..latex_render import LatexStyle, svg_data_url
 from ..names import reserved_name_kind
-from ..worker_protocol import Assignment, ParsePolicy, ResultView, StoreEntryCandidate
+from ..worker_protocol import (
+    PRINT_FORMATS,
+    Assignment,
+    ParsePolicy,
+    PrintExpression,
+    PrintRequest,
+    PrintResult,
+    ResultView,
+    StoreEntryCandidate,
+)
 from .history_viewmodel import HistoryModel
 from .input_mode import InputMode
 from .latex_jobs import LatexJobs
@@ -80,6 +89,13 @@ class CalculatorViewModel(QObject):
     warningOccurred = Signal(str, str)
     #: ``backendBusy`` / ``backendStatus`` changed.
     backendStateChanged = Signal()
+    #: ``printBusy`` / ``printSource`` / ``printError`` changed.
+    printStateChanged = Signal()
+    #: A printed source is ready (format id, text), or the export failed.
+    #: The Export page consumes these imperatively; property bindings are not
+    #: its only path to the result.
+    printReady = Signal(str, str)
+    printFailed = Signal(str)
 
     def __init__(
         self,
@@ -123,11 +139,22 @@ class CalculatorViewModel(QObject):
         self._assign_value = ""
         self._result_text = ""
         self._result_latex = ""
+        #: The displayed result's constructor syntax, for the Export page. Empty
+        #: for a failure, a legacy test backend, or an unspellable result.
+        self._result_srepr = ""
         self._is_error = False
         self._error_message = ""
         self._latex_svg_url = ""
         self._latex_width = 0
         self._latex_height = 0
+        #: Code export is a second, explicitly submitted use of the same worker.
+        #: It is never started from another page; the Export page owns it.
+        self._print_formats = [fmt.to_dict() for fmt in PRINT_FORMATS]
+        self._print_busy = False
+        self._print_request_id: int | None = None
+        self._print_format_id = "c99"
+        self._print_source = ""
+        self._print_error = ""
         #: Alternative forms of the current answer; their artwork is filled by
         #: the renderer as each request completes.
         self._variants: tuple[Any, ...] = ()
@@ -146,6 +173,18 @@ class CalculatorViewModel(QObject):
         self._backend.timedOut.connect(self._on_backend_timed_out)
         self._backend.failed.connect(self._on_backend_failed)
         self._backend.cancelled.connect(self._on_backend_cancelled)
+        # Test doubles predate printing and expose only the calculation signals.
+        # The production and inline backends all four; a missing one just means
+        # that backend cannot print.
+        for signal_name, slot in (
+            ("printed", self._on_print_finished),
+            ("printTimedOut", self._on_print_timed_out),
+            ("printFailed", self._on_print_failed),
+            ("printCancelled", self._on_print_cancelled),
+        ):
+            signal = getattr(self._backend, signal_name, None)
+            if signal is not None:
+                signal.connect(slot)
         self._request_seq = 0
         self._active_request: int | None = None
         self._pending: dict | None = None
@@ -168,6 +207,7 @@ class CalculatorViewModel(QObject):
         self._latex_jobs = LatexJobs(self._latex_service, "calculator", self)
         self._latex_jobs.rendered.connect(self._on_latex_rendered)
         self._latex_jobs.failed.connect(self._on_latex_failed)
+        self._latex_jobs.tooLong.connect(self._on_latex_too_long)
         #: Source markup, not a URL: the fill is the theme's ink, so the artwork
         #: is built per theme rather than shipped pre-tinted.
         self._icon_svg = icon_svg
@@ -295,6 +335,7 @@ class CalculatorViewModel(QObject):
         self._latex_svg_url = ""
         self._latex_width = 0
         self._latex_height = 0
+        self._result_latex_too_long = False
 
     def _request_result_latex(self) -> None:
         """Ask the renderer for the result's SVG, if there is one."""
@@ -359,6 +400,28 @@ class CalculatorViewModel(QObject):
         if self._watermark_kind == "icon":
             self._show_icon_watermark()
             return
+        if not self._watermark_pool:
+            self._watermark_pool = WATERMARK_POOL
+        if self._watermark_pick is None:
+            self._watermark_pick = random.choice(self._watermark_pool)
+        self._latex_jobs.request(
+            ("watermark", -1), self._watermark_pick, self._watermark_style()
+        )
+
+    @Slot()
+    def prepareWatermark(self) -> None:
+        """Make the shared watermark artwork available on a non-empty result.
+
+        The Calculator normally prepares it only for its own empty pane. The
+        Print page also shows the mark while its code pane is empty, even when
+        the Calculator already has a result, so it explicitly asks for the same
+        artwork without changing the result or the empty-state rule.
+        """
+        if self._watermark_kind == "icon":
+            self._show_icon_watermark()
+            return
+        if not self._watermark_pool:
+            self._watermark_pool = WATERMARK_POOL
         if self._watermark_pick is None:
             self._watermark_pick = random.choice(self._watermark_pool)
         self._latex_jobs.request(
@@ -439,6 +502,7 @@ class CalculatorViewModel(QObject):
                 "latexUrl": "",
                 "naturalWidth": 0,
                 "naturalHeight": 0,
+                "latexTooLong": False,
             })
         self._variant_items = items
         self.variantsChanged.emit()
@@ -458,6 +522,7 @@ class CalculatorViewModel(QObject):
             self._latex_svg_url = url
             self._latex_width = width
             self._latex_height = height
+            self._result_latex_too_long = False
             self.resultChanged.emit()
         if kind == "watermark":
             self._watermark_svg_url = url
@@ -470,11 +535,30 @@ class CalculatorViewModel(QObject):
             row["latexUrl"] = url
             row["naturalWidth"] = width
             row["naturalHeight"] = height
+            row["latexTooLong"] = False
             self.variantsChanged.emit()
 
     def _on_latex_failed(self, target: tuple[str, int], message: str) -> None:
         """Log an unexpected renderer failure; the text surfaces still work."""
         self._log.add_warning(f"LaTeX render failed: {message}", "Calculator")
+
+    def _on_latex_too_long(
+        self, target: tuple[str, int], length: int, cap: int
+    ) -> None:
+        """Flag a formula the renderer refused, so QML can say why it is blank."""
+        kind, index = target
+        message = (
+            f"LaTeX source is {length} characters; the {cap}-character cap "
+            "left it as text only."
+        )
+        self._log.add_warning(message, "Calculator")
+        if kind == "result":
+            self._result_latex_too_long = True
+            self.resultChanged.emit()
+            return
+        if kind == "variant" and 0 <= index < len(self._variant_items):
+            self._variant_items[index]["latexTooLong"] = True
+            self.variantsChanged.emit()
 
     def _on_latex_warning(self, message: str) -> None:
         """Write a renderer warning on the UI thread, where the log lives."""
@@ -523,15 +607,43 @@ class CalculatorViewModel(QObject):
     )
     resultText = Property(str, _get_result_text, notify=resultChanged)
     resultLatex = Property(str, _get_result_latex, notify=resultChanged)
+    resultLatexTooLong = Property(
+        bool, lambda self: self._result_latex_too_long, notify=resultChanged
+    )
     isError = Property(bool, _get_is_error, notify=resultChanged)
     errorMessage = Property(str, _get_error_message, notify=resultChanged)
     latexSvgUrl = Property(str, _get_latex_svg_url, notify=resultChanged)
     latexWidth = Property(int, _get_latex_width, notify=resultChanged)
     latexHeight = Property(int, _get_latex_height, notify=resultChanged)
     #: The result card's rows: {kind, expression, latex, latexUrl,
-    #: naturalWidth, naturalHeight}. Empty on an error or a result with no
+    #: naturalWidth, naturalHeight, latexTooLong}. Empty on an error or a result with no
     #: alternative worth showing.
     variants = Property("QVariantList", _get_variants, notify=variantsChanged)
+    #: The current result's constructor syntax; empty when there is nothing to
+    #: print. Used by the retained result-printing path, not by the editable
+    #: Export page (which evaluates its own left-editor text).
+    resultSrepr = Property(str, lambda self: self._result_srepr, notify=resultChanged)
+    #: [{id, label, group, supportsAssignTo}] from the zero-SymPy protocol
+    #: registry. Constant: the targets are build-time, not settings.
+    printFormats = Property(
+        "QVariantList", lambda self: self._print_formats, constant=True
+    )
+    printBusy = Property(
+        bool, lambda self: self._print_busy, notify=printStateChanged
+    )
+    printSource = Property(
+        str, lambda self: self._print_source, notify=printStateChanged
+    )
+    printError = Property(
+        str, lambda self: self._print_error, notify=printStateChanged
+    )
+    #: True while the worker is still producing optional variant rows. A result
+    #: is already displayable, but printing now would replace that work.
+    printPreparing = Property(
+        bool,
+        lambda self: bool(getattr(self._backend, "variants_pending", False)),
+        notify=printStateChanged,
+    )
 
     def _get_backend_busy(self) -> bool:
         return self._backend_busy
@@ -661,6 +773,236 @@ class CalculatorViewModel(QObject):
         """Cancel the in-flight calculator request; the previous result stays."""
         self._backend.cancel(notify=True)
 
+    @Slot(result=str)
+    def currentInputText(self) -> str:
+        """The Calculator's current input text, for the Export page's sync."""
+        return self._input_text
+
+    @Slot(str)
+    def printResult(self, format_id: str) -> None:
+        """Print the current result's ``srepr`` to one code format.
+
+        The editable Export page uses :meth:`convertExpression` instead. This
+        remains for a value that is already a result; it refuses a busy
+        calculation, pending variants or a second export rather than cancelling
+        work silently.
+        """
+        if self._backend_busy:
+            self.warningOccurred.emit(
+                "Backend busy",
+                "A calculation is still running. Export will be available when "
+                "it finishes.",
+            )
+            return
+        if getattr(self._backend, "variants_pending", False):
+            self.warningOccurred.emit(
+                "Result still being prepared",
+                "The alternative forms are still being computed. Try exporting "
+                "again in a moment.",
+            )
+            return
+        if self._print_busy:
+            self.warningOccurred.emit(
+                "Export already running",
+                "The previous code export has not finished yet.",
+            )
+            return
+        if not self._result_srepr or self._is_error:
+            self.warningOccurred.emit(
+                "Nothing to export",
+                "Calculate an expression in the Calculator first.",
+            )
+            return
+        fmt = next(
+            (row for row in self._print_formats if row["id"] == format_id),
+            None,
+        )
+        if fmt is None:
+            self.warningOccurred.emit(
+                "Unknown format", f"There is no export target named {format_id!r}."
+            )
+            return
+
+        # Allocate before submitting: InlineBackend emits `printed` inside
+        # `submit`, and both backends then follow the same stale-reply path.
+        self._request_seq += 1
+        request_id = self._request_seq
+        self._print_request_id = request_id
+        self._print_format_id = format_id
+        self._print_busy = True
+        self._print_source = ""
+        self._print_error = ""
+        self.printStateChanged.emit()
+        try:
+            self._backend.submit(
+                request_id,
+                "print",
+                PrintRequest(srepr=self._result_srepr, format_id=format_id),
+                {},
+            )
+        except Exception as exc:  # noqa: BLE001 - a broken boundary is reported
+            if self._print_request_id == request_id:
+                self._print_busy = False
+                self._print_request_id = None
+                self._print_error = f"{type(exc).__name__}: {exc}"
+                self.printFailed.emit(self._print_error)
+                self.printStateChanged.emit()
+
+    @Slot(str, str, str, "QVariantMap")
+    def convertExpression(
+        self,
+        expression: str,
+        format_id: str,
+        assign_to: str = "",
+        settings: dict[str, Any] | None = None,
+    ) -> None:
+        """Evaluate editable text and print it, without touching Calculator state.
+
+        This is the Export page's Convert path: the left editor is authoritative,
+        and the worker parses it against the current scope and parser policy.
+        A new export replaces no calculation; while one is running the page is
+        warned and the request is refused.
+        """
+        if self._backend_busy:
+            self.warningOccurred.emit(
+                "Backend busy",
+                "A calculation is still running. Convert will be available when "
+                "it finishes.",
+            )
+            return
+        if getattr(self._backend, "variants_pending", False):
+            self.warningOccurred.emit(
+                "Result still being prepared",
+                "The alternative forms are still being computed. Try converting "
+                "again in a moment.",
+            )
+            return
+        if self._print_busy:
+            self.warningOccurred.emit(
+                "Export already running",
+                "The previous code export has not finished yet.",
+            )
+            return
+        if not isinstance(expression, str) or not expression.strip():
+            self.warningOccurred.emit(
+                "Nothing to convert",
+                "Enter an expression in the left editor first.",
+            )
+            return
+        fmt = next(
+            (row for row in self._print_formats if row["id"] == format_id),
+            None,
+        )
+        if fmt is None:
+            self.warningOccurred.emit(
+                "Unknown format", f"There is no export target named {format_id!r}."
+            )
+            return
+
+        self._request_seq += 1
+        request_id = self._request_seq
+        self._print_request_id = request_id
+        self._print_format_id = format_id
+        self._print_busy = True
+        self._print_source = ""
+        self._print_error = ""
+        self.printStateChanged.emit()
+        try:
+            set_policy = getattr(self._backend, "set_parse_policy", None)
+            if set_policy is not None:
+                set_policy(self._parse_policy)
+            scope = self._scope_for_request()
+            # The conversion syncs the same cache as a calculation. Do not
+            # pretend the next delta starts at the old confirmed revision: a
+            # fresh snapshot is cheaper than a stale/conflicting delta.
+            self._sent_scope_revision = None
+            self._backend.submit(
+                request_id,
+                "print_expression",
+                PrintExpression(
+                    expression,
+                    format_id,
+                    assign_to=assign_to,
+                    settings=settings,
+                ),
+                scope,
+            )
+        except Exception as exc:  # noqa: BLE001 - a broken boundary is reported
+            if self._print_request_id == request_id:
+                self._print_busy = False
+                self._print_request_id = None
+                self._print_error = f"{type(exc).__name__}: {exc}"
+                self.printFailed.emit(self._print_error)
+                self.printStateChanged.emit()
+
+    @Slot(int, object)
+    def _on_print_finished(self, request_id: int, result: object) -> None:
+        """Publish printed source, or the printer's own failure."""
+        if request_id != self._print_request_id:
+            return
+        self._print_busy = False
+        self._print_request_id = None
+        if not isinstance(result, PrintResult):
+            self._print_source = ""
+            self._print_error = "the backend returned no print result"
+            self.printFailed.emit(self._print_error)
+        elif result.is_error:
+            self._print_source = ""
+            self._print_error = result.error_message
+            self._log.add_warning(f"Export failed: {result.error_message}", "Export")
+            self.printFailed.emit(self._print_error)
+        else:
+            self._print_source = result.source
+            self._print_error = ""
+            self._log.add_info(f"Exported as {result.label}.", "Export")
+            self.printReady.emit(result.format_id, result.source)
+        self.printStateChanged.emit()
+
+    @Slot(int)
+    def _on_print_timed_out(self, request_id: int) -> None:
+        if request_id != self._print_request_id:
+            return
+        self._print_busy = False
+        self._print_request_id = None
+        self._print_source = ""
+        self._print_error = "The code export timed out."
+        self._log.add_warning(self._print_error, "Export")
+        self.printFailed.emit(self._print_error)
+        self.printStateChanged.emit()
+
+    @Slot(int, str)
+    def _on_print_failed(self, request_id: int, message: str) -> None:
+        if request_id != self._print_request_id:
+            return
+        self._print_busy = False
+        self._print_request_id = None
+        self._print_source = ""
+        self._print_error = f"Code export failed: {message}"
+        self._log.add_warning(self._print_error, "Export")
+        self.printFailed.emit(self._print_error)
+        self.printStateChanged.emit()
+
+    @Slot(int)
+    def _on_print_cancelled(self, request_id: int) -> None:
+        if request_id != self._print_request_id:
+            return
+        self._print_busy = False
+        self._print_request_id = None
+        self._print_source = ""
+        self._print_error = "Code export cancelled."
+        self.printFailed.emit(self._print_error)
+        self.printStateChanged.emit()
+
+    def _cancel_print_for_calculation(self) -> None:
+        """Drop export UI state before a new calculation reuses the worker."""
+        if self._print_request_id is None and not self._print_busy:
+            return
+        self._print_busy = False
+        self._print_request_id = None
+        self._print_source = ""
+        self._print_error = ""
+        self.printStateChanged.emit()
+
     @Slot()
     def clear_result(self) -> None:
         """Clear the result display area (the outcome box then shows the placeholder)."""
@@ -674,8 +1016,14 @@ class CalculatorViewModel(QObject):
         self._set_backend_state(False, "ready")
         self._result_text = ""
         self._result_latex = ""
+        self._result_srepr = ""
         self._is_error = False
         self._error_message = ""
+        self._print_busy = False
+        self._print_request_id = None
+        self._print_source = ""
+        self._print_error = ""
+        self.printStateChanged.emit()
         self._clear_variants()
         self._set_plot(())
         self._refresh_strip()
@@ -697,6 +1045,10 @@ class CalculatorViewModel(QObject):
             self._result_latex = result.latex
             self._is_error = False
             self._error_message = ""
+        self._result_srepr = "" if result.is_error else result.srepr
+        self._print_source = ""
+        self._print_error = ""
+        self.printStateChanged.emit()
         # Capture the generation before any notification: the renderer can
         # complete synchronously in headless mode, and a listener may start
         # another calculation, which must own the plot.
@@ -760,6 +1112,7 @@ class CalculatorViewModel(QObject):
         # A new request replaces anything in flight, including a worker only
         # waiting to deliver variants. Do this before asking for the scope: the
         # replacement increments the worker generation, which forces a snapshot.
+        self._cancel_print_for_calculation()
         self._backend.cancel()
         # A variant message from the previous answer must not attach to the
         # result of this request, even if it arrives while this one is running.
@@ -880,6 +1233,7 @@ class CalculatorViewModel(QObject):
         if self._active_request is not None:
             return
         self._apply_variants(rows)
+        self.printStateChanged.emit()
 
     def _on_backend_timed_out(self, request_id: int) -> None:
         """The backend killed a request at its deadline."""

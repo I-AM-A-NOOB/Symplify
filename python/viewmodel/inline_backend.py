@@ -14,13 +14,21 @@ from typing import Any
 
 from PySide6.QtCore import QObject, Signal
 
+from .. import printing
 from ..model.calculator import Calculator, Success
 from ..model.srepr import restore_srepr
 from ..model.variants import variants
 from ..plot_programs import with_plot
 from ..result_payload import assignment_candidate, result_view, variant_views
 from ..scope_cache import ScopeCache
-from ..worker_protocol import ParsePolicy, ScopeDelta, ScopeSnapshot
+from ..worker_protocol import (
+    ParsePolicy,
+    PrintExpression,
+    PrintRequest,
+    PrintResult,
+    ScopeDelta,
+    ScopeSnapshot,
+)
 
 
 class InlineBackend(QObject):
@@ -38,8 +46,15 @@ class InlineBackend(QObject):
     #: The user explicitly cancelled the active request. Unlike a timeout this
     #: keeps the previous result and does not write a failure card.
     cancelled = Signal(int)
+    printed = Signal(int, object)
+    printTimedOut = Signal(int)
+    printFailed = Signal(int, str)
+    printCancelled = Signal(int)
 
     timeout_seconds = 0.0
+    #: The inline backend computes variants before `submit` returns, so there is
+    #: never optional work left owning the backend.
+    variants_pending = False
     #: The inline backend never replaces its process; the API matches
     #: ProcessBackend so the scope sender can treat both the same.
     generation = 0
@@ -69,6 +84,48 @@ class InlineBackend(QObject):
         scope: Mapping[str, Any] | ScopeSnapshot | ScopeDelta,
     ) -> None:
         """Evaluate now and emit the outcome before returning."""
+        if kind == "print":
+            if not isinstance(payload, PrintRequest):
+                self.printFailed.emit(request_id, "print payload is not a PrintRequest")
+                return
+            self.printed.emit(request_id, printing.render(payload))
+            return
+        if kind == "print_expression":
+            if not isinstance(payload, PrintExpression):
+                self.printFailed.emit(
+                    request_id, "print payload is not a PrintExpression"
+                )
+                return
+            try:
+                self._calculator.set_parse_policy(self._parse_policy)
+                scope_objects = self._scope.sync(scope)
+                result = self._calculator.evaluate(
+                    payload.expression, scope_objects
+                )
+                if isinstance(result, Success):
+                    printed = printing.render_value(
+                        result.value,
+                        payload.format_id,
+                        payload.assign_to,
+                        payload.settings,
+                    )
+                else:
+                    message = result.message
+                    if result.hint:
+                        message = f"{message} — {result.hint}"
+                    printed = PrintResult(
+                        format_id=payload.format_id,
+                        label=payload.format_id,
+                        is_error=True,
+                        error_message=message,
+                    )
+            except Exception as exc:  # noqa: BLE001 - report through the signal
+                self.printFailed.emit(
+                    request_id, f"{type(exc).__name__}: {exc}"
+                )
+                return
+            self.printed.emit(request_id, printed)
+            return
         canonical_input = ""
         try:
             self._calculator.set_parse_policy(self._parse_policy)

@@ -40,65 +40,15 @@ Item {
         resultScroll.forceActiveFocus()
     }
 
-    //: The empty state's monogram: the app's Σ tinted into the theme's neutral,
-    //: or one item of a user-configured pool rendered in the result's own style.
-    Item {
-        id: watermark
-
-        objectName: "resultWatermark"
-
-        //: The same emptiness the outcome line uses: a value or a failure means
-        //: there is something to read, and the mark steps aside. (`resultText` is
-        //: the plain outcome; a failure leaves it empty and sets `isError`.)
-        readonly property bool empty:
-            calcVM.resultText === "" && !calcVM.isError
-        readonly property bool random:
-            settingsVM.resultWatermark === "random"
-        //: The random render arrives at the watermark's own fixed size; it is
-        //: never blown up to the pane. Only a pool item bigger than the pane
-        //: shrinks, and it keeps its aspect while doing so.
-        readonly property real randomScale:
-            !random
-                || calcVM.watermarkWidth <= 0
-                || calcVM.watermarkHeight <= 0
-            ? 1
-            : Math.min(1,
-                       width / calcVM.watermarkWidth,
-                       height / calcVM.watermarkHeight)
-
+    //: The empty state's monogram, shared with Print. The header stays clear
+    //: of it, and the formula area's own top margin is the 12px gap.
+    ResultWatermark {
         anchors.fill: parent
         anchors.topMargin: resultHeaderRow.height + 12
         anchors.leftMargin: 24
         anchors.rightMargin: 24
         anchors.bottomMargin: 32
-        visible: empty
-        //: Both kinds are drawn in the same ink (the theme's text colour), so
-        //: one fade here weights them alike.
-        opacity: empty ? 0.2 : 0
-
-        Behavior on opacity {
-            NumberAnimation { duration: 150; easing.type: Easing.OutQuad }
-        }
-
-        Image {
-            //: Both kinds are the viewmodel's artwork: the monogram tinted to
-            //: the formula ink, or the rolled pool item rendered at a fixed size.
-            anchors.centerIn: parent
-            width: parent.random
-                ? Math.round(calcVM.watermarkWidth * watermark.randomScale)
-                : Math.min(Math.round(parent.width),
-                           Math.round(parent.height * 0.6),
-                           140)
-            height: parent.random
-                ? Math.round(calcVM.watermarkHeight * watermark.randomScale)
-                : width
-            fillMode: Image.PreserveAspectFit
-            smooth: true
-            sourceSize: Qt.size(
-                Math.round(width * Screen.devicePixelRatio),
-                Math.round(height * Screen.devicePixelRatio))
-            source: calcVM.watermarkSvgUrl
-        }
+        empty: calcVM.resultText === "" && !calcVM.isError
     }
 
     ColumnLayout {
@@ -235,6 +185,16 @@ Item {
                     naturalWidth: calcVM.latexWidth
                     naturalHeight: calcVM.latexHeight
                     source: calcVM.latexSvgUrl
+                }
+
+                Text {
+                    objectName: "resultLatexTooLongHint"
+                    Layout.fillWidth: true
+                    visible: calcVM.resultLatexTooLong
+                    text: qsTr("Formula too long to typeset; showing the result text above.")
+                    wrapMode: Text.WordWrap
+                    typography: Typography.Caption
+                    color: Theme.currentTheme.colors.textSecondaryColor
                 }
 
                 //: The alternative forms of the answer (N, expanded, factored, …),

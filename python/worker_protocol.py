@@ -42,7 +42,12 @@ __all__ = [
     "ErrorKind",
     "KNOWN_TRANSFORMATIONS",
     "ParsePolicy",
+    "PRINT_FORMATS",
     "PlotSpec",
+    "PrintExpression",
+    "PrintFormat",
+    "PrintRequest",
+    "PrintResult",
     "ProtocolError",
     "ResultView",
     "SCHEMA",
@@ -587,6 +592,270 @@ class PlotSpec:
 
 
 @dataclass(frozen=True)
+class PrintFormat:
+    """One code target the result can be exported to.
+
+    The registry lives here because the UI needs the list without importing
+    SymPy; ``python.printing`` owns the actual printer mapping. ``format_id`` is
+    the wire/registry key, ``label`` is shown in the picker, and ``supports_assign_to``
+    says whether the printer accepts ``assign_to`` (a printer that does not gets
+    an expression only, never a silently wrong assignment).
+    """
+
+    id: str
+    label: str
+    group: str = ""
+    supports_assign_to: bool = True
+    #: The language shown by the first Print picker ("C", "Fortran", …).
+    language: str = ""
+    #: The language standard shown by the second picker; empty for languages
+    #: with no meaningful version choice.
+    version: str = ""
+    #: A final, language-specific choice such as Fortran's "fixed"/"free"
+    #: source form. Empty when there is nothing else to choose.
+    option: str = ""
+
+    def __post_init__(self) -> None:
+        for field, value in (
+            ("id", self.id),
+            ("label", self.label),
+            ("group", self.group),
+            ("language", self.language),
+            ("version", self.version),
+            ("option", self.option),
+        ):
+            if not isinstance(value, str):
+                raise ProtocolError(f"{field} must be a string")
+        for field, value in (
+            ("id", self.id),
+            ("label", self.label),
+            ("language", self.language),
+        ):
+            if not value:
+                raise ProtocolError(f"{field} must be a non-empty string")
+        if not isinstance(self.supports_assign_to, bool):
+            raise ProtocolError("supports_assign_to must be a boolean")
+
+    def to_dict(self) -> dict[str, Any]:
+        """The QML-facing shape for the three cascading pickers."""
+        return {
+            "id": self.id,
+            "label": self.label,
+            "group": self.group,
+            "supportsAssignTo": self.supports_assign_to,
+            "language": self.language,
+            "version": self.version,
+            "option": self.option,
+        }
+
+
+#: Every pure-text code target SymPy 1.14 can produce without an optional
+#: runtime dependency. Aesara/Theano are deliberately absent: their printers
+#: raise ImportError unless the library is installed, and both are deprecated
+#: in this SymPy release. Lisp/LaTeX/MathML are math text, not code.
+PRINT_FORMATS: tuple[PrintFormat, ...] = (
+    PrintFormat("c89", "C89", "C / C++", language="C", version="C89"),
+    PrintFormat("c99", "C99", "C / C++", language="C", version="C99"),
+    PrintFormat("c11", "C11", "C / C++", language="C", version="C11"),
+    PrintFormat("cpp11", "C++11", "C / C++", language="C++", version="C++11"),
+    PrintFormat("cpp17", "C++17", "C / C++", language="C++", version="C++17"),
+    PrintFormat(
+        "fortran95-fixed", "Fortran 95 (fixed)", "Fortran",
+        language="Fortran", version="95", option="Fixed",
+    ),
+    PrintFormat(
+        "fortran95-free", "Fortran 95 (free)", "Fortran",
+        language="Fortran", version="95", option="Free",
+    ),
+    PrintFormat(
+        "fortran2003-fixed", "Fortran 2003 (fixed)", "Fortran",
+        language="Fortran", version="2003", option="Fixed",
+    ),
+    PrintFormat(
+        "fortran2003-free", "Fortran 2003 (free)", "Fortran",
+        language="Fortran", version="2003", option="Free",
+    ),
+    PrintFormat(
+        "python", "Python", "Python",
+        supports_assign_to=False, language="Python",
+    ),
+    PrintFormat("numpy", "NumPy", "Scientific Python", language="NumPy"),
+    PrintFormat("scipy", "SciPy", "Scientific Python", language="SciPy"),
+    PrintFormat("jax", "JAX", "Scientific Python", language="JAX"),
+    PrintFormat("cupy", "CuPy", "Scientific Python", language="CuPy"),
+    PrintFormat("octave", "Octave / MATLAB", "Other languages", language="Octave/MATLAB"),
+    PrintFormat("r", "R", "Other languages", language="R"),
+    PrintFormat("julia", "Julia", "Other languages", language="Julia"),
+    PrintFormat("rust", "Rust", "Other languages", language="Rust"),
+    PrintFormat("javascript", "JavaScript", "Other languages", language="JavaScript"),
+    PrintFormat("glsl", "GLSL", "Other languages", language="GLSL"),
+    PrintFormat(
+        "mathematica", "Mathematica", "CAS / solver",
+        supports_assign_to=False, language="Mathematica",
+    ),
+    PrintFormat("maple", "Maple", "CAS / solver", language="Maple"),
+    PrintFormat(
+        "smtlib", "SMT-LIB", "CAS / solver",
+        supports_assign_to=False, language="SMT-LIB",
+    ),
+    PrintFormat("pytorch", "PyTorch", "Scientific Python", language="PyTorch"),
+    PrintFormat(
+        "tensorflow", "TensorFlow", "Scientific Python",
+        supports_assign_to=False, language="TensorFlow",
+    ),
+)
+
+PRINT_FORMAT_IDS = frozenset(fmt.id for fmt in PRINT_FORMATS)
+
+
+@dataclass(frozen=True)
+class PrintExpression:
+    """A text expression to evaluate and print, for the editable Export page.
+
+    Unlike :class:`PrintRequest`, this carries no recovery ``srepr``: the worker
+    parses the text against the request's scope and the current ``ParsePolicy``,
+    evaluates it with the Calculator, and prints the resulting value. It never
+    writes the Calculator's input, history or result.
+    """
+
+    expression: str
+    format_id: str
+    assign_to: str = ""
+    #: Printer settings the user changed from their defaults. Values must be
+    #: plain scalars; the UI only sends settings the selected printer accepts.
+    settings: dict[str, Any] | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.expression, str) or not self.expression.strip():
+            raise ProtocolError("expression must be a non-empty string")
+        if not isinstance(self.format_id, str):
+            raise ProtocolError("format_id must be a string")
+        if self.format_id not in PRINT_FORMAT_IDS:
+            raise ProtocolError(f"unknown print format: {self.format_id!r}")
+        if not isinstance(self.assign_to, str):
+            raise ProtocolError("assign_to must be a string")
+        settings = {} if self.settings is None else self.settings
+        if not isinstance(settings, Mapping):
+            raise ProtocolError("settings must be an object")
+        copied = dict(settings)
+        for key, value in copied.items():
+            if not isinstance(key, str) or not key:
+                raise ProtocolError("settings keys must be non-empty strings")
+            if not isinstance(value, (bool, int, float, str)):
+                raise ProtocolError(
+                    f"setting {key!r} must be a scalar"
+                )
+        object.__setattr__(self, "settings", copied)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "schema": SCHEMA,
+            "expression": self.expression,
+            "format_id": self.format_id,
+            "assign_to": self.assign_to,
+            "settings": dict(self.settings or {}),
+        }
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> PrintExpression:
+        _check_schema(data)
+        raw = _field(data, "settings", {})
+        if not isinstance(raw, Mapping):
+            raise ProtocolError("field 'settings' must be an object")
+        return cls(
+            expression=_text(data, "expression", allow_empty=False),
+            format_id=_text(data, "format_id", allow_empty=False),
+            assign_to=_text(data, "assign_to", default=""),
+            settings=dict(raw),
+        )
+
+
+@dataclass(frozen=True)
+class PrintRequest:
+    """One export request: a recoverable expression plus a target format.
+
+    ``srepr`` is produced by the Compute worker, never by the UI; the print
+    worker restores it with the AST whitelist. ``assign_to`` is empty for an
+    expression-only export and a target name for an assignment.
+    """
+
+    srepr: str
+    format_id: str
+    assign_to: str = ""
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.srepr, str) or not self.srepr:
+            raise ProtocolError("srepr must be a non-empty string")
+        if not isinstance(self.format_id, str):
+            raise ProtocolError("format_id must be a string")
+        if self.format_id not in PRINT_FORMAT_IDS:
+            raise ProtocolError(f"unknown print format: {self.format_id!r}")
+        if not isinstance(self.assign_to, str):
+            raise ProtocolError("assign_to must be a string")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "schema": SCHEMA,
+            "srepr": self.srepr,
+            "format_id": self.format_id,
+            "assign_to": self.assign_to,
+        }
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> PrintRequest:
+        _check_schema(data)
+        return cls(
+            srepr=_text(data, "srepr", allow_empty=False),
+            format_id=_text(data, "format_id", allow_empty=False),
+            assign_to=_text(data, "assign_to", default=""),
+        )
+
+
+@dataclass(frozen=True)
+class PrintResult:
+    """Printed source, or the one error the printer raised."""
+
+    format_id: str
+    label: str
+    source: str = ""
+    is_error: bool = False
+    error_message: str = ""
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.format_id, str) or not self.format_id:
+            raise ProtocolError("format_id must be a non-empty string")
+        if not isinstance(self.label, str):
+            raise ProtocolError("label must be a string")
+        if not isinstance(self.source, str):
+            raise ProtocolError("source must be a string")
+        if not isinstance(self.is_error, bool):
+            raise ProtocolError("is_error must be a boolean")
+        if not isinstance(self.error_message, str):
+            raise ProtocolError("error_message must be a string")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "schema": SCHEMA,
+            "format_id": self.format_id,
+            "label": self.label,
+            "source": self.source,
+            "is_error": self.is_error,
+            "error_message": self.error_message,
+        }
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> PrintResult:
+        _check_schema(data)
+        return cls(
+            format_id=_text(data, "format_id", allow_empty=False),
+            label=_text(data, "label"),
+            source=_text(data, "source"),
+            is_error=_boolean(data, "is_error"),
+            error_message=_text(data, "error_message", default=""),
+        )
+
+
+@dataclass(frozen=True)
 class ResultView:
     """A calculation outcome the UI can display without SymPy.
 
@@ -616,6 +885,10 @@ class ResultView:
     #: Syntax-normalized input text, generated in the worker for History's
     #: Send-normalized action. Empty when the input cannot be normalized.
     canonical_input: str = ""
+    #: The result expression in SymPy's constructor syntax. Printed source is
+    #: generated later, in the same Compute worker, so the UI never restores a
+    #: SymPy object and never re-parses the user's text.
+    srepr: str = ""
 
     def __post_init__(self) -> None:
         _as_int(self.request_id, "request_id")
@@ -647,6 +920,8 @@ class ResultView:
             raise ProtocolError("entry must be a StoreEntryCandidate or None")
         if not isinstance(self.canonical_input, str):
             raise ProtocolError("canonical_input must be a string")
+        if not isinstance(self.srepr, str):
+            raise ProtocolError("srepr must be a string")
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -665,6 +940,7 @@ class ResultView:
             "error_kind": self.error_kind,
             "entry": None if self.entry is None else self.entry.to_dict(),
             "canonical_input": self.canonical_input,
+            "srepr": self.srepr,
         }
 
     @classmethod
@@ -688,6 +964,7 @@ class ResultView:
             error_kind=_text(data, "error_kind", default=""),
             entry=None if entry is None else StoreEntryCandidate.from_dict(entry),
             canonical_input=_text(data, "canonical_input", default=""),
+            srepr=_text(data, "srepr", default=""),
         )
 
 

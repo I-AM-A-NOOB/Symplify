@@ -98,6 +98,590 @@ def test_process_backend_sends_result_before_variants():
     assert events[:2] == [["result", "ResultView"], ["variants", 1]]
 
 
+def test_process_backend_prints_without_a_scope_or_policy():
+    events = run_script(
+        r"""
+        import json
+        from PySide6.QtCore import QCoreApplication, QTimer
+        from sympy import Symbol, sin, srepr
+        from python.viewmodel.calculation_backend import ProcessBackend
+        from python.worker_protocol import PrintRequest
+
+        def main():
+            app = QCoreApplication([])
+            backend = ProcessBackend(timeout_seconds=30.0)
+            events = []
+
+            def printed(request_id, result):
+                events.append([
+                    request_id,
+                    result.format_id,
+                    result.label,
+                    result.source,
+                    result.error_message,
+                ])
+                app.quit()
+
+            backend.printed.connect(printed)
+            backend.printFailed.connect(lambda request_id, message: (
+                events.append(["failed", request_id, message]), app.quit()))
+            x = Symbol("x")
+            backend.submit(
+                7,
+                "print",
+                PrintRequest(srepr(sin(x) + x**2 / 2), "c99", "y"),
+                {},
+            )
+            QTimer.singleShot(15000, app.quit)
+            app.exec()
+            backend.shutdown()
+            print(json.dumps(events))
+
+        if __name__ == "__main__":
+            main()
+        """
+    )
+    assert len(events) == 1, events
+    assert events[0][0:3] == [7, "c99", "C99"]
+    assert "y =" in events[0][3]
+    assert "pow(x, 2)" in events[0][3]
+    assert events[0][4] == ""
+
+
+def test_process_backend_expression_conversion_uses_scope():
+    events = run_script(
+        r"""
+        import json
+        from PySide6.QtCore import QCoreApplication, QTimer
+        from python.viewmodel.calculation_backend import ProcessBackend
+        from python.worker_protocol import (
+            PrintExpression, ScopeSnapshot, StoreEntry,
+        )
+
+        def main():
+            app = QCoreApplication([])
+            backend = ProcessBackend(timeout_seconds=30.0)
+            events = []
+
+            def printed(request_id, result):
+                events.append([request_id, result.source, result.error_message])
+                app.quit()
+
+            backend.printed.connect(printed)
+            backend.printFailed.connect(lambda request_id, message: (
+                events.append(["failed", request_id, message]), app.quit()))
+            entry = StoreEntry(
+                name="a",
+                srepr="Integer(2)",
+                display="2",
+                type_label="Integer",
+                latex="a = 2",
+                revision=1,
+                valid=True,
+            )
+            backend.submit(
+                9,
+                "print_expression",
+                PrintExpression("a*x", "c99"),
+                ScopeSnapshot(1, (entry,)),
+            )
+            QTimer.singleShot(15000, app.quit)
+            app.exec()
+            backend.shutdown()
+            print(json.dumps(events))
+
+        if __name__ == "__main__":
+            main()
+        """
+    )
+    assert len(events) == 1, events
+    assert events[0][0] == 9
+    assert "2" in events[0][1], events
+    assert "a" not in events[0][1], events
+    assert events[0][2] == ""
+
+
+def test_print_page_cleared_editor_does_not_refill_from_calculator():
+    """Clearing the Export editor must disconnect the Calculator mirror, not refill."""
+    events = run_script(
+        r"""
+        import json
+        import os
+        import tempfile
+        from pathlib import Path
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+        from PySide6.QtCore import QObject, QTimer, QUrl
+        from PySide6.QtGui import QGuiApplication
+        from PySide6.QtQml import QQmlComponent, QQmlEngine
+        from RinUI.core.config import RINUI_PATH
+
+        from python.settings import SettingsStore
+        from python.viewmodel.main_viewmodel import MainViewModel
+
+        def main():
+            app = QGuiApplication([])
+            store = SettingsStore(Path(tempfile.mkdtemp()) / "config.yaml")
+            store.load()
+            vm = MainViewModel(store)
+            vm.calculator.inputText = "sin(x)"
+
+            engine = QQmlEngine()
+            engine.addImportPath(str(RINUI_PATH))
+            ctx = engine.rootContext()
+            for name, obj in {
+                "vm": vm,
+                "calcVM": vm.calculator,
+                "settingsVM": vm.settings,
+            }.items():
+                ctx.setContextProperty(name, obj)
+
+            component = QQmlComponent(
+                engine,
+                QUrl.fromLocalFile(str(Path("qml/pages/PrintPage.qml").resolve())),
+            )
+            root = component.create()
+            root.setProperty("width", 900)
+            root.setProperty("height", 600)
+            editor = root.findChild(QObject, "printExpressionInput")
+
+            def clear_and_change():
+                editor.setProperty("text", "")
+                vm.calculator.inputText = "cos(x)"
+                QTimer.singleShot(100, inspect)
+
+            def inspect():
+                print(json.dumps({
+                    "errors": [str(e) for e in component.errors()],
+                    "editor": editor.property("text"),
+                    "left": root.property("leftText"),
+                    "touched": root.property("leftTouched"),
+                }))
+                app.quit()
+
+            QTimer.singleShot(100, clear_and_change)
+            QTimer.singleShot(5000, inspect)
+            app.exec()
+
+        if __name__ == "__main__":
+            main()
+        """
+    )
+    assert events["errors"] == [], events
+    assert events["editor"] == "", events
+    assert events["left"] == "", events
+    assert events["touched"] is True, events
+
+
+def test_process_backend_converts_editable_expression():
+    events = run_script(
+        r"""
+        import json
+        from PySide6.QtCore import QCoreApplication, QTimer
+        from python.viewmodel.calculation_backend import ProcessBackend
+        from python.worker_protocol import PrintExpression
+
+        def main():
+            app = QCoreApplication([])
+            backend = ProcessBackend(timeout_seconds=30.0)
+            events = []
+
+            def printed(request_id, result):
+                events.append([request_id, result.source, result.error_message])
+                app.quit()
+
+            backend.printed.connect(printed)
+            backend.printFailed.connect(lambda request_id, message: (
+                events.append(["failed", request_id, message]), app.quit()))
+            backend.submit(
+                8,
+                "print_expression",
+                PrintExpression("sin(x) + x**2/2", "c99", "y"),
+                {},
+            )
+            QTimer.singleShot(15000, app.quit)
+            app.exec()
+            backend.shutdown()
+            print(json.dumps(events))
+
+        if __name__ == "__main__":
+            main()
+        """
+    )
+    assert len(events) == 1, events
+    assert events[0][0] == 8
+    assert "y =" in events[0][1]
+    assert "pow(x, 2)" in events[0][1]
+    assert events[0][2] == ""
+
+
+def test_print_page_loads_and_shows_the_current_result():
+    """The export page is a real QML surface, not just a Python slot.
+
+    It mirrors the Calculator input and converts on demand. The child interpreter
+    needs a QGuiApplication for QML; the main test process stays SymPy-free.
+    """
+    events = run_script(
+        r"""
+        import json
+        import os
+        import tempfile
+        from pathlib import Path
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+        from PySide6.QtCore import QMetaObject, QObject, QTimer, QUrl
+        from PySide6.QtGui import QGuiApplication
+        from PySide6.QtQml import QQmlComponent, QQmlEngine
+        from RinUI.core.config import RINUI_PATH
+
+        from python.settings import SettingsStore
+        from python.viewmodel.calculation_backend import ProcessBackend
+        from python.viewmodel.main_viewmodel import MainViewModel
+
+        def main():
+            app = QGuiApplication([])
+            store = SettingsStore(Path(tempfile.mkdtemp()) / "config.yaml")
+            store.load()
+            backend = ProcessBackend(timeout_seconds=30.0)
+            vm = MainViewModel(store, calculation_backend=backend)
+            vm.calculator.inputText = "sin(x) + x**2/2"
+
+            engine = QQmlEngine()
+            engine.addImportPath(str(RINUI_PATH))
+            ctx = engine.rootContext()
+            for name, obj in {
+                "vm": vm,
+                "calcVM": vm.calculator,
+                "settingsVM": vm.settings,
+            }.items():
+                ctx.setContextProperty(name, obj)
+
+            component = QQmlComponent(
+                engine,
+                QUrl.fromLocalFile(str(Path("qml/pages/PrintPage.qml").resolve())),
+            )
+            if component.isError():
+                print(json.dumps({"errors": [str(e) for e in component.errors()]}))
+                app.quit()
+                return
+            root = component.create()
+            if root is None:
+                print(json.dumps({"errors": [str(e) for e in component.errors()]}))
+                app.quit()
+                return
+
+            def start_calculation():
+                vm.calculator.calculate("sin(x) + x**2/2")
+
+            finished = False
+
+            def inspect():
+                nonlocal finished
+                if finished:
+                    return
+                finished = True
+                code = root.findChild(QObject, "printCode")
+                editor = root.findChild(QObject, "printExpressionInput")
+                language = root.findChild(QObject, "printLanguageCombo")
+                version = root.findChild(QObject, "printVersionCombo")
+                copy = root.findChild(QObject, "printCopyButton")
+                print(json.dumps({
+                    "errors": [str(e) for e in component.errors()],
+                    "code": code.property("text") if code else None,
+                    "left": editor.property("text") if editor else None,
+                    "leftWidth": editor.property("width") if editor else None,
+                    "leftHeight": editor.property("height") if editor else None,
+                    "codeWidth": code.property("width") if code else None,
+                    "codeHeight": code.property("height") if code else None,
+                    "language": language.property("currentIndex") if language else None,
+                    "version": version.property("currentIndex") if version else None,
+                    "copyEnabled": copy.property("enabled") if copy else None,
+                    "source": vm.calculator.printSource,
+                    "error": vm.calculator.printError,
+                }))
+                backend.shutdown()
+                app.quit()
+
+            def start_convert():
+                QMetaObject.invokeMethod(root, "convert")
+
+            def wait_for_source():
+                if vm.calculator.printSource or vm.calculator.printError:
+                    inspect()
+                    return
+                QTimer.singleShot(50, wait_for_source)
+
+            def wait_for_result():
+                if vm.calculator.resultSrepr and not vm.calculator.printPreparing:
+                    start_convert()
+                    QTimer.singleShot(50, wait_for_source)
+                    return
+                QTimer.singleShot(50, wait_for_result)
+
+            QTimer.singleShot(100, start_calculation)
+            QTimer.singleShot(50, wait_for_result)
+            QTimer.singleShot(15000, inspect)
+            app.exec()
+
+        if __name__ == "__main__":
+            main()
+        """
+    )
+    assert events["errors"] == [], events["errors"]
+    assert "pow(x, 2)" in events["code"], events
+    assert "sin(x)" in events["left"], events
+    assert events["leftWidth"] > 0, events
+    assert events["leftHeight"] > 100, events
+    assert events["codeWidth"] > 0, events
+    assert events["codeHeight"] > 0, events
+    assert events["language"] == 0, events
+    assert events["version"] == 1, events
+    assert events["copyEnabled"] is True
+
+
+def test_print_page_reads_a_result_that_already_exists():
+    """The real navigation order: calculate, then open the page and Convert.
+
+    The page is created after `ResultView` already exists; it mirrors the
+    Calculator input from a slot and converts on the explicit button.
+    """
+    events = run_script(
+        r"""
+        import json
+        import os
+        import tempfile
+        from pathlib import Path
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+        from PySide6.QtCore import QMetaObject, QObject, QTimer, QUrl
+        from PySide6.QtGui import QGuiApplication
+        from PySide6.QtQml import QQmlComponent, QQmlEngine
+        from RinUI.core.config import RINUI_PATH
+
+        from python.settings import SettingsStore
+        from python.viewmodel.calculation_backend import ProcessBackend
+        from python.viewmodel.main_viewmodel import MainViewModel
+
+        def main():
+            app = QGuiApplication([])
+            store = SettingsStore(Path(tempfile.mkdtemp()) / "config.yaml")
+            store.load()
+            backend = ProcessBackend(timeout_seconds=30.0)
+            vm = MainViewModel(store, calculation_backend=backend)
+            vm.calculator.inputText = "sin(x) + x**2/2"
+
+            engine = QQmlEngine()
+            engine.addImportPath(str(RINUI_PATH))
+            ctx = engine.rootContext()
+            for name, obj in {
+                "vm": vm,
+                "calcVM": vm.calculator,
+                "settingsVM": vm.settings,
+            }.items():
+                ctx.setContextProperty(name, obj)
+
+            state = {"component": None, "root": None, "finished": False}
+
+            def inspect():
+                if state["finished"]:
+                    return
+                state["finished"] = True
+                component = state["component"]
+                root = state["root"]
+                code = root.findChild(QObject, "printCode") if root else None
+                editor = root.findChild(QObject, "printExpressionInput") if root else None
+                language = root.findChild(QObject, "printLanguageCombo") if root else None
+                version = root.findChild(QObject, "printVersionCombo") if root else None
+                copy = root.findChild(QObject, "printCopyButton") if root else None
+                print(json.dumps({
+                    "errors": [str(e) for e in component.errors()]
+                        if component else ["no component"],
+                    "code": code.property("text") if code else None,
+                    "left": editor.property("text") if editor else None,
+                    "leftWidth": editor.property("width") if editor else None,
+                    "leftHeight": editor.property("height") if editor else None,
+                    "codeWidth": code.property("width") if code else None,
+                    "codeHeight": code.property("height") if code else None,
+                    "language": language.property("currentIndex") if language else None,
+                    "version": version.property("currentIndex") if version else None,
+                    "copyEnabled": copy.property("enabled") if copy else None,
+                    "source": vm.calculator.printSource,
+                    "error": vm.calculator.printError,
+                }))
+                backend.shutdown()
+                app.quit()
+
+            def start_convert():
+                QMetaObject.invokeMethod(state["root"], "convert")
+
+            def make_page():
+                component = QQmlComponent(
+                    engine,
+                    QUrl.fromLocalFile(str(Path("qml/pages/PrintPage.qml").resolve())),
+                )
+                root = component.create()
+                state["component"] = component
+                state["root"] = root
+                if component.isError() or root is None:
+                    inspect()
+                    return
+                root.setProperty("width", 900)
+                root.setProperty("height", 600)
+                QTimer.singleShot(50, wait_for_left)
+
+            def wait_for_left():
+                editor = state["root"].findChild(QObject, "printExpressionInput")
+                if editor is not None and editor.property("text"):
+                    editor.setProperty("text", "cos(x)")
+                    QTimer.singleShot(50, wait_for_edit)
+                    return
+                QTimer.singleShot(50, wait_for_left)
+
+            def wait_for_edit():
+                if state["root"].property("leftText") == "cos(x)":
+                    start_convert()
+                    QTimer.singleShot(50, wait_for_code)
+                    return
+                QTimer.singleShot(50, wait_for_edit)
+
+            def wait_for_code():
+                if vm.calculator.printSource or vm.calculator.printError:
+                    inspect()
+                    return
+                QTimer.singleShot(50, wait_for_code)
+
+            def wait_for_result():
+                if vm.calculator.resultSrepr and not vm.calculator.printPreparing:
+                    make_page()
+                    return
+                QTimer.singleShot(50, wait_for_result)
+
+            QTimer.singleShot(100, lambda: vm.calculator.calculate("sin(x) + x**2/2"))
+            QTimer.singleShot(150, wait_for_result)
+            QTimer.singleShot(15000, inspect)
+            app.exec()
+
+        if __name__ == "__main__":
+            main()
+        """
+    )
+    assert events["errors"] == [], events["errors"]
+    assert "cos(x)" in events["left"], events
+    assert "cos(x)" in events["code"], events
+    assert events["error"] == ""
+    assert events["leftWidth"] > 0, events
+    assert events["leftHeight"] > 100, events
+    assert events["codeWidth"] > 0, events
+    assert events["language"] == 0, events
+    assert events["version"] == 1, events
+    assert events["copyEnabled"] is True
+
+
+def test_print_page_cascades_language_version_and_source_form():
+    """Language → version → option must select the exact final format."""
+    events = run_script(
+        r"""
+        import json
+        import os
+        import tempfile
+        from pathlib import Path
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+        from PySide6.QtCore import Q_ARG, QMetaObject, QObject, QTimer, QUrl
+        from PySide6.QtGui import QGuiApplication
+        from PySide6.QtQml import QQmlComponent, QQmlEngine
+        from RinUI.core.config import RINUI_PATH
+
+        from python.settings import SettingsStore
+        from python.viewmodel.calculation_backend import ProcessBackend
+        from python.viewmodel.main_viewmodel import MainViewModel
+
+        def row_index(rows, key, value):
+            for i, row in enumerate(rows or []):
+                if row.get(key) == value:
+                    return i
+            return -1
+
+        def main():
+            app = QGuiApplication([])
+            store = SettingsStore(Path(tempfile.mkdtemp()) / "config.yaml")
+            store.load()
+            backend = ProcessBackend(timeout_seconds=30.0)
+            vm = MainViewModel(store, calculation_backend=backend)
+            vm.calculator.inputText = "sin(x) + x**2/2"
+
+            engine = QQmlEngine()
+            engine.addImportPath(str(RINUI_PATH))
+            ctx = engine.rootContext()
+            for name, obj in {
+                "vm": vm,
+                "calcVM": vm.calculator,
+                "settingsVM": vm.settings,
+            }.items():
+                ctx.setContextProperty(name, obj)
+
+            component = QQmlComponent(
+                engine,
+                QUrl.fromLocalFile(str(Path("qml/pages/PrintPage.qml").resolve())),
+            )
+            root = component.create()
+            root.setProperty("width", 900)
+            root.setProperty("height", 600)
+            state = {"done": False}
+
+            def inspect():
+                if state["done"]:
+                    return
+                state["done"] = True
+                language = root.findChild(QObject, "printLanguageCombo")
+                version = root.findChild(QObject, "printVersionCombo")
+                code = root.findChild(QObject, "printCode")
+                print(json.dumps({
+                    "errors": [str(e) for e in component.errors()],
+                    "language": language.property("currentIndex"),
+                    "version": version.property("currentIndex"),
+                    "optionId": root.property("optionId"),
+                    "code": code.property("text"),
+                    "error": vm.calculator.printError,
+                }))
+                backend.shutdown()
+                app.quit()
+
+            def choose_fortran_free():
+                root.setProperty("languageId", "Fortran")
+                root.setProperty("versionId", "2003")
+                root.setProperty("optionId", "Free")
+                QMetaObject.invokeMethod(root, "syncSelectorRows")
+                QMetaObject.invokeMethod(root, "convert")
+                QTimer.singleShot(50, wait_for_code)
+
+            def wait_for_code():
+                if vm.calculator.printSource or vm.calculator.printError:
+                    inspect()
+                    return
+                QTimer.singleShot(50, wait_for_code)
+
+            QTimer.singleShot(100, choose_fortran_free)
+            QTimer.singleShot(15000, inspect)
+            app.exec()
+
+        if __name__ == "__main__":
+            main()
+        """
+    )
+    assert events["errors"] == [], events
+    assert events["language"] >= 0, events
+    assert events["version"] >= 0, events
+    assert events["optionId"] == "Free", events
+    assert "sin(x)" in events["code"], events
+    assert not events["code"].startswith(" "), events
+    assert events["error"] == "", events
+
+
 def test_importing_the_entry_point_is_worker_safe():
     """Spawn re-imports main.py in every worker; it must not pull Qt/SymPy in.
 

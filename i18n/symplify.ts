@@ -4,44 +4,44 @@
 <context>
     <name>CalculatorPage</name>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="199"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="423"/>
         <source>Calculator</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="242"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="466"/>
         <source>Calculate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="309"/>
-        <location filename="../qml/pages/CalculatorPage.qml" line="311"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="533"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="535"/>
         <source>Clear input</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="506"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="831"/>
         <source>Result</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="510"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="835"/>
         <source>Plot</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="269"/>
-        <location filename="../qml/pages/CalculatorPage.qml" line="272"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="493"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="496"/>
         <source>Examples</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="213"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="437"/>
         <source>Code</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="217"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="441"/>
         <source>Assign</source>
         <translation type="unfinished"></translation>
     </message>
@@ -57,39 +57,44 @@
 <context>
     <name>HistoryCard</name>
     <message>
-        <location filename="../qml/components/HistoryCard.qml" line="225"/>
+        <location filename="../qml/components/HistoryCard.qml" line="230"/>
         <location filename="../qml/components/HistoryCard.qml" line="487"/>
-        <source>Send to input</source>
+        <source>Recalculate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/HistoryCard.qml" line="505"/>
-        <source>Send result to input</source>
+        <location filename="../qml/components/HistoryCard.qml" line="499"/>
+        <source>Send result to</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/HistoryCard.qml" line="498"/>
-        <source>Send normalized input</source>
+        <location filename="../qml/components/HistoryCard.qml" line="501"/>
+        <source>Calculator</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/HistoryCard.qml" line="516"/>
-        <source>Copy value</source>
+        <location filename="../qml/components/HistoryCard.qml" line="507"/>
+        <source>Assign</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/HistoryCard.qml" line="516"/>
+        <location filename="../qml/components/HistoryCard.qml" line="513"/>
+        <source>Print</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/HistoryCard.qml" line="525"/>
+        <source>Copy original</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/HistoryCard.qml" line="529"/>
         <source>Copy result</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/HistoryCard.qml" line="521"/>
+        <location filename="../qml/components/HistoryCard.qml" line="534"/>
         <source>Copy LaTeX</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/HistoryCard.qml" line="526"/>
-        <source>Copy expression</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -134,17 +139,17 @@
 <context>
     <name>InputPane</name>
     <message>
-        <location filename="../qml/components/InputPane.qml" line="300"/>
+        <location filename="../qml/components/InputPane.qml" line="315"/>
         <source>Enter expression...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/InputPane.qml" line="357"/>
+        <location filename="../qml/components/InputPane.qml" line="385"/>
         <source>name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/InputPane.qml" line="423"/>
+        <location filename="../qml/components/InputPane.qml" line="451"/>
         <source>expression</source>
         <translation type="unfinished"></translation>
     </message>
@@ -152,42 +157,42 @@
 <context>
     <name>KeyboardPanel</name>
     <message>
-        <location filename="../qml/components/KeyboardPanel.qml" line="76"/>
+        <location filename="../qml/components/KeyboardPanel.qml" line="118"/>
         <source>Shift</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/KeyboardPanel.qml" line="96"/>
+        <location filename="../qml/components/KeyboardPanel.qml" line="138"/>
         <source>Move cursor left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/KeyboardPanel.qml" line="111"/>
+        <location filename="../qml/components/KeyboardPanel.qml" line="153"/>
         <source>Move cursor right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/KeyboardPanel.qml" line="131"/>
+        <location filename="../qml/components/KeyboardPanel.qml" line="173"/>
         <source>Undo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/KeyboardPanel.qml" line="146"/>
+        <location filename="../qml/components/KeyboardPanel.qml" line="188"/>
         <source>Redo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/KeyboardPanel.qml" line="163"/>
+        <location filename="../qml/components/KeyboardPanel.qml" line="205"/>
         <source>Backspace</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/KeyboardPanel.qml" line="183"/>
+        <location filename="../qml/components/KeyboardPanel.qml" line="225"/>
         <source>Expand keyboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/KeyboardPanel.qml" line="184"/>
+        <location filename="../qml/components/KeyboardPanel.qml" line="226"/>
         <source>Collapse keyboard</source>
         <translation type="unfinished"></translation>
     </message>
@@ -195,33 +200,35 @@
 <context>
     <name>LogPage</name>
     <message>
-        <location filename="../qml/pages/LogPage.qml" line="131"/>
+        <location filename="../qml/pages/LogPage.qml" line="147"/>
         <source>Log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LogPage.qml" line="140"/>
+        <location filename="../qml/pages/LogPage.qml" line="179"/>
         <source>Copy log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LogPage.qml" line="147"/>
+        <location filename="../qml/pages/LogPage.qml" line="186"/>
         <source>Clear log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LogPage.qml" line="160"/>
+        <location filename="../qml/pages/LogPage.qml" line="199"/>
         <source>Log is empty.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LogPage.qml" line="154"/>
+        <location filename="../qml/pages/LogPage.qml" line="158"/>
         <source>Select all</source>
+        <extracomment>A touch path that does not depend on a precise long-press: select everything, then copy it. Both actions are in the bar, so a touch reader never needs a drag gesture to get text out.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LogPage.qml" line="165"/>
+        <location filename="../qml/pages/LogPage.qml" line="171"/>
         <source>Copy selection</source>
+        <extracomment>The selected rich text as plain text. `TextEdit.copy` is the control&apos;s own selection, so a touch long-press selection works the same way as a mouse drag, and the action is reachable in the bar.</extracomment>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -233,27 +240,32 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/MainWindow.qml" line="483"/>
+        <location filename="../qml/MainWindow.qml" line="486"/>
         <source>Calculator</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/MainWindow.qml" line="488"/>
+        <location filename="../qml/MainWindow.qml" line="491"/>
         <source>Variables</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/MainWindow.qml" line="493"/>
+        <location filename="../qml/MainWindow.qml" line="496"/>
         <source>History</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/MainWindow.qml" line="498"/>
+        <location filename="../qml/MainWindow.qml" line="501"/>
+        <source>Print</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/MainWindow.qml" line="506"/>
         <source>Log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/MainWindow.qml" line="504"/>
+        <location filename="../qml/MainWindow.qml" line="512"/>
         <source>Settings</source>
         <translation type="unfinished"></translation>
     </message>
@@ -276,26 +288,157 @@
 <context>
     <name>PlotPane</name>
     <message>
-        <location filename="../qml/components/PlotPane.qml" line="52"/>
+        <location filename="../qml/components/PlotPane.qml" line="44"/>
         <source>Plot</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PlotPane.qml" line="67"/>
-        <location filename="../qml/components/PlotPane.qml" line="68"/>
+        <location filename="../qml/components/PlotPane.qml" line="59"/>
+        <location filename="../qml/components/PlotPane.qml" line="60"/>
         <source>Reset plot view</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PlotPane.qml" line="80"/>
-        <location filename="../qml/components/PlotPane.qml" line="81"/>
+        <location filename="../qml/components/PlotPane.qml" line="72"/>
+        <location filename="../qml/components/PlotPane.qml" line="73"/>
         <source>Zoom out</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PlotPane.qml" line="95"/>
-        <location filename="../qml/components/PlotPane.qml" line="96"/>
+        <location filename="../qml/components/PlotPane.qml" line="87"/>
+        <location filename="../qml/components/PlotPane.qml" line="88"/>
         <source>Zoom in</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PrintOptionsDialog</name>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="19"/>
+        <source>Advanced print options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="45"/>
+        <source>Source form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="60"/>
+        <source>Assignment target</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="74"/>
+        <source>Precision</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="69"/>
+        <source>Target variable; leave empty for expression only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="90"/>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="94"/>
+        <source>Default</source>
+        <extracomment>0 is the printer&apos;s own precision (17 for most, 15 for R/Mathematica, 9 for GLSL). The explicit range is 1..50.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="106"/>
+        <source>Error on unsupported constructs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="113"/>
+        <source>Use fully qualified module names</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="120"/>
+        <source>Contract matrices</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="127"/>
+        <source>Requires gradient</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="135"/>
+        <source>torch dtype (default torch.float64)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="142"/>
+        <source>Auto assert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="149"/>
+        <source>Auto declare</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PrintPage</name>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="331"/>
+        <source>Language</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="345"/>
+        <source>Version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="314"/>
+        <source>Convert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="318"/>
+        <source>Convert expression</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="355"/>
+        <location filename="../qml/pages/PrintPage.qml" line="356"/>
+        <source>Advanced options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="379"/>
+        <source>The expression from the Calculator will appear here unless this field has content.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="424"/>
+        <location filename="../qml/pages/PrintPage.qml" line="493"/>
+        <source>Converting…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="426"/>
+        <source>Failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="427"/>
+        <source>Ready</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="446"/>
+        <location filename="../qml/pages/PrintPage.qml" line="447"/>
+        <source>Copy code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="305"/>
+        <source>Print</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -323,26 +466,31 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../qml/components/ResultPane.qml" line="141"/>
         <location filename="../qml/components/ResultPane.qml" line="142"/>
-        <location filename="../qml/components/ResultPane.qml" line="143"/>
         <source>Cancel calculation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../qml/components/ResultPane.qml" line="154"/>
         <location filename="../qml/components/ResultPane.qml" line="155"/>
-        <location filename="../qml/components/ResultPane.qml" line="156"/>
         <source>Copy result</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../qml/components/ResultPane.qml" line="166"/>
         <location filename="../qml/components/ResultPane.qml" line="167"/>
-        <location filename="../qml/components/ResultPane.qml" line="168"/>
         <source>Copy LaTeX</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ResultPane.qml" line="224"/>
+        <location filename="../qml/components/ResultPane.qml" line="223"/>
         <source>Press Ctrl+Return to calculate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ResultPane.qml" line="244"/>
+        <source>Formula too long to typeset; showing the result text above.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -853,178 +1001,188 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="231"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="226"/>
+        <source>Indent rainbow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="227"/>
+        <source>Tint each indentation level. Useful when a nested, Lisp-style expression spans several lines.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="245"/>
         <source>Code font</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="232"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="246"/>
         <source>Typesets expressions (inputs, results, variables, history, log). A monospace face is recommended.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="242"/>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="471"/>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="528"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="256"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="485"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="542"/>
         <source>Font size</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="252"/>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="481"/>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="544"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="266"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="495"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="558"/>
         <source>Font family</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="266"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="280"/>
         <source>e.g. Cascadia Mono, Consolas</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="609"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="623"/>
         <source>Random formulas</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="626"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="640"/>
         <source>One LaTeX formula per line</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="653"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="667"/>
         <source>Full screen in Zen mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="654"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="668"/>
         <source>Hide the window frame and use the whole screen when Zen mode starts.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="586"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="600"/>
         <source>Empty result watermark</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="587"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="601"/>
         <source>What the empty result pane shows: the app&apos;s Σ monogram, or a random piece of maths.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="286"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="300"/>
         <source>Custom keyboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="287"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="301"/>
         <source>Switch the on-screen layout, or copy the default into your settings folder to edit.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="292"/>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="334"/>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="387"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="306"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="348"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="401"/>
         <source>Built-in default</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="298"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="312"/>
         <source>Configuration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="299"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="313"/>
         <source>Files live in the keyboards folder beside config.yaml.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="347"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="361"/>
         <source>New configuration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="363"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="377"/>
         <source>New</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="368"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="382"/>
         <source>Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="375"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="389"/>
         <source>my-keyboard.yaml</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="380"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="394"/>
         <source>Copy from</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="406"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="420"/>
         <source>OK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="427"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="441"/>
         <source>Refresh</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="439"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="453"/>
         <source>Open directory</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="460"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="474"/>
         <source>Keyboard font</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="461"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="475"/>
         <source>Typesets text keys; LaTeX keys use the LaTeX font at this size. A serif face is recommended.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="495"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="509"/>
         <source>e.g. Cambria, Georgia, serif</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="517"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="531"/>
         <source>LaTeX font</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="518"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="532"/>
         <source>Typesets results and LaTeX keycaps. Keycaps follow the keyboard size; only fonts with OpenType math tables are listed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="558"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="572"/>
         <source>Default (STIX Two Math)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="665"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="679"/>
         <source>Reset workspace layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="666"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="680"/>
         <source>Restore the Calculator and Variables panel layout to defaults. Other workspace settings are unaffected.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="681"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="695"/>
         <source>That font cannot be used</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="682"/>
+        <location filename="../qml/components/SettingsWorkspaceSection.qml" line="696"/>
         <source>%1 carries a math table the typesetter cannot read, so results would render in the built-in font instead. Pick another one.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1062,32 +1220,32 @@
     <name>VariableDetailsPanel</name>
     <message>
         <location filename="../qml/components/VariableDetailsPanel.qml" line="38"/>
-        <location filename="../qml/components/VariableDetailsPanel.qml" line="160"/>
+        <location filename="../qml/components/VariableDetailsPanel.qml" line="169"/>
         <source>Calculating…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/VariableDetailsPanel.qml" line="174"/>
+        <location filename="../qml/components/VariableDetailsPanel.qml" line="183"/>
         <source>Type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/VariableDetailsPanel.qml" line="197"/>
+        <location filename="../qml/components/VariableDetailsPanel.qml" line="206"/>
         <source>name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/VariableDetailsPanel.qml" line="213"/>
+        <location filename="../qml/components/VariableDetailsPanel.qml" line="222"/>
         <source>expression</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/VariableDetailsPanel.qml" line="230"/>
+        <location filename="../qml/components/VariableDetailsPanel.qml" line="239"/>
         <source>Duplicate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/VariableDetailsPanel.qml" line="238"/>
+        <location filename="../qml/components/VariableDetailsPanel.qml" line="247"/>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1100,74 +1258,74 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="411"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="412"/>
         <source>No variables yet. Add one with the + button above.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="412"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="413"/>
         <source>No variables match this search.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="511"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="513"/>
         <source>Variables</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="532"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="531"/>
         <source>Fuzzy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="532"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="531"/>
         <source>Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="532"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="531"/>
         <source>Value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="533"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="532"/>
         <source>Type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../qml/pages/VariablesPage.qml" line="558"/>
         <location filename="../qml/pages/VariablesPage.qml" line="559"/>
-        <location filename="../qml/pages/VariablesPage.qml" line="560"/>
         <source>Abort variable calculation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="569"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="568"/>
         <source>Add variable</source>
         <extracomment>The table&apos;s own actions. Everything here may fold into the overflow menu when the row runs short — the search box and the title have already given what they can by then.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="574"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="573"/>
         <source>Delete variable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="580"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="579"/>
         <source>Edit expression (double-click the cell)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="586"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="585"/>
         <source>Rename variable (double-click the cell)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="607"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="606"/>
         <source>Hide details</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="607"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="606"/>
         <source>Show details</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1210,12 +1368,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/VariantsCard.qml" line="225"/>
+        <location filename="../qml/components/VariantsCard.qml" line="196"/>
+        <source>Formula too long to typeset; showing the expression above.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/VariantsCard.qml" line="234"/>
         <source>Copy expression</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/VariantsCard.qml" line="229"/>
+        <location filename="../qml/components/VariantsCard.qml" line="238"/>
         <source>Copy LaTeX</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1231,6 +1394,7 @@
     <message>
         <location filename="../qml/components/WarningDialog.qml" line="26"/>
         <source>%1 is a SymPy built-in. You asked for it.</source>
+        <extracomment>Source strings for the viewmodel&apos;s reserved-name warnings. They are not drawn here; lupdate scans QML only, so these keep the translations in the same context `python/viewmodel/warnings.py` asks for.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>

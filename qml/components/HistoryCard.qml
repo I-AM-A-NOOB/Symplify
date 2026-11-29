@@ -220,17 +220,17 @@ QQC2.ItemDelegate {
                 }
 
                 icon.name: "ic_fluent_calculator_arrow_clockwise_20_regular"
-                icon.color: Theme.currentTheme.colors.textColor
+                icon.color: enabled
+                    ? Theme.currentTheme.colors.textColor
+                    : Theme.currentTheme.colors.textDisabledColor
+                //: Recalculate means the normalized input, not the original
+                //: text: that is what survives a parser-policy change.
+                enabled: card.canonicalInput !== ""
                 Tip {
-                    text: qsTr("Send to input")
+                    text: qsTr("Recalculate")
                 }
-                onClicked: {
-                    if (card.mode === "Assign")
-                        vm.sendToAssign(card.name, card.op,
-                                        card.expression)
-                    else
-                        vm.sendToCode(card.expression)
-                }
+                onClicked: vm.recalculate(
+                    card.mode, card.name, card.op, card.canonicalInput)
             }
         }
 
@@ -484,27 +484,37 @@ QQC2.ItemDelegate {
         id: entryMenu
 
         MenuItem {
-            text: qsTr("Send to input")
-            onTriggered: {
-                if (card.mode === "Assign")
-                    vm.sendToAssign(card.name, card.op,
-                                    card.expression)
-                else
-                    vm.sendToCode(card.expression)
-            }
-        }
-
-        MenuItem {
-            text: qsTr("Send normalized input")
+            text: qsTr("Recalculate")
             enabled: card.canonicalInput !== ""
-            onTriggered: vm.sendToCanonical(
+            onTriggered: vm.recalculate(
                 card.mode, card.name, card.op, card.canonicalInput)
         }
 
-        MenuItem {
-            text: qsTr("Send result to input")
-            enabled: !card.isError && card.result !== ""
-            onTriggered: vm.sendToResult(card.mode, card.name, card.result)
+        //: Win11's Send-to shape: one destination submenu, not four
+        //: top-level actions. A Menu child of a Menu becomes a submenu item
+        //: automatically; add future destinations inside it.
+        Menu {
+            id: sendResultMenu
+
+            title: qsTr("Send result to")
+            MenuItem {
+                text: qsTr("Calculator")
+                enabled: !card.isError && card.result !== ""
+                onTriggered: vm.sendResultTo(
+                    "calculator", card.result, card.name, card.op)
+            }
+            MenuItem {
+                text: qsTr("Assign")
+                enabled: !card.isError && card.result !== ""
+                onTriggered: vm.sendResultTo(
+                    "assign", card.result, card.name, card.op)
+            }
+            MenuItem {
+                text: qsTr("Print")
+                enabled: !card.isError && card.result !== ""
+                onTriggered: vm.sendResultTo(
+                    "print", card.result, card.name, card.op)
+            }
         }
 
         MenuSeparator {}
@@ -512,19 +522,18 @@ QQC2.ItemDelegate {
         // A failed entry has no result and no LaTeX to copy, so the
         // copy items are disabled rather than silently copying "".
         MenuItem {
-            text: card.mode === "Assign"
-                ? qsTr("Copy value") : qsTr("Copy result")
-            enabled: !card.isError
+            text: qsTr("Copy original")
+            onTriggered: vm.copyText(card.expression)
+        }
+        MenuItem {
+            text: qsTr("Copy result")
+            enabled: !card.isError && card.result !== ""
             onTriggered: vm.copyText(card.result)
         }
         MenuItem {
             text: qsTr("Copy LaTeX")
-            enabled: !card.isError
+            enabled: !card.isError && card.latex !== ""
             onTriggered: vm.copyText(card.latex)
-        }
-        MenuItem {
-            text: qsTr("Copy expression")
-            onTriggered: vm.copyText(card.expression)
         }
     }
 }

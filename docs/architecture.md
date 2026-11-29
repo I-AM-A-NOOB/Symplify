@@ -45,7 +45,7 @@ the Model decides nothing about display.
 flowchart LR
     subgraph UI["Qt UI 进程 — 不 import SymPy"]
         direction TB
-        QML["QML / RinUI 页面<br/>Calculator · Variables · History · Log · Settings"]
+        QML["QML / RinUI 页面<br/>Calculator · Variables · History · Print · Log · Settings"]
         VM["ViewModels<br/>状态与 Qt 信号"]
         MIRROR["VariablesModel<br/>StoreEntry 镜像 · revision<br/>ScopeDelta 历史"]
         SC["StoreClient<br/>同步 request/response"]
@@ -89,7 +89,7 @@ flowchart LR
     MIRROR -->|"scope_for / _scope_for_write"| PB
     MIRROR -->|"scope_for_write"| VPB
 
-    PB <-->|"ScopeSnapshot / ScopeDelta<br/>ResultView / VariantView / PlotSpec"| CW
+    PB <-->|"ScopeSnapshot / ScopeDelta<br/>ResultView / VariantView / PlotSpec<br/>PrintExpression / PrintRequest / PrintResult"| CW
     VPB <-->|"ScopeSnapshot / ScopeDelta<br/>ResultView"| VW
     CW --> CP --> CS --> CV
     VW --> VP --> VS
@@ -120,7 +120,7 @@ flowchart TB
         A2["Calculator · Assign 模式<br/>assignName / assignOperator / assignValue"]
         A3["Variables 页工具栏<br/>addVariable / updateVariable"]
         A4["Variables 表格内联编辑<br/>setData 第 0 列改名 / 第 1 列改表达式"]
-        A5["历史卡片 Send to input<br/>vm.sendToCode / sendToAssign"]
+        A5["历史卡片 Recalculate / Send result to<br/>vm.recalculate / vm.sendResultTo"]
     end
 
     subgraph VML["② ViewModel 入口（Qt 边界）"]
@@ -212,6 +212,20 @@ What the diagram is saying:
   one `assign` at a time, applies the answer when it arrives, and
   `variableAdded(name, ok)` drives the page's selection. The in-process
   `Calculator` remains only for tests/headless.
+- **Code export reuses the Calculator worker, not a third process.** The
+  editable Print page submits `PrintExpression(expression, format_id)` as
+  `print_expression`; the worker applies the current parser policy, syncs the
+  scope, evaluates with the Calculator, then runs `python/printing.py`. A
+  `PrintRequest`/`srepr` path remains for printing a value that is already the
+  result. Neither path writes the Calculator's input, history or result, and
+  generated source is never executed. The page has no send buttons on
+  Calculator/History; it is the only export surface, laid out as the editable
+  expression on the left and the converted code on the right. The right view is
+  coloured by Pygments for the selected target (with a local SMT-LIB lexer);
+  this is read-only presentation only and never part of the calculation path.
+  The left editor mirrors `inputText` until the user types; the Convert action is explicit.
+  A busy calculation, unfinished optional variants, or a second export produces
+  a warning instead of cancelling work; this release has no export queue.
 - **`scope` is the second input channel.** The production path passes a Store
   `ScopeSnapshot`/`ScopeDelta`; valid entries only, so saved variables resolve as
   symbols and names that resolve to nothing stay symbolic. The headless/legacy
@@ -245,7 +259,7 @@ What the diagram is saying:
   parse for the plot and does not import SymPy's plotting side.
 - **Failures are history too.** A failed request is recorded with its input
   (name/op/expression for assignments) and the failure text, so the card can
-  show the reason and *Send to input* can put the expression back to be fixed.
+  show the reason and *Recalculate* can put the canonical expression back to be fixed.
   The `error` role is what makes a card render as an error card.
 
 ## 2. What comes back: `Success` or `Failure`

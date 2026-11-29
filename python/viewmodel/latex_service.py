@@ -27,7 +27,7 @@ from typing import Any
 from PySide6.QtCore import QCoreApplication, QObject, QTimer, Signal
 
 from ..child_process import ChildProcess
-from ..latex_render import LatexStyle, render_data_url
+from ..latex_render import MAX_LATEX_CHARS, MAX_LATEX_CHARS_CALCULATOR, LatexStyle, render_data_url
 from ..latex_render_worker import render_worker_main
 
 #: Three consumers share one renderer process. The order is the index used by
@@ -45,6 +45,14 @@ _OWNER_INDEX = {
 #: number of results). Keep the hot entries; history items retain their own URL.
 MAX_CACHE_ENTRIES = 32
 
+#: Per-owner source caps. The Calculator has one live result and a handful of
+#: variants, so it can afford a larger formula than the many History cards.
+_MAX_CHARS = {
+    "calculator": MAX_LATEX_CHARS_CALCULATOR,
+    "history": MAX_LATEX_CHARS,
+    "keycaps": MAX_LATEX_CHARS,
+}
+
 #: A render that misses this deadline is treated as a dead renderer: its worker is
 #: terminated and every pending token fails. Generous on purpose — the cap is 1000
 #: characters of LaTeX, ~57 ms on the machine the cap was measured on — so only a
@@ -53,6 +61,7 @@ MAX_CACHE_ENTRIES = 32
 RENDER_TIMEOUT_SECONDS = 10.0
 
 _CacheValue = tuple[str, int, int]
+_CacheKey = tuple[str, LatexStyle, int]
 
 
 class LatexRenderService(QObject):
@@ -60,15 +69,14 @@ class LatexRenderService(QObject):
 
     rendered = Signal(str, str, int, int)  # token, data URL, width, height
     failed = Signal(str, str)              # token, message
+    tooLong = Signal(str, int, int)        # token, source length, cap
     warning = Signal(str)                  # renderer warning, on the UI thread
 
     def __init__(self, parent: QObject | None = None):
         super().__init__(parent)
-        self._cache: OrderedDict[tuple[str, LatexStyle], _CacheValue] = (
-            OrderedDict()
-        )
+        self._cache: OrderedDict[_CacheKey, _CacheValue] = OrderedDict()
         #: token -> (cache key, owner index)
-        self._pending: dict[str, tuple[tuple[str, LatexStyle], int]] = {}
+        self._pending: dict[str, tuple[_CacheKey, int]] = {}
         self._generations = {"calculator": 0, "history": 0, "keycaps": 0}
         self._generation_lock = threading.Lock()
         #: The spawned renderer; its extra argument (the shared generation array)
@@ -126,7 +134,15 @@ class LatexRenderService(QObject):
         thread. The caller registers the token before calling, so both the
         inline and the cache-hit paths are safe to handle synchronously.
         """
-        key = (latex, style)
+        index = _OWNER_INDEX.get(owner, OWNER_CALCULATOR)
+        max_chars = _MAX_CHARS.get(owner, MAX_LATEX_CHARS)
+        if len(latex) > max_chars:
+            # Do not start a renderer job for a source the worker would refuse.
+            # The consumer gets a tokenized notice and can show its text fallback.
+            self.tooLong.emit(token, len(latex), max_chars)
+            return
+
+        key = (latex, style, max_chars)
         cached = self._cache.get(key)
         if cached is not None:
             self._cache.move_to_end(key)
@@ -137,12 +153,13 @@ class LatexRenderService(QObject):
             self._render_inline(token, key)
             return
 
-        index = _OWNER_INDEX.get(owner, OWNER_CALCULATOR)
         with self._generation_lock:
             generation = self._generations.get(owner, 0)
         self._pending[token] = (key, index)
         try:
-            self._worker.send((token, latex, style, index, generation))
+            self._worker.send(
+                (token, latex, style, index, generation, max_chars)
+            )
         except Exception as exc:  # noqa: BLE001 - a renderer start/send failure
             self._pending.pop(token, None)
             self.failed.emit(token, f"{type(exc).__name__}: {exc}")
@@ -258,9 +275,7 @@ class LatexRenderService(QObject):
 
     # -- inline fallback ---------------------------------------------------
 
-    def _render_inline(
-        self, token: str, key: tuple[str, LatexStyle]
-    ) -> None:
+    def _render_inline(self, token: str, key: _CacheKey) -> None:
         """Headless path: render now and notify synchronously."""
         messages = []
         result = None
@@ -281,7 +296,7 @@ class LatexRenderService(QObject):
         self._store(key, result)
         self.rendered.emit(token, *result)
 
-    def _store(self, key: tuple[str, LatexStyle], value: _CacheValue) -> None:
+    def _store(self, key: _CacheKey, value: _CacheValue) -> None:
         """Insert into a bounded LRU cache."""
         self._cache[key] = value
         self._cache.move_to_end(key)

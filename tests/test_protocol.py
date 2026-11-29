@@ -20,9 +20,14 @@ sys.path.insert(0, REPO_ROOT)
 from python.worker_protocol import (  # noqa: E402
     DEFAULT_TRANSFORMATIONS,
     KNOWN_TRANSFORMATIONS,
+    PRINT_FORMATS,
     CommitRequest,
     ParsePolicy,
     PlotSpec,
+    PrintExpression,
+    PrintFormat,
+    PrintRequest,
+    PrintResult,
     ProtocolError,
     ResultView,
     ScopeChange,
@@ -146,9 +151,11 @@ def test_result_view_round_trips_with_variants_and_a_plot_program():
         scope_revision=4,
         profile_id="default",
         canonical_input="diff(x ** 2, x)",
+        srepr="Mul(Integer(2), Symbol('x'))",
     )
     assert wire(original) == original
     assert wire(original).canonical_input == "diff(x ** 2, x)"
+    assert wire(original).srepr == "Mul(Integer(2), Symbol('x'))"
     assert wire(original).plot[0].program == program
 
     failure = ResultView(
@@ -175,6 +182,69 @@ def test_result_view_round_trips_with_variants_and_a_plot_program():
     assert wire(failure) == failure
     assert wire(failure).error_kind == "SYNTAX"
     assert wire(failure).entry.name == "x"
+
+
+def test_print_dtos_and_registry_round_trip():
+    ids = [fmt.id for fmt in PRINT_FORMATS]
+    assert len(ids) == len(set(ids))
+    assert all(fmt.label and fmt.group for fmt in PRINT_FORMATS)
+    assert PrintFormat("c99", "C99", "C / C++", language="C", version="C99").to_dict() == {
+        "id": "c99",
+        "label": "C99",
+        "group": "C / C++",
+        "supportsAssignTo": True,
+        "language": "C",
+        "version": "C99",
+        "option": "",
+    }
+
+    request = PrintRequest(
+        srepr="Add(Symbol('x'), Integer(1))",
+        format_id="c99",
+        assign_to="y",
+    )
+    assert wire(request) == request
+    assert wire(request).assign_to == "y"
+
+    result = PrintResult("c99", "C99", "y = x + 1;")
+    assert wire(result) == result
+    failed = PrintResult("c99", "C99", is_error=True, error_message="boom")
+    assert wire(failed) == failed
+    assert wire(failed).error_message == "boom"
+
+    assert_raises(
+        ProtocolError,
+        lambda: PrintRequest("", "c99"),
+        "empty srepr",
+    )
+    assert_raises(
+        ProtocolError,
+        lambda: PrintRequest("Symbol('x')", "not-a-format"),
+        "unknown format",
+    )
+    assert_raises(
+        ProtocolError,
+        lambda: PrintFormat("", "C99", "C", language="C"),
+        "empty format id",
+    )
+
+    expression = PrintExpression(
+        "sin(x) + x**2/2", "c99", "y",
+        settings={"precision": 10, "strict": False},
+    )
+    assert wire(expression) == expression
+    assert wire(expression).expression == "sin(x) + x**2/2"
+    assert wire(expression).settings == {"precision": 10, "strict": False}
+    assert_raises(
+        ProtocolError,
+        lambda: PrintExpression("   ", "c99"),
+        "blank expression",
+    )
+    assert_raises(
+        ProtocolError,
+        lambda: PrintExpression("x", "not-a-format"),
+        "unknown expression format",
+    )
 
 
 def test_result_view_defaults_the_optional_fields_of_the_wire_format():

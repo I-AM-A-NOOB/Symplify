@@ -285,19 +285,28 @@ Item {
                     selectionBehavior: TableView.SelectRows
                     selectionMode: TableView.SingleSelection
                     selectionModel: ItemSelectionModel { model: variablesFilter }
-                    //: The view leaves `columnSpacing` between columns, so the fixed
-                    //: two plus the gaps come off the width before the flexible one
-                    //: gets its share. Leaving the gaps out asked for 4px more than the
-                    //: view is wide and bought a horizontal scroll bar for it.
+                    //: The view leaves `columnSpacing` between columns, so the gaps
+                    //: come off the width before the names are shared out.
                     readonly property real columnGaps:
                         varTable.columnSpacing * Math.max(0, varTable.columns - 1)
 
+                    //: All three columns give way together. Fixed 220/110 columns
+                    //: plus a 140px expression minimum made the table wider than its
+                    //: view as soon as the details panel narrowed it; with the bars
+                    //: declared away that was a clipped Type column, not a scroll.
+                    //: Starting from 70/80/70 and spending the surplus proportionally
+                    //: keeps the same 220/110 look when there is room, shrinks the
+                    //: name first, and never computes more than the view has.
                     columnWidthProvider: (column) => {
+                        const available = Math.max(0, varTable.width - columnGaps)
+                        const extra = Math.max(0, available - 220)
+                        const nameWidth = 70 + Math.min(150, extra * 0.34)
+                        const typeWidth = 80 + Math.min(30, extra * 0.07)
                         if (column === 0)
-                            return 220
+                            return nameWidth
                         if (column === 2)
-                            return 110
-                            return Math.max(140, varTable.width - 330 - columnGaps)
+                            return typeWidth
+                        return Math.max(70, available - nameWidth - typeWidth)
                     }
                     rowHeightProvider: () => 40
 

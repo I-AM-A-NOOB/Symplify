@@ -1,15 +1,16 @@
 import QtQuick
+import QtQuick.Controls.Basic as QQC2
 import RinUI
 
 //: The scrollable code box used by the Calculator's Code mode and the Variables
 //: expression field.
 //:
 //: It is the Code input's construction, not a TextArea with a copied set of
-//: properties: a real `ScrollableTextArea` owns a `TextArea` (the only text item
-//: with a `textDocument` for the highlighter), and that inner area keeps Qt's
-//: top text alignment. `CodeInputLook` supplies the shared code font, ink,
-//: placeholder and insets; `CodeSurface` supplies the code-theme frame;
-//: `CodeContextMenu` is the same right-click menu every code input uses.
+//: properties: a `ScrollView` owns a `TextArea` (the only text item with a
+//: `textDocument` for the highlighter), and that inner area keeps Qt's top text
+//: alignment. `CodeInputLook` supplies the shared code font, ink, placeholder
+//: and insets; `CodeSurface` supplies the code-theme frame; `CodeContextMenu`
+//: is the same right-click menu every code input uses.
 Item {
     id: root
 
@@ -29,14 +30,14 @@ Item {
     signal emptyBackspacePressed(bool autoRepeat)
     signal nonAutoRepeatPressed()
 
-    // ScrollableTextArea's useful surface: callers keep binding text/placeholder/
-    // wrapping and reach the inner editor for keys and focus.
-    property alias text: area.text
-    property alias placeholderText: area.placeholderText
-    property alias textFormat: area.textFormat
-    property alias wrapMode: area.wrapMode
-    property alias readOnly: area.readOnly
-    property alias textArea: area.textArea
+    //: The useful surface: callers keep binding text/placeholder/wrapping and
+    //: reach the inner editor for keys and focus.
+    property alias text: input.text
+    property alias placeholderText: input.placeholderText
+    property alias textFormat: input.textFormat
+    property alias wrapMode: input.wrapMode
+    property alias readOnly: input.readOnly
+    property alias textArea: input
 
     //: What this key would edit, or "" to leave it to the control. A character
     //: key is only interesting when it is one of the brackets/quotes; Tab and
@@ -68,83 +69,100 @@ Item {
     //: undo block (QML's remove+insert would be two). A false answer means the
     //: key is the control's and must not be consumed.
     function applyEditing(action) {
-        return vm.editCode(area.textArea, area.textArea.selectionStart,
-                           area.textArea.selectionEnd, action)
+        return vm.editCode(input, input.selectionStart,
+                           input.selectionEnd, action)
     }
 
     CodeInputLook { id: look }
 
-    ScrollableTextArea {
+    QQC2.ScrollView {
         id: area
 
         anchors.fill: parent
-        //: RinUI's own `implicitHeight: defaultHeight` references a name its
-        //: component does not define (`ReferenceError` on every construction).
-        //: The height is anchored, so only the warning was lost — override the
-        //: broken binding with this component's own height.
+        implicitWidth: 200
         implicitHeight: root.implicitHeight
+        clip: true
+        //: A code box wraps; it is not a horizontal scroller. The stock
+        //: ScrollView gives its TextArea the *outer* width, so a vertical bar
+        //: (or a long unbroken token) can make contentWidth exceed availableWidth
+        //: and draw a second bar over the text. Pin the content to the width the
+        //: viewport actually has and drop the horizontal bar outright.
+        contentWidth: availableWidth
+        QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
         background: CodeSurface {
-            focused: area.textArea.activeFocus
+            focused: input.activeFocus
         }
-        textArea.background: null
-        textArea.color: look.ink
-        textArea.placeholderTextColor: look.placeholder
-        textArea.font: look.font
-        textArea.verticalAlignment: Text.AlignTop
 
-        //: These must live on the inner TextArea. Attaching Keys from the
-        //: caller through the `textArea` alias compiled but never fired for
-        //: Backspace (the text control owns the event); the editor's own
-        //: handler sees it before the text control consumes it.
-        textArea.Keys.onPressed: (event) => {
-            if (event.isAutoRepeat && root.autoRepeatBlocked) {
-                event.accepted = true
-                return
-            }
-            if (!event.isAutoRepeat)
-                root.nonAutoRepeatPressed()
-            const action = root.editingAction(event)
-            if (action.length > 0 && root.applyEditing(action)) {
-                event.accepted = true
-                return
-            }
-            if (root.submitOnEnter
-                    && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
-                event.accepted = true
-                root.submitRequested()
-            } else if (root.emptyBackspaceJumps
-                       && event.key === Qt.Key_Backspace
-                       && textArea.cursorPosition === 0
-                       && textArea.length === 0) {
-                event.accepted = true
-                root.emptyBackspacePressed(event.isAutoRepeat)
+        QQC2.TextArea {
+            id: input
+
+            width: area.availableWidth
+            textFormat: TextEdit.PlainText
+            wrapMode: TextEdit.Wrap
+            leftPadding: 8
+            rightPadding: 8
+            topPadding: 6
+            bottomPadding: 6
+            background: null
+            color: look.ink
+            placeholderTextColor: look.placeholder
+            font: look.font
+            verticalAlignment: Text.AlignTop
+
+            //: These must live on the inner TextArea. Attaching Keys from the
+            //: caller through the `textArea` alias compiled but never fired for
+            //: Backspace (the text control owns the event); the editor's own
+            //: handler sees it before the text control consumes it.
+            Keys.onPressed: (event) => {
+                if (event.isAutoRepeat && root.autoRepeatBlocked) {
+                    event.accepted = true
+                    return
+                }
+                if (!event.isAutoRepeat)
+                    root.nonAutoRepeatPressed()
+                const action = root.editingAction(event)
+                if (action.length > 0 && root.applyEditing(action)) {
+                    event.accepted = true
+                    return
+                }
+                if (root.submitOnEnter
+                        && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
+                    event.accepted = true
+                    root.submitRequested()
+                } else if (root.emptyBackspaceJumps
+                           && event.key === Qt.Key_Backspace
+                           && cursorPosition === 0
+                           && length === 0) {
+                    event.accepted = true
+                    root.emptyBackspacePressed(event.isAutoRepeat)
+                }
             }
         }
     }
 
     CodeContextMenu {
-        editor: area.textArea
+        editor: input
         anchors.fill: parent
     }
 
     //: The active bracket pair follows the caret, and clears when this editor
     //: loses focus — two panes must not both claim to be the active one.
     Connections {
-        target: area.textArea
+        target: input
 
         function onCursorPositionChanged() {
-            vm.refreshBracketMatch(area.textArea)
+            vm.refreshBracketMatch(input)
         }
 
         function onActiveFocusChanged() {
-            vm.refreshBracketMatch(area.textArea)
+            vm.refreshBracketMatch(input)
         }
     }
 
     Component.onCompleted: {
-        vm.attachCodeHighlighting(area.textArea.textDocument, Theme.isDark())
+        vm.attachCodeHighlighting(input.textDocument, Theme.isDark())
         // The editor may already hold the caret (Code mode focuses at start-up)
         // and the focus signal ran before the highlighter was registered.
-        vm.refreshBracketMatch(area.textArea)
+        vm.refreshBracketMatch(input)
     }
 }
