@@ -115,11 +115,11 @@ RowLayout {
         icon.name: "ic_fluent_filter_20_regular"
         icon.color: Theme.currentTheme.colors.textColor
 
-        //: The button says which mode is in use without spending the room a combo
-        //: box needs to say it.
+        //: The tooltip names the *control*, not the current choice: the checked
+        //: menu item already says which mode is active, and a tooltip that changes
+        //: with it reads like a status label.
         Tip {
-            text: root.modeLabels.length > root.mode
-                ? root.modeLabels[root.mode] : ""
+            text: qsTr("Match mode")
         }
         onClicked: modeMenu.popup(modeButton, modeButton.width / 2, modeButton.height)
     }

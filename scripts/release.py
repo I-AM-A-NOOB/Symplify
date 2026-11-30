@@ -10,11 +10,16 @@ Usage (from the repo root):
     uv run python scripts/release.py minor --publish  # ... and build, package, publish
                                                       # (the release path — the CI
                                                       # runner cannot build this)
+    uv run python scripts/release.py --package-only   # package an existing build
+    uv run python scripts/release.py --publish-only   # publish existing assets
 
 The authoritative version lives in pyproject.toml; python/version.py is the
-runtime copy the About page and About/UI read. The packaging half (``--publish``,
-``--publish-only``) makes the two downloads a release carries, both named for the
-platform and the architecture they are for:
+runtime copy the About page and About/UI read. Packaging and publishing are
+separate stages: only ``--package-only`` (and the full ``--publish`` path) compiles
+the Inno Setup installer, while ``--publish-only`` reuses the two files already
+under ``build/``. That keeps a network retry from spending 78 seconds compiling
+the same setup again. The two downloads are named for the platform and
+architecture they are for:
 
 * ``Symplify-v<version>-<platform>-<arch>-portable.zip`` — the Nuitka tree inside
   a top-level ``Symplify/`` folder, plus the empty ``data/`` that makes it
@@ -319,17 +324,50 @@ def tag_exists(tag: str) -> bool:
     return tagged.returncode == 0 and tagged.stdout.strip() == head
 
 
+def package_assets(version: str, arch: str) -> list[Path]:
+    """Make the portable zip and Inno setup from an existing Nuitka tree.
+
+    This is the only stage that runs Inno Setup. It is deliberately separate
+    from `publish`: compiling the installer is expensive, and a network retry
+    must not do it again.
+    """
+    return [make_zip(version, arch), make_installer(version, arch)]
+
+
+def release_assets(version: str, arch: str) -> list[Path]:
+    """The two files a publish stage uploads; they must already exist.
+
+    ``publish`` never packages. This is what lets ``--publish-only`` retry a
+    push or a ``gh release`` without rebuilding the portable zip or recompiling
+    the Inno Setup script.
+    """
+    assets = [
+        BUILD_DIR / artifact_name(version, arch, "portable", ".zip"),
+        BUILD_DIR / artifact_name(version, arch, "setup", ".exe"),
+    ]
+    missing = [str(path) for path in assets if not path.is_file()]
+    if missing:
+        sys.exit(
+            "missing release asset(s):\n  "
+            + "\n  ".join(missing)
+            + "\nBuild them first with "
+            "`uv run python scripts/release.py --package-only`; "
+            "publishing does not compile Inno Setup."
+        )
+    return assets
+
+
 def publish(version: str) -> None:
     """Push the version and the tag, then let `gh` create the Release.
 
     Network failures are the boring kind of release failure, and they arrive *after*
-    the expensive part: the downloads are made first (so they are ready either way),
-    and a push that cannot reach GitHub says what is done, what is not, and the one
-    command that finishes it.
+    the expensive part. The assets are built by `package_assets` before this
+    function; publishing only verifies and uploads them, so a retry never
+    recompiles the Inno Setup installer.
     """
     tag = f"v{version}"
     arch = host_arch()
-    assets = [make_zip(version, arch), make_installer(version, arch)]
+    assets = release_assets(version, arch)
 
     for args in (["git", "push", "origin", "main"], ["git", "push", "origin", tag]):
         result = subprocess.run(args, cwd=ROOT, capture_output=True, text=True)
@@ -366,22 +404,40 @@ def main() -> int:
     parser.add_argument(
         "version", nargs="?",
         help="'patch' | 'minor' | 'major', or an explicit SemVer like 0.3.5 "
-             "(not needed with --publish-only, which reads it from pyproject)",
+             "(not needed with --publish-only or --package-only, which read it "
+             "from pyproject)",
     )
     parser.add_argument("--tag", action="store_true",
                         help="commit and tag v<version> after bumping")
     parser.add_argument(
+        "--package-only", action="store_true",
+        help="package the existing build/main.dist into the portable zip and the Inno "
+             "Setup executable, without bumping, pushing, or creating a Release. This "
+             "is the only retryable stage that compiles the installer",
+    )
+    parser.add_argument(
         "--publish-only", action="store_true",
-        help="re-run only the publishing half of --publish (no bump, no build): push the "
-             "version commit and its tag, package the existing build/main.dist into the "
-             "portable zip and the setup executable, and create the Release — for a "
-             "release whose build succeeded but whose push did not",
+        help="re-run only the publishing half of --publish (no bump, no build, no "
+             "packaging): push the version commit and its tag, upload the existing "
+             "portable zip and setup executable, and create the Release — for a "
+             "release whose package succeeded but whose push or gh call did not",
     )
     parser.add_argument("--publish", action="store_true",
                         help="implies --tag, then build, package (portable zip + Inno Setup "
                              "installer) and `gh release create` (the release path, since "
                              "the CI runner cannot build this)")
     args = parser.parse_args()
+
+    if args.package_only:
+        if args.version or args.tag or args.publish or args.publish_only:
+            parser.error("--package-only takes no version/tag and cannot be combined "
+                         "with another stage")
+        # No git gate here on purpose: this is the standalone compile stage, so
+        # it can be rerun while testing the installer. `--publish-only` is the
+        # stage that insists the tag and tree describe a release commit.
+        version_str = ".".join(str(p) for p in read_version())
+        package_assets(version_str, host_arch())
+        return 0
 
     if args.publish_only:
         if repo_is_dirty():
@@ -404,7 +460,7 @@ def main() -> int:
                      "come from a committed tree")
 
     if not args.version:
-        parser.error("a version is required unless --publish-only is used")
+        parser.error("a version is required unless --publish-only or --package-only is used")
 
     cur = read_version()
     if re.fullmatch(r"\d+\.\d+\.\d+", args.version):
@@ -443,9 +499,11 @@ def main() -> int:
         subprocess.run(["git", "tag", tag], cwd=ROOT, check=True)
         print(f"Committed and tagged {tag}")
     if args.publish:
-        # Build first, publish second: the tag is local until the artifact exists,
-        # so a failed build leaves nothing remote to clean up.
+        # Build and package first, publish second: the tag is local until the
+        # artifacts exist, so a failed build or Inno compile leaves nothing
+        # remote to clean up. A later retry can reuse both stages separately.
         build_dist()
+        package_assets(version_str, host_arch())
         publish(version_str)
     return 0
 

@@ -384,60 +384,78 @@
 <context>
     <name>PrintPage</name>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="331"/>
+        <location filename="../qml/pages/PrintPage.qml" line="370"/>
         <source>Language</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="345"/>
+        <location filename="../qml/pages/PrintPage.qml" line="384"/>
         <source>Version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="314"/>
+        <location filename="../qml/pages/PrintPage.qml" line="353"/>
         <source>Convert</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="318"/>
+        <location filename="../qml/pages/PrintPage.qml" line="357"/>
         <source>Convert expression</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="355"/>
-        <location filename="../qml/pages/PrintPage.qml" line="356"/>
+        <location filename="../qml/pages/PrintPage.qml" line="394"/>
+        <location filename="../qml/pages/PrintPage.qml" line="395"/>
         <source>Advanced options</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="379"/>
+        <location filename="../qml/pages/PrintPage.qml" line="431"/>
+        <location filename="../qml/pages/PrintPage.qml" line="432"/>
+        <source>Clear input</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="447"/>
+        <location filename="../qml/pages/PrintPage.qml" line="448"/>
+        <source>Undo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="461"/>
+        <location filename="../qml/pages/PrintPage.qml" line="462"/>
+        <source>Redo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="476"/>
         <source>The expression from the Calculator will appear here unless this field has content.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="424"/>
-        <location filename="../qml/pages/PrintPage.qml" line="493"/>
+        <location filename="../qml/pages/PrintPage.qml" line="523"/>
+        <location filename="../qml/pages/PrintPage.qml" line="602"/>
         <source>Converting…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="426"/>
+        <location filename="../qml/pages/PrintPage.qml" line="525"/>
         <source>Failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="427"/>
+        <location filename="../qml/pages/PrintPage.qml" line="526"/>
         <source>Ready</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="446"/>
-        <location filename="../qml/pages/PrintPage.qml" line="447"/>
+        <location filename="../qml/pages/PrintPage.qml" line="545"/>
+        <location filename="../qml/pages/PrintPage.qml" line="546"/>
         <source>Copy code</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="305"/>
+        <location filename="../qml/pages/PrintPage.qml" line="344"/>
         <source>Print</source>
         <translation type="unfinished"></translation>
     </message>
@@ -466,30 +484,30 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ResultPane.qml" line="141"/>
-        <location filename="../qml/components/ResultPane.qml" line="142"/>
+        <location filename="../qml/components/ResultPane.qml" line="91"/>
+        <location filename="../qml/components/ResultPane.qml" line="92"/>
         <source>Cancel calculation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ResultPane.qml" line="154"/>
-        <location filename="../qml/components/ResultPane.qml" line="155"/>
+        <location filename="../qml/components/ResultPane.qml" line="104"/>
+        <location filename="../qml/components/ResultPane.qml" line="105"/>
         <source>Copy result</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ResultPane.qml" line="166"/>
-        <location filename="../qml/components/ResultPane.qml" line="167"/>
+        <location filename="../qml/components/ResultPane.qml" line="116"/>
+        <location filename="../qml/components/ResultPane.qml" line="117"/>
         <source>Copy LaTeX</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ResultPane.qml" line="223"/>
+        <location filename="../qml/components/ResultPane.qml" line="173"/>
         <source>Press Ctrl+Return to calculate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ResultPane.qml" line="244"/>
+        <location filename="../qml/components/ResultPane.qml" line="194"/>
         <source>Formula too long to typeset; showing the result text above.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -499,6 +517,12 @@
     <message>
         <location filename="../qml/components/SearchBar.qml" line="90"/>
         <source>Search...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SearchBar.qml" line="122"/>
+        <source>Match mode</source>
+        <extracomment>The tooltip names the *control*, not the current choice: the checked menu item already says which mode is active, and a tooltip that changes with it reads like a status label.</extracomment>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1258,74 +1282,74 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="412"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="421"/>
         <source>No variables yet. Add one with the + button above.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="413"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="422"/>
         <source>No variables match this search.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="513"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="522"/>
         <source>Variables</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="531"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="540"/>
         <source>Fuzzy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="531"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="540"/>
         <source>Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="531"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="540"/>
         <source>Value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="532"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="541"/>
         <source>Type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="558"/>
-        <location filename="../qml/pages/VariablesPage.qml" line="559"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="567"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="568"/>
         <source>Abort variable calculation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="568"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="577"/>
         <source>Add variable</source>
         <extracomment>The table&apos;s own actions. Everything here may fold into the overflow menu when the row runs short — the search box and the title have already given what they can by then.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="573"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="582"/>
         <source>Delete variable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="579"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="588"/>
         <source>Edit expression (double-click the cell)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="585"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="594"/>
         <source>Rename variable (double-click the cell)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="606"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="615"/>
         <source>Hide details</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="606"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="615"/>
         <source>Show details</source>
         <translation type="unfinished"></translation>
     </message>

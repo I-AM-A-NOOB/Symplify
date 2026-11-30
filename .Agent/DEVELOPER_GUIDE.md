@@ -333,12 +333,13 @@ icon/
                                 # the file the *running app* draws with (see the icon bullet under
                                 # Building) - the .ico exists for the exe's own resources.
   Symplify.ico                  # BUILD ARTIFACT, committed: nine sizes (16/20/24/32/40/48/64/128/256)
-                                # as PNG entries, ~31 KB. Nuitka embeds it into the exe; regenerate
+                                # as PNG entries, ~35 KB. Nuitka embeds it into the exe; regenerate
                                 # it with scripts/build_icon.py after any change to the SVG.
-  Symplify_mono.svg             # BUILD ARTIFACT, committed, written by the same script: the icon
-                                # shape with one solid fill (a placeholder the app re-tints to the
-                                # theme ink) - the empty-result watermark draws it (see the
-                                # watermark bullet under Calculator workspace).
+  Symplify_mono.svg             # BUILD ARTIFACT, committed, written by the same script: the master
+                                # geometry with one solid fill (a placeholder the app re-tints to the
+                                # theme ink), with duplicate gradient/shade paths collapsed. The
+                                # empty-result watermark draws it (see the watermark bullet under
+                                # Calculator workspace).
 icons-png/                      # BUILD ARTIFACT, git-ignored, written by the same script: those
                                 # nine sizes as loose 32-bit PNGs. Kept outside icon/ on purpose -
                                 # build_windows.py ships that whole directory, and nothing in the app
@@ -350,9 +351,10 @@ scripts/
                                 # icons-png/ from the SVG (Qt, so no external tool - see the
                                 # icon bullet under Building)
   build_windows.py              # Nuitka standalone build
-  release.py                    # SemVer bump (pyproject + python/version.py), optional tag, and
-                                # the packaging the release path uses: the portable zip and the
-                                # setup executable (see the packaging bullets under Versioning)
+  release.py                    # SemVer bump (pyproject + python/version.py), optional tag,
+                                # and the separable release stages: --package-only builds the
+                                # portable zip and setup executable; --publish-only uploads
+                                # existing assets without recompiling either (see Versioning)
   extract_themes.py             # Regenerates code_themes.THEMES from upstream (VS Code's five,
                                 # GitHub's four, Atom One, Catppuccin — three source kinds, see the
                                 # theme bullet under Rendering)
@@ -663,11 +665,16 @@ transparent corner, not `srgba(255,255,255,1)`.
   counterpart button on Calculator/History. It uses the Calculator's page shape: the title,
   the one accent **Convert** button (also Ctrl+Return), then the language/version pickers; the
   **Advanced options** dialog holds Fortran's Fixed/Free source form and the native printer
-  settings; its precision SpinBox uses 0 for the printer default and 1..50 for an explicit value. Then a two-column workspace. The left side is a `CodeScrollArea` (the Calculator's editor) mirroring
-  `CalculatorViewModel.inputText` until the user types; once the user edits it — including
-  clearing it — the text is the page's own and the Calculator mirror is not reinserted. The
-  right side is a borderless, read-only code view with a ResultPane-style status/copy header.
-  Conversion is explicit, not automatic. `currentInputText()` is a slot so the sync does not depend on QML binding order;
+  settings; its precision SpinBox uses 0 for the printer default and 1..50 for an explicit value.
+  Then a two-column workspace. The left side is a `CodeScrollArea` (the Calculator's editor)
+  mirroring `CalculatorViewModel.inputText` until the user types; once the user edits it —
+  including clearing it — the text is the page's own and the Calculator mirror is not
+  reinserted. Its toolbar sits at the right pane's header height: **Clear** on the left (the
+  same undoable `remove` as the Calculator), **Undo/Redo** on the right (the TextArea's own
+  stacks), and the code box below. The right side is a borderless, read-only code view with a
+  ResultPane-style status/copy header; its copy action uses the clipboard-code icon.
+  Conversion is explicit, not automatic. `currentInputText()` is a slot so the sync does not
+  depend on QML binding order;
   `printReady`/`printFailed` fill the right side. A busy calculation, unfinished variants, or a
   second export produces a warning dialog instead of cancelling work; there is deliberately
   **no export queue** in this release. The page has no on-screen keyboard: it would consume the
@@ -3247,15 +3254,19 @@ Data-file pitfalls for frozen builds (update this list when you add data-reading
   `scripts/release.py … --publish` chains the whole thing — bump, commit, tag, build, package, push,
   `gh release create` — with two gates: the tree must be clean (checked before anything is written)
   and the build must produce the exe. It builds *before* it pushes, so a failed build leaves nothing
-  remote to clean up. The downloads are written **under `build/`** (`make_zip`, `make_installer`),
+  remote to clean up. The downloads are written **under `build/`** (`--package-only`),
   next to the tree they package: the repository root is no place for a 100 MB artifact, and `build/`
   is already ignored.
   A push that cannot reach GitHub is the boring failure and it arrives *after* the expensive part, so
-  the package is made first and the failure says what is done, what is not, and how to finish:
-  `--publish-only` re-runs just the publishing half — no bump, no build, no arguments (it reads the
-  version from pyproject, insists on a clean tree and that `v<version>` points at HEAD) — pushing,
-  packaging the existing `build/main.dist` and creating the Release, uploading over one a previous
-  attempt had already made.
+  the package is made first and the failure says what is done, what is not, and how to finish.
+  Packaging is its own stage: `--package-only` builds the zip and compiles `installer/Symplify.iss`
+  from the existing `build/main.dist` (no bump, build, push or Release), and it is the **only** stage
+  that runs Inno Setup. `--publish-only` re-runs just the publishing half — no bump, no build, no
+  packaging, no arguments (it reads the version from pyproject, insists on a clean tree and that
+  `v<version>` points at HEAD) — pushing the existing commit/tag and uploading the existing zip and
+  setup, over any assets a previous attempt had already uploaded. So a network or `gh` failure can be
+  retried without spending another Inno compile; after an Inno failure, run `--package-only` then
+  `--publish-only`. The full `--publish` path runs build → package → publish in that order.
 - **The packaging is one invariant spread over three files** — `scripts/release.py` (the zip),
   `installer/Symplify.iss` (the setup) and `python/settings.py` (what portable means) — and the names
   carry what a download has to say: `Symplify-v<version>-<platform>-<arch>-<kind>`, so
@@ -3316,11 +3327,14 @@ Data-file pitfalls for frozen builds (update this list when you add data-reading
   outside `{app}`, so an update keeps it; the new setup writes a fresh uninstaller. Verified with
   two compiled dummy versions: silent v1→v2 leaves only v2's marker, `unins000.exe` exists and
   works, the cache is gone; a subsequent uninstall removes the directory.
-- **Installer text is localizable from the start.** `[Languages]` declares `english` and the
-  uninstall prompt lives in `[CustomMessages]` as `english.RemoveConfigPrompt`; adding a language
-  means adding its message blocks, not editing `[Code]`. The privilege labels are left to Inno:
+- **Installer languages mirror the app, not Inno's full catalogue.** `[Languages]` declares
+  `english`, `chinesesimplified` and `chinesetraditional`, the three catalogues the app ships
+  (`en`, `zh_Hans`, `zh_Hant`). The uninstall prompt is the reason this cannot be every language
+  Inno provides: `[CustomMessages]` has our own `RemoveConfigPrompt`, so each `[Languages]` entry
+  needs its prefixed translation. Adding an app language means adding the matching Inno `.isl` and
+  its `RemoveConfigPrompt` block, not editing `[Code]`. The privilege labels are left to Inno:
   the per-user default (`PrivilegesRequired=lowest`, also what a silent install uses) is correctly
-  labelled "(recommended)", and the built-in text is already translated by Default.isl.
+  labelled "(recommended)", and the built-in text is already translated by the selected `.isl`.
 - **Setup wears the app icon.** `SetupIconFile={#SourceDir}\icon\Symplify.ico` compiles the
   *packaged build's* artwork into Setup.exe — the compile fails if that folder is pruned, which is
   the point: a setup must never show a different icon from the binary it installs.

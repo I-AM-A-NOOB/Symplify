@@ -37,9 +37,10 @@ kind, size and offset.
 Output: ``icon/Symplify.ico`` (committed — Nuitka embeds it and `main.py` loads
 it), ``icons-png/`` (git-ignored; the same nine sizes as loose PNGs, for
 anything that wants a raster), and ``icon/Symplify_mono.svg`` (committed — the
-result pane's watermark draws it: the same master shape with one solid neutral
-ink instead of the gradient, derived here so the master stays the artwork's only
-source and the two variants cannot drift apart).
+result pane's watermark draws it: the same master geometry with one solid
+neutral ink instead of the gradients and duplicate shade layers, derived here so
+the master stays the artwork's only source and the two variants cannot drift
+apart).
 """
 
 import re
@@ -166,27 +167,31 @@ def read_ico(path: Path) -> list[tuple[int, str, int, int]]:
 def write_watermark_svg() -> None:
     """Derive the watermark SVG from the master (see the module docstring).
 
-    The master paints its one shape twice: a linear-gradient fill first, a
-    radial-gradient shade over it. Monochrome keeps a single path — the shared
-    shape with one solid fill — and drops the shade. The fill is a placeholder
-    the app substitutes with the theme ink at show time; it exists so the file
-    is a complete SVG on its own. If the two paths ever stop being one shape,
-    this derivation would drop artwork, so the script says so instead of writing
-    a wrong file.
+    The master may paint the same geometry several times for its gradient and
+    shade layers — the current artwork uses three unique paths, each repeated
+    once for an overlay. Monochrome keeps one copy of each exact path, with one
+    solid fill and no gradients. The fill is a placeholder the app substitutes
+    with the theme ink at show time; it exists so the file is a complete SVG on
+    its own. If the master ever has no path geometry, this fails rather than
+    writing an empty watermark.
     """
     master = SVG.read_text(encoding="utf-8")
-    shapes = re.findall(r'<path class="st[12]" d="([^"]+)"/>', master)
-    if len(shapes) != 2 or shapes[0] != shapes[1]:
+    shapes = re.findall(r'<path\b[^>]*\bd="([^"]+)"', master)
+    unique = list(dict.fromkeys(shapes))
+    if not unique:
         raise SystemExit(
-            f"The master SVG's two paintable paths are not one shape "
-            f"({len(shapes)} paths); update the watermark derivation."
+            "The master SVG has no <path d=...> geometry; update the watermark "
+            "derivation."
         )
+    paths = "\n".join(
+        f'  <path fill="{WATERMARK_INK}" d="{shape}"/>' for shape in unique
+    )
     output = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">\n'
         "  <!-- Derived from icon/Symplify.svg by scripts/build_icon.py; the\n"
         "       master is the only source of the artwork. -->\n"
-        f'  <path fill="{WATERMARK_INK}" d="{shapes[0]}"/>\n'
+        f"{paths}\n"
         "</svg>\n"
     )
     WATERMARK_SVG.write_text(output, encoding="utf-8")

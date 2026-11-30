@@ -236,6 +236,34 @@ Item {
             page.working = false
     }
 
+    //: The same editing contract as the Calculator: Clear is an undoable
+    //: `remove`, not a document reset, so the cleared expression is the next
+    //: Undo step. Undo/Redo are the TextArea's own stacks; the toolbar is only
+    //: another way to reach them.
+    function clearExpression() {
+        const editor = expressionEditor.textArea
+        if (!editor || editor.length === 0)
+            return
+        editor.remove(0, editor.length)
+        editor.forceActiveFocus()
+    }
+
+    function undoExpression() {
+        const editor = expressionEditor.textArea
+        if (!editor || !editor.canUndo)
+            return
+        editor.undo()
+        editor.forceActiveFocus()
+    }
+
+    function redoExpression() {
+        const editor = expressionEditor.textArea
+        if (!editor || !editor.canRedo)
+            return
+        editor.redo()
+        editor.forceActiveFocus()
+    }
+
     Component.onCompleted: {
         // Preserve the historical default: C99, source form irrelevant.
         const initial = page.formats.find(function(row) { return row.id === "c99" })
@@ -376,34 +404,94 @@ Item {
             Layout.fillHeight: true
             spacing: 12
 
-            //: The Calculator's editable code box, given the full left half.
-            //: The placeholder is the sync contract, not decoration.
-            CodeScrollArea {
-                id: expressionEditor
-
-                objectName: "printExpressionInput"
+            //: The editable half: its own compact toolbar, then the same code
+            //: box the Calculator uses. The toolbar row is the right pane's
+            //: header height so the copy action and these actions share a line.
+            ColumnLayout {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
                 Layout.minimumWidth: 240
                 Layout.fillHeight: true
-                text: page.leftText
-                placeholderText: qsTr("The expression from the Calculator will appear here unless this field has content.")
-                wrapMode: TextEdit.Wrap
-                enabled: !page.working
-                submitOnEnter: false
+                spacing: 8
 
-                onTextChanged: {
-                    if (text === page.leftText)
-                        return
-                    page.leftText = text
-                    // Once the user edits here, the page owns the field --
-                    // including an empty field. Do not reinsert the Calculator
-                    // expression on a later inputTextChanged signal.
-                    page.leftTouched = true
-                    // The draft survives a page switch without touching disk.
-                    vm.printDraft = text
-                    page.printedCode = ""
-                    page.printMessage = ""
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 32
+                    spacing: 6
+
+                    ToolButton {
+                        objectName: "printClearButton"
+                        flat: true
+                        icon.name: "ic_fluent_clear_formatting_20_regular"
+                        icon.color: enabled
+                            ? Theme.currentTheme.colors.textColor
+                            : Theme.currentTheme.colors.textDisabledColor
+                        enabled: !page.working
+                            && expressionEditor.textArea.length > 0
+                        Accessible.name: qsTr("Clear input")
+                        Tip { text: qsTr("Clear input") }
+                        onClicked: page.clearExpression()
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    ToolButton {
+                        objectName: "printUndoButton"
+                        flat: true
+                        icon.name: "ic_fluent_arrow_undo_20_regular"
+                        icon.color: enabled
+                            ? Theme.currentTheme.colors.textColor
+                            : Theme.currentTheme.colors.textDisabledColor
+                        enabled: !page.working
+                            && expressionEditor.textArea.canUndo
+                        Accessible.name: qsTr("Undo")
+                        Tip { text: qsTr("Undo") }
+                        onClicked: page.undoExpression()
+                    }
+
+                    ToolButton {
+                        objectName: "printRedoButton"
+                        flat: true
+                        icon.name: "ic_fluent_arrow_redo_20_regular"
+                        icon.color: enabled
+                            ? Theme.currentTheme.colors.textColor
+                            : Theme.currentTheme.colors.textDisabledColor
+                        enabled: !page.working
+                            && expressionEditor.textArea.canRedo
+                        Accessible.name: qsTr("Redo")
+                        Tip { text: qsTr("Redo") }
+                        onClicked: page.redoExpression()
+                    }
+                }
+
+                //: The Calculator's editable code box, given the full left half.
+                //: The placeholder is the sync contract, not decoration.
+                CodeScrollArea {
+                    id: expressionEditor
+
+                    objectName: "printExpressionInput"
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    text: page.leftText
+                    placeholderText: qsTr("The expression from the Calculator will appear here unless this field has content.")
+                    wrapMode: TextEdit.Wrap
+                    enabled: !page.working
+                    submitOnEnter: false
+
+                    onTextChanged: {
+                        if (text === page.leftText)
+                            return
+                        page.leftText = text
+                        // Once the user edits here, the page owns the field --
+                        // including an empty field. Do not reinsert the
+                        // Calculator expression on a later inputTextChanged
+                        // signal.
+                        page.leftTouched = true
+                        // The draft survives a page switch without touching disk.
+                        vm.printDraft = text
+                        page.printedCode = ""
+                        page.printMessage = ""
+                    }
                 }
             }
 
@@ -449,7 +537,7 @@ Item {
                     ToolButton {
                         objectName: "printCopyButton"
                         flat: true
-                        icon.name: "ic_fluent_copy_20_regular"
+                        icon.name: "ic_fluent_clipboard_code_20_regular"
                         icon.color: enabled
                             ? Theme.currentTheme.colors.textColor
                             : Theme.currentTheme.colors.textDisabledColor

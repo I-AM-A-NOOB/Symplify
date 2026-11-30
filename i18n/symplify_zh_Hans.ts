@@ -432,12 +432,12 @@
         <translation type="vanished">代码格式</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="331"/>
+        <location filename="../qml/pages/PrintPage.qml" line="370"/>
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="345"/>
+        <location filename="../qml/pages/PrintPage.qml" line="384"/>
         <source>Version</source>
         <translation>版本</translation>
     </message>
@@ -446,45 +446,63 @@
         <translation type="vanished">源码格式</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="314"/>
+        <location filename="../qml/pages/PrintPage.qml" line="353"/>
         <source>Convert</source>
         <translation>转换</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="318"/>
+        <location filename="../qml/pages/PrintPage.qml" line="357"/>
         <source>Convert expression</source>
         <translation>转换表达式</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="355"/>
-        <location filename="../qml/pages/PrintPage.qml" line="356"/>
+        <location filename="../qml/pages/PrintPage.qml" line="394"/>
+        <location filename="../qml/pages/PrintPage.qml" line="395"/>
         <source>Advanced options</source>
         <translation>高级选项</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="379"/>
+        <location filename="../qml/pages/PrintPage.qml" line="431"/>
+        <location filename="../qml/pages/PrintPage.qml" line="432"/>
+        <source>Clear input</source>
+        <translation>清除输入</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="447"/>
+        <location filename="../qml/pages/PrintPage.qml" line="448"/>
+        <source>Undo</source>
+        <translation>撤销</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="461"/>
+        <location filename="../qml/pages/PrintPage.qml" line="462"/>
+        <source>Redo</source>
+        <translation>重做</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintPage.qml" line="476"/>
         <source>The expression from the Calculator will appear here unless this field has content.</source>
         <translation>计算器页面的表达式将同步显示在这里，除非有内容占据</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="424"/>
-        <location filename="../qml/pages/PrintPage.qml" line="493"/>
+        <location filename="../qml/pages/PrintPage.qml" line="523"/>
+        <location filename="../qml/pages/PrintPage.qml" line="602"/>
         <source>Converting…</source>
         <translation>正在转换…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="426"/>
+        <location filename="../qml/pages/PrintPage.qml" line="525"/>
         <source>Failed</source>
         <translation>失败</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="427"/>
+        <location filename="../qml/pages/PrintPage.qml" line="526"/>
         <source>Ready</source>
         <translation>就绪</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="446"/>
-        <location filename="../qml/pages/PrintPage.qml" line="447"/>
+        <location filename="../qml/pages/PrintPage.qml" line="545"/>
+        <location filename="../qml/pages/PrintPage.qml" line="546"/>
         <source>Copy code</source>
         <translation>复制代码</translation>
     </message>
@@ -509,7 +527,7 @@
         <translation type="vanished">尚无代码。</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="305"/>
+        <location filename="../qml/pages/PrintPage.qml" line="344"/>
         <source>Print</source>
         <translation>打印</translation>
     </message>
@@ -538,30 +556,30 @@
         <translation>后端：就绪</translation>
     </message>
     <message>
-        <location filename="../qml/components/ResultPane.qml" line="141"/>
-        <location filename="../qml/components/ResultPane.qml" line="142"/>
+        <location filename="../qml/components/ResultPane.qml" line="91"/>
+        <location filename="../qml/components/ResultPane.qml" line="92"/>
         <source>Cancel calculation</source>
         <translation>取消计算</translation>
     </message>
     <message>
-        <location filename="../qml/components/ResultPane.qml" line="154"/>
-        <location filename="../qml/components/ResultPane.qml" line="155"/>
+        <location filename="../qml/components/ResultPane.qml" line="104"/>
+        <location filename="../qml/components/ResultPane.qml" line="105"/>
         <source>Copy result</source>
         <translation>复制结果</translation>
     </message>
     <message>
-        <location filename="../qml/components/ResultPane.qml" line="166"/>
-        <location filename="../qml/components/ResultPane.qml" line="167"/>
+        <location filename="../qml/components/ResultPane.qml" line="116"/>
+        <location filename="../qml/components/ResultPane.qml" line="117"/>
         <source>Copy LaTeX</source>
         <translation>复制 LaTeX</translation>
     </message>
     <message>
-        <location filename="../qml/components/ResultPane.qml" line="223"/>
+        <location filename="../qml/components/ResultPane.qml" line="173"/>
         <source>Press Ctrl+Return to calculate</source>
         <translation>按下 Ctrl+Return 执行计算</translation>
     </message>
     <message>
-        <location filename="../qml/components/ResultPane.qml" line="244"/>
+        <location filename="../qml/components/ResultPane.qml" line="194"/>
         <source>Formula too long to typeset; showing the result text above.</source>
         <translation>公式过长，无法排版；上方仅显示结果文本。</translation>
     </message>
@@ -572,6 +590,12 @@
         <location filename="../qml/components/SearchBar.qml" line="90"/>
         <source>Search...</source>
         <translation>搜索……</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SearchBar.qml" line="122"/>
+        <source>Match mode</source>
+        <extracomment>The tooltip names the *control*, not the current choice: the checked menu item already says which mode is active, and a tooltip that changes with it reads like a status label.</extracomment>
+        <translation>匹配模式</translation>
     </message>
 </context>
 <context>
@@ -1079,12 +1103,12 @@
     <message>
         <location filename="../qml/components/SettingsWorkspaceSection.qml" line="226"/>
         <source>Indent rainbow</source>
-        <translation type="unfinished"></translation>
+        <translation>缩进彩虹</translation>
     </message>
     <message>
         <location filename="../qml/components/SettingsWorkspaceSection.qml" line="227"/>
         <source>Tint each indentation level. Useful when a nested, Lisp-style expression spans several lines.</source>
-        <translation type="unfinished"></translation>
+        <translation>为每一级缩进着色。当嵌套的 Lisp 风格表达式跨越多行时很有用。</translation>
     </message>
     <message>
         <location filename="../qml/components/SettingsWorkspaceSection.qml" line="245"/>
@@ -1334,74 +1358,74 @@
         <translation>没有选择任何变量</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="412"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="421"/>
         <source>No variables yet. Add one with the + button above.</source>
         <translation>还没有任何变量。使用“+”按钮添加变量。</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="413"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="422"/>
         <source>No variables match this search.</source>
         <translation>没有匹配的变量。</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="513"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="522"/>
         <source>Variables</source>
         <translation>变量</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="531"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="540"/>
         <source>Fuzzy</source>
         <translation>模糊搜索</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="531"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="540"/>
         <source>Name</source>
         <translation>名称</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="531"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="540"/>
         <source>Value</source>
         <translation>值</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="532"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="541"/>
         <source>Type</source>
         <translation>类型</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="558"/>
-        <location filename="../qml/pages/VariablesPage.qml" line="559"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="567"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="568"/>
         <source>Abort variable calculation</source>
         <translation>中止变量计算</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="568"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="577"/>
         <source>Add variable</source>
         <extracomment>The table&apos;s own actions. Everything here may fold into the overflow menu when the row runs short — the search box and the title have already given what they can by then.</extracomment>
         <translation>新建变量</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="573"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="582"/>
         <source>Delete variable</source>
         <translation>删除变量</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="579"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="588"/>
         <source>Edit expression (double-click the cell)</source>
         <translation>编辑表达式（双击单元格）</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="585"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="594"/>
         <source>Rename variable (double-click the cell)</source>
         <translation>重命名变量（双击单元格）</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="606"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="615"/>
         <source>Hide details</source>
         <translation>隐藏详细信息</translation>
     </message>
     <message>
-        <location filename="../qml/pages/VariablesPage.qml" line="606"/>
+        <location filename="../qml/pages/VariablesPage.qml" line="615"/>
         <source>Show details</source>
         <translation>显示详细信息</translation>
     </message>

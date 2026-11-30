@@ -1,9 +1,9 @@
 ; Symplify — Windows installer (Inno Setup 7).
 ;
-; Compiled by `scripts/release.py`, which is the only thing that should ever do
-; it, because that is where the four values it needs come from (the version in
-; pyproject.toml, the architecture and the platform of the build that was
-; actually made, and the Nuitka output directory):
+; Compiled by the package stage of `scripts/release.py` (`--package-only`, or
+; the full `--publish` path), because that is where the four values it needs
+; come from (the version in pyproject.toml, the architecture and the platform of
+; the build that was actually made, and the Nuitka output directory):
 ;
 ;   ISCC.exe /DMyAppVersion=0.6.0 /DPlatform=windows /DArch=x64 ^
 ;            /DSourceDir=<repo>\build\main.dist /DOutputDir=<repo>\build ^
@@ -108,11 +108,15 @@ VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
 
 [Languages]
-; The default language is declared explicitly so the `english.` prefixes in
-; [CustomMessages] are the only place a future translation has to touch. The
-; privilege labels keep Inno's own text (including "(recommended)" on the
-; per-user default), so they localize with Default.isl.
+; The installer mirrors the languages the app actually ships: English,
+; Simplified Chinese (zh_Hans) and Traditional Chinese (zh_Hant). It cannot use
+; every language Inno provides because [CustomMessages] has our own uninstall
+; prompt; each language added here needs that message too. The privilege labels
+; still keep Inno's own text (including "(recommended)" on the per-user
+; default), so they localize with the matching .isl file.
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
+Name: "chinesetraditional"; MessagesFile: "compiler:Languages\ChineseTraditional.isl"
 
 [Tasks]
 ; Unchecked: an installer that covers the desktop with icons is a complaint.
@@ -121,8 +125,10 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [CustomMessages]
 ; Setup-owned strings live here, language-prefixed, so adding a language later
 ; is a new block rather than a code edit. `RemoveConfigPrompt` is used by the
-; uninstaller's [Code] below.
+; uninstaller's [Code] below; every [Languages] entry above must have one.
 english.RemoveConfigPrompt=Do you want to remove Symplify's configuration files? Choose No to keep them for a later reinstall.
+chinesesimplified.RemoveConfigPrompt=要删除 Symplify 的配置文件吗？选择“否”可保留配置，供以后重新安装使用。
+chinesetraditional.RemoveConfigPrompt=要刪除 Symplify 的設定檔嗎？選擇「否」可保留設定，供日後重新安裝使用。
 
 [Files]
 ; The whole Nuitka tree. `ignoreversion` on purpose: these are one build's files,

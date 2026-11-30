@@ -70,15 +70,16 @@ uv run python scripts/release.py minor --publish
 ```bash
 uv run python scripts/release.py patch --tag   # 升版 + commit + tag vX.Y.Z
 uv run python scripts/build_windows.py         # 本地出包（约 4 分钟，clcache 命中率高）
-uv run python -c "import sys; sys.path.insert(0,'scripts'); import release; \
-print(release.make_zip('X.Y.Z', release.host_arch())); \
-print(release.make_installer('X.Y.Z', release.host_arch()))"
-git push origin main; git push origin vX.Y.Z
-gh release create vX.Y.Z build/Symplify-vX.Y.Z-windows-x64-*.zip build/Symplify-vX.Y.Z-windows-x64-setup.exe \
-  --title "Symplify X.Y.Z" --generate-notes
+uv run python scripts/release.py --package-only  # 只打包 zip + Inno setup
+uv run python scripts/release.py --publish-only  # 推送 + gh release（不再编译）
 ```
 
-- 单独跑打包（不发布）：`uv run python -c "…make_zip…"` 如上，或直接 `iscc /DMyAppVersion=X.Y.Z installer\Symplify.iss`（`MyAppVersion` 没有默认值，故意让无版本的安装包编不出来）
+`--publish` / `--publish-only` 都不会再编译 Inno；只有 `--package-only` 会。网络或 `gh` 失败后直接重跑 `--publish-only`，setup.exe 原样复用。
+
+安装包语言跟随 App：`installer/Symplify.iss` 的 `[Languages]` 是 English / ChineseSimplified / ChineseTraditional。`[CustomMessages]` 里有我们自己的卸载配置提示，所以不能直接铺满 Inno 的所有语言；新增 App 语言时，要同时加一个 `.isl` 语言项和对应的自定义消息。
+
+- 单独跑打包（不发布）：`uv run python scripts/release.py --package-only`；或直接 `iscc /DMyAppVersion=X.Y.Z installer\Symplify.iss`（`MyAppVersion` 没有默认值，故意让无版本的安装包编不出来）
+- 只重试发布：`uv run python scripts/release.py --publish-only`（要求 tag 指向 HEAD、两个产物已存在）
 - 验证产物：`Expand-Archive` 解压便携包后应看到 `Symplify/data/`（空目录只有在归档里显式有条目才能被解压器建出来，这正是它启用便携模式的方式）；安装包 `/?` 有全部参数，`/VERYSILENT /CURRENTUSER /DIR=...` 可无交互装到临时目录再 `unins000.exe /VERYSILENT` 卸载
 - **为什么不在云端出包**：修掉 `fontTools.pens.momentsPen` 之后仍失败三次——`sympy.polys.polyquinticconst` 生成的 C 有 26k 行，MSVC 第二遍报 `fatal error C1002`（堆空间不足）。`--low-memory` 把失败面从 5 处收到 1 处，再加 `--jobs=1` 仍未通过；同一提交本机约 4 分钟编过。这是 runner 内存的硬墙，不是配置问题
 - **workflow 只保留手动触发**（Actions → *Windows build (Nuitka)* → *Run workflow*，或 `gh workflow run build-windows.yml`）：用于在别处复现构建，产物在该次运行的 Artifacts 里；它**不再**创建 Release
