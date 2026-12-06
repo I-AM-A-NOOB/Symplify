@@ -1,4 +1,4 @@
-"""Pygments colouring for the Print page's generated-code document.
+"""Pygments colouring for the Printing page's generated-code document.
 
 The editable code inputs use ``CodeHighlighter`` and the expression lexer; this
 is the read-only sibling for *target-language* source. Both are

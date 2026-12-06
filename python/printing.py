@@ -1,14 +1,15 @@
-"""SymPy's code printers, restricted to the formats the app exposes.
+"""The printers this app exposes: source code, markup and text.
 
 This module is the only place that knows how a target id becomes a printer. It
 runs in the Compute worker (or the synchronous test backend), never in the UI:
 the UI gets :class:`~python.worker_protocol.PrintFormat` metadata from
 ``worker_protocol`` and sends a ``srepr`` back here.
 
-The output is an expression or one assignment line, not a complete translation
+Code output is an expression or one assignment line, not a complete translation
 unit. C headers, Fortran program units and Python/NumPy imports remain the
 caller's responsibility; pretending otherwise would produce files that do not
-compile.
+compile. Markup (LaTeX, MathML) and text (Unicode pretty, plain ``sstr``) are
+whole representations of the same value.
 """
 
 from __future__ import annotations
@@ -23,14 +24,19 @@ from sympy.printing.fortran import fcode
 from sympy.printing.glsl import glsl_code
 from sympy.printing.jscode import jscode
 from sympy.printing.julia import julia_code
+from sympy.printing.latex import latex
 from sympy.printing.maple import maple_code
 from sympy.printing.mathematica import mathematica_code
+from sympy.printing.mathml import mathml
 from sympy.printing.numpy import CuPyPrinter, JaxPrinter, NumPyPrinter, SciPyPrinter
 from sympy.printing.octave import octave_code
+from sympy.printing.pretty import pretty
 from sympy.printing.pycode import pycode
 from sympy.printing.pytorch import torch_code
 from sympy.printing.rcode import rcode
+from sympy.printing.repr import srepr
 from sympy.printing.smtlib import smtlib_code
+from sympy.printing.str import sstr
 from sympy.printing.tensorflow import tensorflow_code
 
 from .model.srepr import restore_srepr
@@ -118,7 +124,7 @@ def _mathematica(
     value: Any, assign_to: str, settings: Mapping[str, Any]
 ) -> str:
     if assign_to:
-        raise ValueError("Mathematica export does not support assign_to")
+        raise ValueError("Mathematica printing does not support assign_to")
     return cast(str, mathematica_code(value, **settings))
 
 
@@ -126,7 +132,7 @@ def _tensorflow(
     value: Any, assign_to: str, settings: Mapping[str, Any]
 ) -> str:
     if assign_to:
-        raise ValueError("TensorFlow export does not support assign_to")
+        raise ValueError("TensorFlow printing does not support assign_to")
     return cast(str, tensorflow_code(value, **settings))
 
 
@@ -134,7 +140,7 @@ def _smtlib(
     value: Any, assign_to: str, settings: Mapping[str, Any]
 ) -> str:
     if assign_to:
-        raise ValueError("SMT-LIB export does not support assign_to")
+        raise ValueError("SMT-LIB printing does not support assign_to")
     return str(smtlib_code(value, **settings))
 
 
@@ -142,8 +148,63 @@ def _python(
     value: Any, assign_to: str, settings: Mapping[str, Any]
 ) -> str:
     if assign_to:
-        raise ValueError("Python export does not support assign_to")
+        raise ValueError("Python printing does not support assign_to")
     return cast(str, pycode(value, **settings))
+
+
+def _only(settings: Mapping[str, Any], allowed: set[str]) -> dict[str, Any]:
+    """Keep only the options this printer accepts.
+
+    The UI resets a format's settings when the picker moves, but a stale draft
+    must still not turn a supported format into a ``TypeError``.
+    """
+    return {key: value for key, value in settings.items() if key in allowed}
+
+
+def _latex(
+    value: Any, assign_to: str, settings: Mapping[str, Any]
+) -> str:
+    if assign_to:
+        raise ValueError("LaTeX printing does not support assign_to")
+    return cast(str, latex(value, **_only(settings, {"mode"})))
+
+
+def _mathml(printer: str) -> _Printer:
+    def render(
+        value: Any, assign_to: str, settings: Mapping[str, Any]
+    ) -> str:
+        if assign_to:
+            raise ValueError("MathML printing does not support assign_to")
+        return cast(str, mathml(value, printer=printer))
+
+    return render
+
+
+def _unicode(
+    value: Any, assign_to: str, settings: Mapping[str, Any]
+) -> str:
+    if assign_to:
+        raise ValueError("Unicode printing does not support assign_to")
+    return cast(
+        str,
+        pretty(value, use_unicode=True, **_only(settings, {"num_columns"})),
+    )
+
+
+def _sstr(
+    value: Any, assign_to: str, settings: Mapping[str, Any]
+) -> str:
+    if assign_to:
+        raise ValueError("Plain-text printing does not support assign_to")
+    return cast(str, sstr(value))
+
+
+def _srepr(
+    value: Any, assign_to: str, settings: Mapping[str, Any]
+) -> str:
+    if assign_to:
+        raise ValueError("srepr printing does not support assign_to")
+    return cast(str, srepr(value))
 
 
 _PRINTERS: Mapping[str, _Printer] = {
@@ -152,10 +213,16 @@ _PRINTERS: Mapping[str, _Printer] = {
     "c11": _c("C11"),
     "cpp11": _cpp("c++11"),
     "cpp17": _cpp("c++17"),
+    "fortran66-fixed": _fortran(66, "fixed"),
+    "fortran77-fixed": _fortran(77, "fixed"),
+    "fortran90-fixed": _fortran(90, "fixed"),
+    "fortran90-free": _fortran(90, "free"),
     "fortran95-fixed": _fortran(95, "fixed"),
     "fortran95-free": _fortran(95, "free"),
     "fortran2003-fixed": _fortran(2003, "fixed"),
     "fortran2003-free": _fortran(2003, "free"),
+    "fortran2008-fixed": _fortran(2008, "fixed"),
+    "fortran2008-free": _fortran(2008, "free"),
     "python": _python,
     "numpy": _numpy_printer(NumPyPrinter),
     "scipy": _numpy_printer(SciPyPrinter),
@@ -172,11 +239,17 @@ _PRINTERS: Mapping[str, _Printer] = {
     "smtlib": _smtlib,
     "pytorch": _pytorch,
     "tensorflow": _tensorflow,
+    "latex": _latex,
+    "mathml-content": _mathml("content"),
+    "mathml-presentation": _mathml("presentation"),
+    "unicode": _unicode,
+    "sstr": _sstr,
+    "srepr": _srepr,
 }
 
 #: ``PRINT_FORMATS`` is the public list; this mapping is its executable half.
 #: The assertion makes a registry edit that forgets one side fail at import
-#: rather than in a user's export.
+#: rather than in a user's print.
 assert set(_PRINTERS) == {fmt.id for fmt in PRINT_FORMATS}, (
     "PRINT_FORMATS and _PRINTERS disagree"
 )
@@ -210,7 +283,7 @@ def render(request: PrintRequest) -> PrintResult:
 
     ``restore_srepr`` is SymPy's AST allowlist, not ``eval``. The worker keeps
     this call off the UI thread; an invalid or oversized source becomes a
-    :class:`PrintResult` the export dialog can display.
+    :class:`PrintResult` the Printing page can display.
     """
     try:
         value = restore_srepr(request.srepr)

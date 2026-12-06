@@ -24,6 +24,11 @@
 - **Variables and history** — snapshot variables with inline editing and search;
   every calculation becomes a searchable history card with copy and *Send to
   input*. Variables and history are persisted across launches.
+- **Printing** — send an evaluated result to the Printing page and print it as
+  source code (C/C++/Fortran/Python/NumPy/…), markup (LaTeX, MathML Content or
+  Presentation) or text (Unicode pretty, SymPy str, SymPy srepr). One flat language
+  picker; version, source form and native printer options are exposed per
+  format. Printed output is never executed inside the app.
 - **On-screen keyboard** — seven YAML-configured tabs plus user copies in the
   settings folder, an uppercase Shift layer, cursor keys and selection-aware
   Backspace; mathematical glyphs are typeset through the LaTeX renderer and
@@ -86,9 +91,9 @@ result/plot ratio and keyboard collapsed state (P3).
 
 ### Keyboard
 
-- **Generalized and generated keyboard layers.** Custom keyboard YAML is shipped;
-  the remaining work is to generalize per-tab labels/shift behavior and add a
-  generated Greek layer without turning individual pages into special cases.
+- **Custom layers.** Shipped YAML already defines per-tab grids and explicit
+  Shift layers for Alphabet/Greek; the remaining work is user-defined layouts
+  and generated layers without turning individual pages into special cases.
 
 ### Localization
 
@@ -108,8 +113,6 @@ result/plot ratio and keyboard collapsed state (P3).
 
 - **Plot appearance choices.** With the result/plot split in place, selectable
   plot themes are the next presentation step.
-- **Icon and branding refresh.** The application icon still needs a proper design
-  pass; the installer temporarily uses its default icon until then.
 
 The detailed source architecture and invariants are in the
 [architecture walkthrough](docs/architecture.md) and the
@@ -156,6 +159,8 @@ versioning and architecture rules.
 - [Architecture walkthrough](docs/architecture.md) — the model-first data flow and
   the backend boundary.
 - [数据持久化简介](docs/persistence.zh-CN.md) — 设置、变量 Store、便携模式和异常恢复的中文概览.
+- [Printing 配置](docs/printing-options.md) — 代码/标记/文本格式、Fortran
+  Source form、printer 参数、DTO 与当前限制.
 - [Developer guide](.Agent/DEVELOPER_GUIDE.md) — source layout, invariants, known
   Qt/RinUI traps, build and release details.
 - [Command cheat sheet](scripts/cheat-sheet.md) — the day-to-day commands.

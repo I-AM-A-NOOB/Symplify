@@ -1,13 +1,13 @@
-"""Contract tests for the code-export registry (plain Python, zero Qt).
+"""Contract tests for the printing registry (plain Python, zero Qt).
 
 Run from the repository root:
 
     uv run python -m tests.test_printing
 
-Every format in ``PRINT_FORMATS`` must be wired to a printer, produce source for
-an ordinary expression, and either accept an assignment target or report that it
-does not. The exact printer text belongs to SymPy and is not pinned here beyond
-the few backend markers that identify the target.
+Every format in ``PRINT_FORMATS`` must be wired to a printer, produce a
+representation of an ordinary expression, and either accept an assignment
+target or report that it does not. The exact printer text belongs to SymPy and
+is not pinned here beyond the few backend markers that identify the target.
 """
 
 import os
@@ -35,7 +35,7 @@ def test_registry_and_printers_agree():
     assert len(ids) == len(PRINT_FORMATS)
 
 
-def test_every_format_prints_an_expression():
+def test_every_format_generates_an_expression():
     for fmt in PRINT_FORMATS:
         result = render(PrintRequest(SREPR, fmt.id))
         assert not result.is_error, (fmt.id, result.error_message)
@@ -59,11 +59,45 @@ def test_key_targets_keep_their_language_marker():
         "pytorch": "torch.sin(x)",
         "tensorflow": "tensorflow.math.sin(x)",
         "smtlib": "(declare-const x Real)",
+        "latex": "\\sin",
+        "mathml-content": "<apply>",
+        "mathml-presentation": "<msup>",
+        "unicode": "sin",
+        "sstr": "x**2",
+        "srepr": "sin(Symbol('x'))",
     }
     for format_id, marker in expected.items():
         result = render(PrintRequest(SREPR, format_id))
         assert not result.is_error, (format_id, result.error_message)
         assert marker in result.source, (format_id, result.source)
+
+
+def test_representation_kinds_cover_code_markup_and_text():
+    kinds = {fmt.kind for fmt in PRINT_FORMATS}
+    assert kinds == {"code", "markup", "text"}
+    by_id = {fmt.id: fmt for fmt in PRINT_FORMATS}
+    assert by_id["c99"].kind == "code"
+    assert by_id["latex"].kind == "markup"
+    assert by_id["mathml-content"].kind == "markup"
+    assert by_id["unicode"].kind == "text"
+    assert by_id["sstr"].kind == "text"
+    assert by_id["srepr"].kind == "text"
+
+
+def test_latex_and_unicode_settings_reach_the_printer():
+    equation = render_value(EXPRESSION, "latex", settings={"mode": "equation"})
+    assert not equation.is_error, equation.error_message
+    assert equation.source.startswith("\\begin{equation}")
+    assert equation.source.endswith("\\end{equation}")
+
+    inline = render_value(EXPRESSION, "latex", settings={"mode": "inline"})
+    assert not inline.is_error, inline.error_message
+    assert inline.source.startswith("$") and inline.source.endswith("$")
+
+    # An option for a different printer is ignored rather than raised.
+    unicode = render_value(EXPRESSION, "unicode", settings={"mode": "inline"})
+    assert not unicode.is_error, unicode.error_message
+    assert "sin" in unicode.source
 
 
 def test_assignment_support_matches_the_registry():
@@ -107,6 +141,17 @@ def test_fortran_source_form_is_explicit():
     assert "sin(x)" in free.source
 
 
+def test_fortran_standards_cover_every_source_form_that_exists():
+    ids = {fmt.id for fmt in PRINT_FORMATS}
+    for standard in ("66", "77", "90", "95", "2003", "2008"):
+        assert f"fortran{standard}-fixed" in ids, standard
+    for standard in ("90", "95", "2003", "2008"):
+        assert f"fortran{standard}-free" in ids, standard
+    # Free source form did not exist in Fortran 66/77; do not offer it.
+    assert "fortran66-free" not in ids
+    assert "fortran77-free" not in ids
+
+
 def test_invalid_source_is_a_result_not_an_exception():
     result = render(PrintRequest("not valid srepr", "c99"))
     assert result.is_error
@@ -120,6 +165,12 @@ def test_only_known_protocol_ids_are_accepted():
     assert "cpp17" in ids
     assert "fortran2003-fixed" in ids
     assert "fortran2003-free" in ids
+    assert "latex" in ids
+    assert "mathml-content" in ids
+    assert "mathml-presentation" in ids
+    assert "unicode" in ids
+    assert "sstr" in ids
+    assert "srepr" in ids
     assert "aesara" not in ids  # deprecated and needs an optional runtime
     assert "theano" not in ids
 

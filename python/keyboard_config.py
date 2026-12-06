@@ -26,12 +26,14 @@ KEYBOARD_DIRNAME = "keyboards"
 #: Files the switcher offers; both spellings are valid YAML.
 KEYBOARD_SUFFIXES = (".yaml", ".yml")
 
-#: Minimal numeric keypad used when the YAML config cannot be loaded.
+#: Minimal fallback grid used when the YAML config cannot be loaded. It is a
+#: usable subset of the shipped Basic page, not a second keyboard: no key here
+#: inserts a spelling the parser rejects.
 FALLBACK_GRID: list[list[str]] = [
-    ["7", "8", "9", "/"],
-    ["4", "5", "6", "*"],
-    ["1", "2", "3", "-"],
-    ["0", ".", "=", "+"],
+    ["7", "8", "9", "/", "("],
+    ["4", "5", "6", "*", ")"],
+    ["1", "2", "3", "-", "x"],
+    ["0", ".", "+", ",", "**"],
 ]
 
 

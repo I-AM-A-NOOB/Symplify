@@ -593,22 +593,25 @@ class PlotSpec:
 
 @dataclass(frozen=True)
 class PrintFormat:
-    """One code target the result can be exported to.
+    """One representation the result can be printed as.
 
     The registry lives here because the UI needs the list without importing
     SymPy; ``python.printing`` owns the actual printer mapping. ``format_id`` is
     the wire/registry key, ``label`` is shown in the picker, and ``supports_assign_to``
     says whether the printer accepts ``assign_to`` (a printer that does not gets
-    an expression only, never a silently wrong assignment).
+    an expression only, never a silently wrong assignment). ``kind`` is the
+    page's top-level family: code, markup or text.
     """
 
     id: str
     label: str
     group: str = ""
     supports_assign_to: bool = True
-    #: The language shown by the first Print picker ("C", "Fortran", …).
+    #: The representation family the page's first picker filters on.
+    kind: str = "code"
+    #: The language shown by the second picker ("C", "Fortran", …).
     language: str = ""
-    #: The language standard shown by the second picker; empty for languages
+    #: The language standard shown by the third picker; empty for languages
     #: with no meaningful version choice.
     version: str = ""
     #: A final, language-specific choice such as Fortran's "fixed"/"free"
@@ -620,6 +623,7 @@ class PrintFormat:
             ("id", self.id),
             ("label", self.label),
             ("group", self.group),
+            ("kind", self.kind),
             ("language", self.language),
             ("version", self.version),
             ("option", self.option),
@@ -629,19 +633,23 @@ class PrintFormat:
         for field, value in (
             ("id", self.id),
             ("label", self.label),
+            ("kind", self.kind),
             ("language", self.language),
         ):
             if not value:
                 raise ProtocolError(f"{field} must be a non-empty string")
+        if self.kind not in ("code", "markup", "text"):
+            raise ProtocolError(f"unknown representation kind: {self.kind!r}")
         if not isinstance(self.supports_assign_to, bool):
             raise ProtocolError("supports_assign_to must be a boolean")
 
     def to_dict(self) -> dict[str, Any]:
-        """The QML-facing shape for the three cascading pickers."""
+        """The QML-facing shape for the cascading pickers."""
         return {
             "id": self.id,
             "label": self.label,
             "group": self.group,
+            "kind": self.kind,
             "supportsAssignTo": self.supports_assign_to,
             "language": self.language,
             "version": self.version,
@@ -649,16 +657,34 @@ class PrintFormat:
         }
 
 
-#: Every pure-text code target SymPy 1.14 can produce without an optional
-#: runtime dependency. Aesara/Theano are deliberately absent: their printers
-#: raise ImportError unless the library is installed, and both are deprecated
-#: in this SymPy release. Lisp/LaTeX/MathML are math text, not code.
+#: Every representation SymPy 1.14 can produce for the page without an optional
+#: runtime dependency. The first block is code (the code printers); the second
+#: is markup (LaTeX/MathML) and text (Unicode pretty/plain), which the page
+#: groups under those categories. Aesara/Theano are deliberately absent: their
+#: printers raise ImportError unless the library is installed, and both are
+#: deprecated in this SymPy release.
 PRINT_FORMATS: tuple[PrintFormat, ...] = (
     PrintFormat("c89", "C89", "C / C++", language="C", version="C89"),
     PrintFormat("c99", "C99", "C / C++", language="C", version="C99"),
     PrintFormat("c11", "C11", "C / C++", language="C", version="C11"),
     PrintFormat("cpp11", "C++11", "C / C++", language="C++", version="C++11"),
     PrintFormat("cpp17", "C++17", "C / C++", language="C++", version="C++17"),
+    PrintFormat(
+        "fortran66-fixed", "Fortran 66 (fixed)", "Fortran",
+        language="Fortran", version="66", option="Fixed",
+    ),
+    PrintFormat(
+        "fortran77-fixed", "Fortran 77 (fixed)", "Fortran",
+        language="Fortran", version="77", option="Fixed",
+    ),
+    PrintFormat(
+        "fortran90-fixed", "Fortran 90 (fixed)", "Fortran",
+        language="Fortran", version="90", option="Fixed",
+    ),
+    PrintFormat(
+        "fortran90-free", "Fortran 90 (free)", "Fortran",
+        language="Fortran", version="90", option="Free",
+    ),
     PrintFormat(
         "fortran95-fixed", "Fortran 95 (fixed)", "Fortran",
         language="Fortran", version="95", option="Fixed",
@@ -674,6 +700,14 @@ PRINT_FORMATS: tuple[PrintFormat, ...] = (
     PrintFormat(
         "fortran2003-free", "Fortran 2003 (free)", "Fortran",
         language="Fortran", version="2003", option="Free",
+    ),
+    PrintFormat(
+        "fortran2008-fixed", "Fortran 2008 (fixed)", "Fortran",
+        language="Fortran", version="2008", option="Fixed",
+    ),
+    PrintFormat(
+        "fortran2008-free", "Fortran 2008 (free)", "Fortran",
+        language="Fortran", version="2008", option="Free",
     ),
     PrintFormat(
         "python", "Python", "Python",
@@ -703,6 +737,32 @@ PRINT_FORMATS: tuple[PrintFormat, ...] = (
         "tensorflow", "TensorFlow", "Scientific Python",
         supports_assign_to=False, language="TensorFlow",
     ),
+    PrintFormat(
+        "latex", "LaTeX", "Markup", supports_assign_to=False,
+        kind="markup", language="LaTeX",
+    ),
+    PrintFormat(
+        "mathml-content", "MathML (Content)", "Markup",
+        supports_assign_to=False, kind="markup",
+        language="MathML", version="Content",
+    ),
+    PrintFormat(
+        "mathml-presentation", "MathML (Presentation)", "Markup",
+        supports_assign_to=False, kind="markup",
+        language="MathML", version="Presentation",
+    ),
+    PrintFormat(
+        "unicode", "Unicode", "Text", supports_assign_to=False,
+        kind="text", language="Unicode",
+    ),
+    PrintFormat(
+        "sstr", "SymPy str", "Text", supports_assign_to=False,
+        kind="text", language="SymPy str",
+    ),
+    PrintFormat(
+        "srepr", "SymPy srepr", "Text", supports_assign_to=False,
+        kind="text", language="SymPy srepr",
+    ),
 )
 
 PRINT_FORMAT_IDS = frozenset(fmt.id for fmt in PRINT_FORMATS)
@@ -710,7 +770,7 @@ PRINT_FORMAT_IDS = frozenset(fmt.id for fmt in PRINT_FORMATS)
 
 @dataclass(frozen=True)
 class PrintExpression:
-    """A text expression to evaluate and print, for the editable Export page.
+    """A text expression to evaluate and print, for the Printing page.
 
     Unlike :class:`PrintRequest`, this carries no recovery ``srepr``: the worker
     parses the text against the request's scope and the current ``ParsePolicy``,
@@ -772,11 +832,11 @@ class PrintExpression:
 
 @dataclass(frozen=True)
 class PrintRequest:
-    """One export request: a recoverable expression plus a target format.
+    """One print request: a recoverable expression plus a target format.
 
     ``srepr`` is produced by the Compute worker, never by the UI; the print
     worker restores it with the AST whitelist. ``assign_to`` is empty for an
-    expression-only export and a target name for an assignment.
+    expression-only print and a target name for an assignment.
     """
 
     srepr: str
@@ -813,7 +873,7 @@ class PrintRequest:
 
 @dataclass(frozen=True)
 class PrintResult:
-    """Printed source, or the one error the printer raised."""
+    """Printed representation, or the one error the printer raised."""
 
     format_id: str
     label: str
@@ -885,7 +945,7 @@ class ResultView:
     #: Syntax-normalized input text, generated in the worker for History's
     #: Send-normalized action. Empty when the input cannot be normalized.
     canonical_input: str = ""
-    #: The result expression in SymPy's constructor syntax. Printed source is
+    #: The result expression in SymPy's constructor syntax. Generated source is
     #: generated later, in the same Compute worker, so the UI never restores a
     #: SymPy object and never re-parses the user's text.
     srepr: str = ""

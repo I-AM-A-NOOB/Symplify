@@ -59,7 +59,7 @@ VariantsCard 1.0 VariantsCard.qml
 # that plus the wiring to a viewmodel's `warningOccurred`.
 MessageDialog 1.0 MessageDialog.qml
 WarningDialog 1.0 WarningDialog.qml
-# PrintOptionsDialog is the Print page's collapsed advanced-settings dialog.
+# PrintOptionsDialog is the Printing page's collapsed advanced-settings dialog.
 PrintOptionsDialog 1.0 PrintOptionsDialog.qml
 # PageBody is a page's scrolling body: the inset, the attached bar and the height it
 # scrolls to, in the one place all four scaffold pages share.

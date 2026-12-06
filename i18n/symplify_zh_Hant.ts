@@ -4,44 +4,44 @@
 <context>
     <name>CalculatorPage</name>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="423"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="426"/>
         <source>Calculator</source>
         <translation>計算器</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="466"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="469"/>
         <source>Calculate</source>
         <translation>計算</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="533"/>
-        <location filename="../qml/pages/CalculatorPage.qml" line="535"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="536"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="538"/>
         <source>Clear input</source>
         <translation>清除輸入</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="831"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="834"/>
         <source>Result</source>
         <translation>結果</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="835"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="838"/>
         <source>Plot</source>
         <translation>繪圖</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="493"/>
         <location filename="../qml/pages/CalculatorPage.qml" line="496"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="499"/>
         <source>Examples</source>
         <translation>範例</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="437"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="440"/>
         <source>Code</source>
         <translation>公式模式</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="441"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="444"/>
         <source>Assign</source>
         <translation>賦值模式</translation>
     </message>
@@ -56,22 +56,6 @@
 </context>
 <context>
     <name>HistoryCard</name>
-    <message>
-        <source>Send to input</source>
-        <translation type="vanished">傳送到輸入框</translation>
-    </message>
-    <message>
-        <source>Send result to input</source>
-        <translation type="vanished">傳送結果到輸入框</translation>
-    </message>
-    <message>
-        <source>Send normalized input</source>
-        <translation type="vanished">傳送正規化輸入</translation>
-    </message>
-    <message>
-        <source>Copy value</source>
-        <translation type="vanished">複製值</translation>
-    </message>
     <message>
         <location filename="../qml/components/HistoryCard.qml" line="230"/>
         <location filename="../qml/components/HistoryCard.qml" line="487"/>
@@ -95,8 +79,8 @@
     </message>
     <message>
         <location filename="../qml/components/HistoryCard.qml" line="513"/>
-        <source>Print</source>
-        <translation>列印</translation>
+        <source>Printing</source>
+        <translation>輸出</translation>
     </message>
     <message>
         <location filename="../qml/components/HistoryCard.qml" line="525"/>
@@ -112,10 +96,6 @@
         <location filename="../qml/components/HistoryCard.qml" line="534"/>
         <source>Copy LaTeX</source>
         <translation>複製 LaTeX</translation>
-    </message>
-    <message>
-        <source>Copy expression</source>
-        <translation type="vanished">複製表達式</translation>
     </message>
 </context>
 <context>
@@ -276,8 +256,8 @@
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="501"/>
-        <source>Print</source>
-        <translation>列印</translation>
+        <source>Printing</source>
+        <translation>輸出</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="506"/>
@@ -334,11 +314,6 @@
 <context>
     <name>PrintOptionsDialog</name>
     <message>
-        <location filename="../qml/components/PrintOptionsDialog.qml" line="19"/>
-        <source>Advanced print options</source>
-        <translation>進階列印選項</translation>
-    </message>
-    <message>
         <location filename="../qml/components/PrintOptionsDialog.qml" line="45"/>
         <source>Source form</source>
         <translation>原始碼格式</translation>
@@ -349,17 +324,14 @@
         <translation>賦值目標</translation>
     </message>
     <message>
-        <source>empty = expression only</source>
-        <translation type="vanished">留空 = 僅運算式</translation>
-    </message>
-    <message>
         <location filename="../qml/components/PrintOptionsDialog.qml" line="74"/>
         <source>Precision</source>
         <translation>精度</translation>
     </message>
     <message>
-        <source>blank = printer default</source>
-        <translation type="vanished">留空 = 印表機預設</translation>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="19"/>
+        <source>Advanced printing options</source>
+        <translation>進階輸出選項</translation>
     </message>
     <message>
         <location filename="../qml/components/PrintOptionsDialog.qml" line="69"/>
@@ -369,167 +341,150 @@
     <message>
         <location filename="../qml/components/PrintOptionsDialog.qml" line="90"/>
         <location filename="../qml/components/PrintOptionsDialog.qml" line="94"/>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="136"/>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="140"/>
         <source>Default</source>
         <extracomment>0 is the printer&apos;s own precision (17 for most, 15 for R/Mathematica, 9 for GLSL). The explicit range is 1..50.</extracomment>
         <translation>預設</translation>
     </message>
     <message>
-        <location filename="../qml/components/PrintOptionsDialog.qml" line="106"/>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="103"/>
+        <source>LaTeX mode</source>
+        <translation>LaTeX 模式</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="114"/>
+        <source>Plain</source>
+        <translation>一般</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="115"/>
+        <source>Equation</source>
+        <translation>公式</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="116"/>
+        <source>Inline</source>
+        <translation>行內</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="122"/>
+        <source>Columns</source>
+        <translation>欄寬</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="152"/>
         <source>Error on unsupported constructs</source>
         <translation>遇到不支援的結構時報錯</translation>
     </message>
     <message>
-        <location filename="../qml/components/PrintOptionsDialog.qml" line="113"/>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="159"/>
         <source>Use fully qualified module names</source>
         <translation>使用完整模組名</translation>
     </message>
     <message>
-        <location filename="../qml/components/PrintOptionsDialog.qml" line="120"/>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="166"/>
         <source>Contract matrices</source>
         <translation>矩陣收縮</translation>
     </message>
     <message>
-        <location filename="../qml/components/PrintOptionsDialog.qml" line="127"/>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="173"/>
         <source>Requires gradient</source>
         <translation>需要梯度</translation>
     </message>
     <message>
-        <location filename="../qml/components/PrintOptionsDialog.qml" line="135"/>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="181"/>
         <source>torch dtype (default torch.float64)</source>
         <translation>torch 資料類型（預設 torch.float64）</translation>
     </message>
     <message>
-        <location filename="../qml/components/PrintOptionsDialog.qml" line="142"/>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="188"/>
         <source>Auto assert</source>
         <translation>自動斷言</translation>
     </message>
     <message>
-        <location filename="../qml/components/PrintOptionsDialog.qml" line="149"/>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="195"/>
         <source>Auto declare</source>
         <translation>自動宣告</translation>
     </message>
 </context>
 <context>
-    <name>PrintPage</name>
+    <name>PrintingPage</name>
     <message>
-        <source>Export the current result as source code. The output is an expression or one assignment line; headers, program units and imports are not added.</source>
-        <translation type="vanished">將目前結果匯出為原始碼。輸出為運算式或一行指派陳述式；不會自動加入標頭檔、程式單元或匯入陳述式。</translation>
-    </message>
-    <message>
-        <source>No result to export. Calculate an expression in the Calculator first.</source>
-        <translation type="vanished">沒有可匯出的結果。請先在計算機中計算一個運算式。</translation>
-    </message>
-    <message>
-        <source>Format</source>
-        <translation type="vanished">格式</translation>
-    </message>
-    <message>
-        <source>Refresh</source>
-        <translation type="vanished">重新整理</translation>
-    </message>
-    <message>
-        <source>Code format</source>
-        <translation type="vanished">程式碼格式</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PrintPage.qml" line="370"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="381"/>
         <source>Language</source>
         <translation>語言</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="384"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="395"/>
         <source>Version</source>
         <translation>版本</translation>
     </message>
     <message>
-        <source>Source form</source>
-        <translation type="vanished">原始碼格式</translation>
+        <location filename="../qml/pages/PrintingPage.qml" line="355"/>
+        <source>Printing</source>
+        <translation>輸出</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="353"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="364"/>
         <source>Convert</source>
         <translation>轉換</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="357"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="368"/>
         <source>Convert expression</source>
         <translation>轉換運算式</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="394"/>
-        <location filename="../qml/pages/PrintPage.qml" line="395"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="406"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="407"/>
         <source>Advanced options</source>
         <translation>進階選項</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="431"/>
-        <location filename="../qml/pages/PrintPage.qml" line="432"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="443"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="444"/>
         <source>Clear input</source>
         <translation>清除輸入</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="447"/>
-        <location filename="../qml/pages/PrintPage.qml" line="448"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="459"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="460"/>
         <source>Undo</source>
         <translation>復原</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="461"/>
-        <location filename="../qml/pages/PrintPage.qml" line="462"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="473"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="474"/>
         <source>Redo</source>
         <translation>重做</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="476"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="488"/>
         <source>The expression from the Calculator will appear here unless this field has content.</source>
         <translation>計算器頁面的運算式將同步顯示在這裡，除非有內容佔據</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="523"/>
-        <location filename="../qml/pages/PrintPage.qml" line="602"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="535"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="614"/>
         <source>Converting…</source>
         <translation>正在轉換…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="525"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="537"/>
         <source>Failed</source>
         <translation>失敗</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="526"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="538"/>
         <source>Ready</source>
         <translation>就緒</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="545"/>
-        <location filename="../qml/pages/PrintPage.qml" line="546"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="557"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="558"/>
         <source>Copy code</source>
         <translation>複製程式碼</translation>
-    </message>
-    <message>
-        <source>Expression</source>
-        <translation type="vanished">原式</translation>
-    </message>
-    <message>
-        <source>Converted result</source>
-        <translation type="vanished">轉換結果</translation>
-    </message>
-    <message>
-        <source>Generating code…</source>
-        <translation type="vanished">正在產生程式碼…</translation>
-    </message>
-    <message>
-        <source>Preparing the result…</source>
-        <translation type="vanished">正在準備結果…</translation>
-    </message>
-    <message>
-        <source>No code yet.</source>
-        <translation type="vanished">尚無程式碼。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PrintPage.qml" line="344"/>
-        <source>Print</source>
-        <translation>列印</translation>
     </message>
 </context>
 <context>
@@ -814,10 +769,6 @@
         <location filename="../qml/components/SettingsInterfaceSection.qml" line="241"/>
         <source>Reset window geometry</source>
         <translation>重設視窗幾何位置</translation>
-    </message>
-    <message>
-        <source>Reset to default</source>
-        <translation type="vanished">重設為預設</translation>
     </message>
     <message>
         <location filename="../qml/components/SettingsInterfaceSection.qml" line="242"/>

@@ -184,7 +184,7 @@ def test_result_view_round_trips_with_variants_and_a_plot_program():
     assert wire(failure).entry.name == "x"
 
 
-def test_print_dtos_and_registry_round_trip():
+def test_printing_dtos_and_registry_round_trip():
     ids = [fmt.id for fmt in PRINT_FORMATS]
     assert len(ids) == len(set(ids))
     assert all(fmt.label and fmt.group for fmt in PRINT_FORMATS)
@@ -192,11 +192,16 @@ def test_print_dtos_and_registry_round_trip():
         "id": "c99",
         "label": "C99",
         "group": "C / C++",
+        "kind": "code",
         "supportsAssignTo": True,
         "language": "C",
         "version": "C99",
         "option": "",
     }
+    assert PrintFormat(
+        "latex", "LaTeX", "Markup", supports_assign_to=False,
+        kind="markup", language="LaTeX",
+    ).to_dict()["kind"] == "markup"
 
     request = PrintRequest(
         srepr="Add(Symbol('x'), Integer(1))",
@@ -226,6 +231,11 @@ def test_print_dtos_and_registry_round_trip():
         ProtocolError,
         lambda: PrintFormat("", "C99", "C", language="C"),
         "empty format id",
+    )
+    assert_raises(
+        ProtocolError,
+        lambda: PrintFormat("bad", "Bad", "C", kind="binary", language="C"),
+        "unknown representation kind",
     )
 
     expression = PrintExpression(

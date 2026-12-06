@@ -93,27 +93,27 @@ def worker_main(connection: Any) -> None:
             if kind == "print":
                 # Printing is a pure function of the result's srepr. It must
                 # not sync scope or mutate the parser policy: the next
-                # calculation's cache is unrelated to this export.
+                # calculation's cache is unrelated to this print.
                 if isinstance(payload, PrintRequest):
-                    printed = render_code(payload)
+                    code = render_code(payload)
                 else:
-                    printed = PrintResult(
+                    code = PrintResult(
                         format_id="unknown",
                         label="",
                         is_error=True,
                         error_message="print payload is not a PrintRequest",
                     )
                 try:
-                    connection.send((request_id, "print", printed, ()))
+                    connection.send((request_id, "print", code, ()))
                 except (BrokenPipeError, EOFError, OSError):
                     return
                 continue
             if kind == "print_expression":
-                # Editable Export-page text: parse against the same scope and
+                # Editable Printing page text: parse against the same scope and
                 # policy as a calculation, then print the value without
                 # touching the Calculator's input, history or result.
                 if not isinstance(payload, PrintExpression):
-                    printed = PrintResult(
+                    code = PrintResult(
                         format_id="unknown",
                         label="",
                         is_error=True,
@@ -128,7 +128,7 @@ def worker_main(connection: Any) -> None:
                             payload.expression, scope_objects
                         )
                         if isinstance(result, Success):
-                            printed = render_value_code(
+                            code = render_value_code(
                                 result.value,
                                 payload.format_id,
                                 payload.assign_to,
@@ -138,21 +138,21 @@ def worker_main(connection: Any) -> None:
                             message = result.message
                             if result.hint:
                                 message = f"{message} — {result.hint}"
-                            printed = PrintResult(
+                            code = PrintResult(
                                 format_id=payload.format_id,
                                 label=payload.format_id,
                                 is_error=True,
                                 error_message=message,
                             )
                     except Exception as exc:  # noqa: BLE001 - report, never escape
-                        printed = PrintResult(
+                        code = PrintResult(
                             format_id=payload.format_id,
                             label=payload.format_id,
                             is_error=True,
                             error_message=f"{type(exc).__name__}: {exc}",
                         )
                 try:
-                    connection.send((request_id, "print", printed, ()))
+                    connection.send((request_id, "print", code, ()))
                 except (BrokenPipeError, EOFError, OSError):
                     return
                 continue

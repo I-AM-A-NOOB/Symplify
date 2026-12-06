@@ -3,7 +3,7 @@ import QtQuick.Controls 2.15
 import QtQuick.Layouts 2.15
 import RinUI
 
-//: The Print page's advanced options, kept off the first-level toolbar.
+//: The Printing page's advanced options, kept off the first-level toolbar.
 //:
 //: Only settings the selected printer actually accepts are shown. The dialog
 //: builds a sparse settings object: untouched/default values are omitted, so
@@ -12,11 +12,11 @@ import RinUI
 Dialog {
     id: root
 
-    //: The PrintPage. It owns the selected format and receives the result.
+    //: The Printing page (PrintingPage.qml). It owns the selected format and receives the result.
     property QtObject source: null
 
     objectName: "printOptionsDialog"
-    title: qsTr("Advanced print options")
+    title: qsTr("Advanced printing options")
     modal: true
     width: 440
     standardButtons: Dialog.Ok | Dialog.Cancel
@@ -97,6 +97,52 @@ Dialog {
                     return isNaN(parsed) ? 0 : parsed
                 }
             }
+
+            Text {
+                visible: root.source && root.source.isLatex
+                text: qsTr("LaTeX mode")
+                typography: Typography.Body
+                color: Theme.currentTheme.colors.textColor
+            }
+            ComboBox {
+                id: latexMode
+                objectName: "printOptionsLatexMode"
+                visible: root.source && root.source.isLatex
+                Layout.fillWidth: true
+                textRole: "label"
+                model: [
+                    { id: "plain", label: qsTr("Plain") },
+                    { id: "equation", label: qsTr("Equation") },
+                    { id: "inline", label: qsTr("Inline") }
+                ]
+            }
+
+            Text {
+                visible: root.source && root.source.isUnicode
+                text: qsTr("Columns")
+                typography: Typography.Body
+                color: Theme.currentTheme.colors.textColor
+            }
+            SpinBox {
+                id: columns
+                objectName: "printOptionsColumns"
+                visible: root.source && root.source.isUnicode
+                Layout.fillWidth: true
+                from: 0
+                to: 200
+                stepSize: 1
+                editable: true
+                textFromValue: function(value) {
+                    return value === 0 ? qsTr("Default") : String(value)
+                }
+                valueFromText: function(text) {
+                    const t = text.trim()
+                    if (t === "" || t === qsTr("Default"))
+                        return 0
+                    const parsed = parseInt(t)
+                    return isNaN(parsed) ? 0 : parsed
+                }
+            }
         }
 
         CheckBox {
@@ -166,6 +212,17 @@ Dialog {
         torchDtype.text = settings.dtype !== undefined ? String(settings.dtype) : ""
         autoAssert.checked = settings.auto_assert !== false
         autoDeclare.checked = settings.auto_declare !== false
+        columns.value = settings.num_columns !== undefined
+            ? Number(settings.num_columns) : 0
+
+        let modeIndex = 0
+        for (let i = 0; i < latexMode.model.length; i += 1) {
+            if (latexMode.model[i].id === settings.mode) {
+                modeIndex = i
+                break
+            }
+        }
+        latexMode.currentIndex = modeIndex
 
         root.sourceFormId = root.source.optionId || ""
         const rows = root.source.optionRows || []
@@ -207,6 +264,13 @@ Dialog {
             if (!autoDeclare.checked)
                 next.auto_declare = false
         }
+        if (root.source.isLatex) {
+            const mode = latexMode.model[latexMode.currentIndex]
+            if (mode && mode.id !== "plain")
+                next.mode = mode.id
+        }
+        if (root.source.isUnicode && columns.value > 0)
+            next.num_columns = columns.value
 
         const rows = root.source.optionRows || []
         let optionId = root.source.optionId || ""

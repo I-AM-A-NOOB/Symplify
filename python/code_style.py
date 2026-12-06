@@ -54,8 +54,16 @@ class Style(Enum):
     #: family that names none of one.
     COMMENT = auto()
     KEYWORD = auto()
+    #: TextMate's storage.type (C's int, Fortran's integer), which Pygments
+    #: calls Keyword.Type. Distinct from a class/type *name*, which is TYPE.
+    STORAGE = auto()
     TYPE = auto()
     BUILTIN = auto()
+    #: TextMate's entity.name.tag / entity.other.attribute-name, which Pygments
+    #: names Name.Tag / Name.Attribute. They are distinct concepts from a type
+    #: and a builtin, so they get their own styles rather than an alias.
+    TAG = auto()
+    ATTRIBUTE = auto()
     UNKNOWN = auto()
     BRACKET = auto()
     #: A bracket whose partner never came (or a closer with no opener). Its
@@ -130,15 +138,21 @@ def _alias_syntax_styles(
     scopes too, but upstream themes are not uniform. A family that names none
     borrows the closest existing entry instead of leaving the kind unpainted:
     comments use the family's placeholder (its muted ink, already resolved to a
-    solid over its own background), keywords/types use ``constant`` and builtins
-    use ``callable``. An explicit entry in ``styles`` always wins.
+    solid over its own background), keywords/types use ``constant``, builtins
+    use ``callable``, storage types use ``keyword``, tags use ``type`` and
+    attributes use ``constant``. An explicit entry in ``styles`` always wins.
     """
     if Style.COMMENT not in styles and layer["placeholder"]:
         styles[Style.COMMENT] = layer["placeholder"]
     for target, source in (
         (Style.KEYWORD, Style.CONSTANT),
+        (Style.STORAGE, Style.KEYWORD),
         (Style.TYPE, Style.CONSTANT),
         (Style.BUILTIN, Style.CALLABLE),
+        # Only a fallback for themes that name no tag/attribute scope; One
+        # Dark, VS Code's built-ins and the GitHub themes all name them.
+        (Style.TAG, Style.TYPE),
+        (Style.ATTRIBUTE, Style.CONSTANT),
     ):
         if target not in styles and source in styles:
             styles[target] = styles[source]

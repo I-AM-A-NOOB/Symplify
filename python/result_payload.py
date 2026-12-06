@@ -41,7 +41,7 @@ def _safe_srepr(value: Any) -> str:
     """
     try:
         source = sympy.srepr(value)
-    except Exception:  # noqa: BLE001 - export is optional extra data
+    except Exception:  # noqa: BLE001 - printing is optional extra data
         return ""
     # This string crosses the worker pipe and is stored by the UI. Keep a
     # pathological result from doubling the reply's size without bound.

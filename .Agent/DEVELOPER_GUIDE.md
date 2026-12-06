@@ -61,8 +61,8 @@ python/
   code_style.py                 # spans(text, scope, policy): the ONE colour-span list, merging
                                 # lexer.py with brackets.py; theme(family, dark) -> (styles,
                                 # brackets); to_rich_text() for the read-only Text items.
-  syntax.py                     # Pygments spans for generated Print code, keyed by print
-                                # format id; lazy Pygments import, bracket overlay, no Qt.
+  syntax.py                     # Pygments spans for printed output, keyed by format id;
+                                # lazy Pygments import, bracket overlay, no Qt.
   smt_lexer.py                  # The local Pygments SMT-LIB lexer (upstream Pygments has none).
   editing.py                    # What an editor key does (pure Python, zero Qt): one Edit per
                                 # key — pairs, skip-over, wrap, empty-pair Backspace, Tab/Shift+Tab,
@@ -116,8 +116,8 @@ python/
                                 # canonical order (zero Qt/SymPy). Settings and the parser share
                                 # this vocabulary.
   plot_programs.py              # attach qmlmathplot display programs to a result (worker side)
-  printing.py                   # Format id -> SymPy code printer (C/C++/Fortran/Python/NumPy/
-                                # Julia/Rust/...), render/render_value -> PrintResult. Runs in
+  printing.py                   # Format id -> SymPy printer (code/markup/text: C/C++/Fortran/Python/
+                                # NumPy/LaTeX/MathML/Unicode/...), render/render_value -> PrintResult. Runs in
                                 # the Compute worker; the UI only sees strings and metadata.
   result_payload.py             # Success|Failure + Variant -> ResultView/VariantView/PlotSpec;
                                 # the one conversion at the Compute/UI boundary (no Qt).
@@ -139,7 +139,7 @@ python/
                                 # PrintExpression/PrintFormat/PrintRequest/PrintResult and
                                 # PRINT_FORMATS,
                                 # ScopeSnapshot/ScopeDelta + ScopeState, ParsePolicy. See
-                                # "Protocol DTOs" and "Code export" under Calculation backend.
+                                # "Protocol DTOs" and "Printing" under Calculation backend.
   viewmodel/                    # Qt bridge (QObject + models). The ONLY layer that imports Qt
                                 # (besides main.py). State that must survive page switches lives here.
     input_mode.py               #   InputMode (CODE=0 / ASSIGN=1) — UI state, not model state
@@ -149,7 +149,7 @@ python/
     inline_backend.py           #   InlineBackend (synchronous, legacy Success/Failure): tests
                                 #   and headless only; imported lazily when no backend is given.
     main_viewmodel.py           #   Root VM; aggregates children; recalculate + sendResultTo
-                                #   transfer signals and the session Print draft.
+                                #   transfer signals and the session print draft.
     calculator_viewmodel.py      #   Result state, input persistence, clear_result, the `variants`
                                 #   rows, and the qmlmathplot.Plot (curves, legend, theme, error)
     latex_service.py             #   LatexRenderService: one spawned renderer (sandboxed, with a
@@ -187,7 +187,7 @@ python/
     log_viewmodel.py            #   LogViewModel (formattedLogs)
     highlighter.py              #   CodeHighlighter (QSyntaxHighlighter) for TextArea.textDocument;
                                 #   paints code_style spans, knows nothing about the rules
-    syntax_highlighter.py       #   SyntaxHighlighter (QSyntaxHighlighter) for the Print page's
+    syntax_highlighter.py       #   SyntaxHighlighter (QSyntaxHighlighter) for the Printing page's
                                 #   read-only code view; paints syntax.syntax_spans()
   accent.py                     # The accent shades Windows derives (Lab/HSL ramp), ported
                                 # from windowsthemefinetuner; zero Qt
@@ -209,7 +209,7 @@ python/
   version.py                    # Runtime version copy (kept in sync with pyproject)
 tests/
   test_model.py                 # Behaviour contract of the model + viewmodels
-  test_printing.py              # Every registered code printer: source, assignment, errors
+  test_printing.py              # Every registered representation: source/format, assignment, errors
   test_protocol.py              # Worker DTOs: JSON round trips, revision deltas, full recovery
   test_store.py                 # Store revisions, deltas, rename/delete/clear, JSON snapshot
   test_process.py               # Real backend/renderer process boundaries in child interpreters
@@ -220,7 +220,7 @@ qml/
   MainWindow.qml                # FluentWindow + navigationItems (middle items + Log/Settings
                                 # pinned bottom; do NOT give items position:Top — RinUI caps that
                                 # section at 20% height and it scrolls/splits badly on short windows)
-  pages/                        # Calculator / Variables / History / Print / Log / Settings
+  pages/                        # Calculator / Variables / History / Printing / Log / Settings
   components/                   # Reusable pieces (+ qmldir, whose list is held to the
                                 # directory by `test_the_components_directory_and_its_qmldir_agree`):
                                 #   CodeSurface (a code input's box, in the code theme's colours),
@@ -326,12 +326,16 @@ docs/
   architecture.md               # Model-first walkthrough: the two requests, the data flow
                                 # (sources in, sinks out), the backend boundary, the write path
                                 # and the error kinds.
-  printing-options.md           # Code-export reference: UI selectors, format registry, DTOs,
-                                # Fortran source forms and the unsupported-construct limits.
+  printing-options.md           # Printing reference: Code/Markup/Text categories, format
+                                # registry, DTOs, Fortran source forms and the limits.
+  rinui-issues/issues.md        # The filtered list of RinUI 0.5.x defects we patch, each with the
+                                # local workaround and the upstream fix it waits for.
 icon/
-  Symplify.svg                  # The application icon, authored (Illustrator). The only source, and
-                                # the file the *running app* draws with (see the icon bullet under
-                                # Building) - the .ico exists for the exe's own resources.
+  Symplify.svg                  # The application icon, authored (Illustrator): an original folded
+                                # Σ ribbon, Python blue as the material with yellow speculars on the
+                                # lit top-left and bottom-right folds. The only source, and the file
+                                # the *running app* draws with (see the icon bullet under Building) -
+                                # the .ico exists for the exe's own resources.
   Symplify.ico                  # BUILD ARTIFACT, committed: nine sizes (16/20/24/32/40/48/64/128/256)
                                 # as PNG entries, ~35 KB. Nuitka embeds it into the exe; regenerate
                                 # it with scripts/build_icon.py after any change to the SVG.
@@ -340,10 +344,17 @@ icon/
                                 # theme ink), with duplicate gradient/shade paths collapsed. The
                                 # empty-result watermark draws it (see the watermark bullet under
                                 # Calculator workspace).
+  python-logo-only.svg          # DESIGN REFERENCE ONLY (PSF Python logo): provenance for the
+                                # gold/blue palette. Not shipped, not part of the app's licence.
+  Sigma_v08_uniform-width_85982da.svg
+                                # DESIGN REFERENCE ONLY: the original purple icon, used as the
+                                # gradient/shadow reference. Not shipped.
+  source/                       # DESIGN REFERENCE ONLY: the hand sketch, expected renders and
+                                # the outline. Not shipped.
 icons-png/                      # BUILD ARTIFACT, git-ignored, written by the same script: those
                                 # nine sizes as loose 32-bit PNGs. Kept outside icon/ on purpose -
-                                # build_windows.py ships that whole directory, and nothing in the app
-                                # reads a loose PNG.
+                                # build_windows.py includes only the three shipped files, and nothing
+                                # in the app reads a loose PNG.
                                 #   uv run python scripts/build_icon.py
 
 scripts/
@@ -376,9 +387,6 @@ installer/
                                 # (interactively) about the config, and carries the app's own
                                 # icon in Setup and Add/Remove (see the icon bullet under
                                 # Versioning).
-scratch/                        # Preserved experiments — NOT part of the app and not
-                                # maintained with it: test_plot.py is the SymPy->GLSL GPU
-                                # plotter prototype, the future plotting track's seed
 .github/workflows/build-windows.yml  # Builds on windows-latest for tags v* / manual runs
 ```
 
@@ -589,8 +597,8 @@ transparent corner, not `srgba(255,255,255,1)`.
   the Compute worker returns, and `CommitRequest(expected_revision, candidate)` makes a stale
   editor a conflict instead of an overwrite. The UI receives `VariableView` (the display columns
   including `latex` and `warning`), `ResultView` (with `error_kind` so follow-up decisions never
-  re-parse a message, and `srepr` for code export) and `VariantView`, never a SymPy object.
-  `PRINT_FORMATS`/`PrintFormat` are the zero-SymPy format catalogue the Export page's
+  re-parse a message, and `srepr` for printing) and `VariantView`, never a SymPy object.
+  `PRINT_FORMATS`/`PrintFormat` are the zero-SymPy format catalogue the Printing page's
   language/version pickers (and the Advanced dialog's Fortran Fixed/Free choice) read;
   `PrintRequest` carries a restored-result `srepr` plus a format id and optional
   `assign_to`; `PrintExpression` carries editable input text plus the sparse native printer
@@ -628,7 +636,7 @@ transparent corner, not `srgba(255,255,255,1)`.
   only-changed restoration, the srepr corpus/refusals and the no-Qt/no-SymPy import proof;
   `tests/test_printing.py` holds every registered format to a real printer and assignment policy;
   `tests/test_process.py` runs the Store in a real child process, exercises the Compute cache
-  across a snapshot and a delta, sends a `print` request through the worker, and loads the Print
+  across a snapshot and a delta, sends a `print` request through the worker, and loads the Printing
   page in an offscreen QML engine.
 - **`InlineBackend`** keeps the old behaviour for tests and headless callers: evaluate in this
   process, emit the legacy `Success | Failure`, then compute variants and emit them before
@@ -647,37 +655,42 @@ transparent corner, not `srgba(255,255,255,1)`.
   the ViewModel: `doit()`, `expand`, `factor` and `N` are symbolic work and remain inside the
   request's timeout. The frontend only renders each row's LaTeX. The worker is disposable and must
   not import Qt.
-- **Code export reuses the Calculator worker, not a third process.** There are two request
+- **Printing reuses the Calculator worker, not a third process.** There are two request
   kinds: `print` carries a `PrintRequest` with a `ResultView.srepr` and deliberately skips
   scope/policy (the restored value is the input); `print_expression` carries a
   `PrintExpression`, applies the current `ParsePolicy`, syncs the scope, runs
-  `Calculator.evaluate`, and prints the resulting value. The second is what the editable Print
-  page uses; it never writes the Calculator's input, history or result. Both return a
-  `PrintResult` and never execute generated source.
-  `python/printing.py` is the only id-to-printer map (C89/C99/C11, C++11/C++17, Fortran 95/2003
-  in fixed or free source form, Python, NumPy/SciPy/JAX/CuPy, Octave, R, Julia, Rust, JavaScript,
-  GLSL, Mathematica, Maple,
-  SMT-LIB, PyTorch, TensorFlow). Aesara/Theano are deliberately absent: their printers need an
-  optional runtime and are deprecated in SymPy 1.14. The output is an expression or one
-  assignment line; headers, program units and imports are not added. The source is never
-  executed. The UI never imports SymPy: it reads `PRINT_FORMATS` from `worker_protocol`.
-  The **Print page** (`qml/pages/PrintPage.qml`) is the only export surface and has no
+  `Calculator.evaluate`, and prints the resulting value. The second is what the editable
+  Printing page uses; it never writes the Calculator's input, history or result. Both return a
+  `PrintResult` and never execute the printed output.
+  `python/printing.py` is the only id-to-printer map. `PrintFormat.kind` splits it into
+  **code** (C89/C99/C11, C++11/C++17, Fortran 66/77/90/95/2003/2008 in fixed or free source form, Python,
+  NumPy/SciPy/JAX/CuPy, Octave, R, Julia, Rust, JavaScript, GLSL, Mathematica, Maple, SMT-LIB,
+  PyTorch, TensorFlow), **markup** (LaTeX, MathML Content/Presentation) and **text** (Unicode
+  `pretty`, `sstr`/SymPy str, SymPy `srepr`). Aesara/Theano are deliberately absent: their printers need an
+  optional runtime and are deprecated in SymPy 1.14. Code output is an expression or one
+  assignment line; headers, program units and imports are not added. Markup/text output is the
+  whole value. Nothing is executed. The UI never imports SymPy: it reads `PRINT_FORMATS` from
+  `worker_protocol`.
+  The **Printing page** (`qml/pages/PrintingPage.qml`) is the only print surface and has no
   counterpart button on Calculator/History. It uses the Calculator's page shape: the title,
-  the one accent **Convert** button (also Ctrl+Return), then the language/version pickers; the
-  **Advanced options** dialog holds Fortran's Fixed/Free source form and the native printer
-  settings; its precision SpinBox uses 0 for the printer default and 1..50 for an explicit value.
+  the one accent **Convert** button (also Ctrl+Return), then one flat language picker and its
+  version picker. The list is flat: code languages, LaTeX, MathML, Unicode, SymPy str and
+  SymPy srepr; `kind` is metadata, not another UI level. The **Advanced options** dialog shows
+  only the selected printer's settings: Fortran's Fixed/Free source form, precision, assignment
+  target, Python flags, LaTeX `mode`, Unicode `num_columns`, and the SMT-LIB/PyTorch switches.
+  Formats with no options hide the button.
   Then a two-column workspace. The left side is a `CodeScrollArea` (the Calculator's editor)
   mirroring `CalculatorViewModel.inputText` until the user types; once the user edits it —
   including clearing it — the text is the page's own and the Calculator mirror is not
   reinserted. Its toolbar sits at the right pane's header height: **Clear** on the left (the
   same undoable `remove` as the Calculator), **Undo/Redo** on the right (the TextArea's own
-  stacks), and the code box below. The right side is a borderless, read-only code view with a
-  ResultPane-style status/copy header; its copy action uses the clipboard-code icon.
+  stacks), and the expression box below. The right side is a borderless, read-only output view
+  with a ResultPane-style status/copy header; its copy action uses the clipboard-code icon.
   Conversion is explicit, not automatic. `currentInputText()` is a slot so the sync does not
   depend on QML binding order;
   `printReady`/`printFailed` fill the right side. A busy calculation, unfinished variants, or a
-  second export produces a warning dialog instead of cancelling work; there is deliberately
-  **no export queue** in this release. The page has no on-screen keyboard: it would consume the
+  second print produces a warning dialog instead of cancelling work; there is deliberately
+  **no print queue** in this release. The page has no on-screen keyboard: it would consume the
   height the two panes need, and `KeyboardPanel` is still coupled to `InputPane`'s focus/insertion
   logic. One result's `srepr` is capped at 200 kB in `result_payload`.
 - **Scope sync is revisioned.** `VariablesModel` mirrors the Store entries and revision locally
@@ -1069,9 +1082,10 @@ transparent corner, not `srgba(255,255,255,1)`.
   made explicit (`2x` -> `2*x`, `x^2` -> `x**2`, `sin x` -> `sin(x)`) while calls such as
   `integrate` stay unevaluated. It returns to the original Code/Assign destination, preserving an
   assignment's name/operator; it is disabled when canonical input is empty.
-  *Send result to* is one submenu — Calculator / Assign / Print — dispatched through the single
-  `sendResultTo` signal, so a future destination never adds another top-level History action.
-  The Print target writes the session `printDraft`; the Print page owns the draft from there.
+  *Send result to* is one submenu — Calculator / Assign / Printing — dispatched
+  through the single `sendResultTo` signal, so a future destination never adds another
+  top-level History action.
+  The Printing target writes the session `printDraft`; the page owns the draft from there.
   Copy original, copy result and copy LaTeX stay separate. This is the Win11 Send-to shape:
   one intent menu, not four parallel send actions.
 - **A `ListView` has no `moveCurrentIndexUp/Down()`** — those methods belong to `GridView`; calling
@@ -1576,7 +1590,7 @@ transparent corner, not `srgba(255,255,255,1)`.
 
 The Calculator is a page-level toolbar over a horizontal **SplitView**: a
 resizable input pane | the result/plot area. The input's preferred width is
-320px and its minimum 280px; there is no separate sidebar-collapse state. Zen
+400px and its minimum 340px; there is no separate sidebar-collapse state. Zen
 mode hides the input and most chrome, and the window-level side of it lives in
 `MainWindow.qml`.
 
@@ -2007,6 +2021,19 @@ that run one curve in both directions, so only the entering one is exposed.)
   crisp. An empty `url` (ziamath refused the source) falls back to the plain `label`, so a bad
   hand-edited `latex` cannot leave a blank key. The settings copy says which font/size each part
   uses: text keys use the keyboard font, LaTeX keys use the LaTeX font at the keyboard size.
+  Shipped pages are grouped by category: Basic is the convenience page and mixes the
+  arithmetic/variable keys users reach for most; Symbols (5×4) holds values, variables, constants
+  and operators; Functions (6×4), Algebra (4×4) and Calculus (4×3) hold only functions. Alphabet
+  and Greek keep their deliberately staggered QWERTY rows. Every `insert` is parser input: `Abs`
+  rather than Python's `abs`, no non-existent `log10`, no grammar-rejected `=`/`|`, and the `∞`
+  keys insert real infinity (`oo`/`-oo`), not `zoo`.
+  Text labels longer than two characters use `Text.Fit` with an 8px floor, because
+  `workspace.keyboard_size` reaches 72px and a fixed size elided labels such as `Derivative` or
+  `integrate`. One- and two-character labels keep the configured size (`Text.FixedSize`), so the
+  letter pages do not shrink unevenly. LaTeX keycaps already fit as images. Key buttons override
+  RinUI's 6px/5px/7px padding with 2px, and the grid uses 4px gaps, because the six-column pages
+  would otherwise spend most of a narrow key on whitespace. A custom layout inherits the same fit
+  and padding.
   The Greek tab follows GeoGebra's layout: every key **shows the Greek glyph** (`φ`, `ς`, …;
   uppercase in `shiftGrid`) as plain keyboard-font text — the serif chain covers Greek, so there
   is no `latex` keycap and switching to the tab costs no ziamath renders — and **types the ASCII
@@ -2278,7 +2305,7 @@ One lexer, one span list, two renderers. Anything that colours code contributes 
   `textArea.textDocument`) and `code_style.to_rich_text` (markup, for read-only `Text` items). A
   second painter would lose — `setFormat` is last-write-wins, so two highlighters on one document
   erase each other. The expression editor and its rich-text labels share `code_style.spans`;
-  generated Print code uses a second *span producer*, `syntax.syntax_spans`, because it is a
+  printed output uses a second *span producer*, `syntax.syntax_spans`, because it is a
   different grammar. Both feed the same `CodeSpan`/`Style` renderer contract, never a second
   painter on one document. The read-only labels use the
   second renderer: `vm.highlighted(text, dark)` returns the markup and the pages
@@ -2295,7 +2322,7 @@ One lexer, one span list, two renderers. Anything that colours code contributes 
   holding a name blank or stale. And rich text collapses runs of spaces, so the
   History card's `=`-alignment padding is `&nbsp;` — the one place the markup leaks
   into the surrounding text.
-- **Generated Print code is its own Pygments producer.** `python/syntax.py` maps the exact
+- **Printed output is its own Pygments producer.** `python/syntax.py` maps the exact
   `PrintFormat` id — not the display language — to a Pygments lexer: NumPy/SciPy/JAX/CuPy/PyTorch/
   TensorFlow are Python, Fortran fixed form is `fortranfixed` while free form is `fortran`, and
   C++/C share `cpp`/`c`. Pygments has Mathematica (`mma`), Maple and GLSL lexers; it has **no
@@ -2306,20 +2333,33 @@ One lexer, one span list, two renderers. Anything that colours code contributes 
   format or a Pygments failure returns no spans, leaving the control's ink; it never breaks the
   conversion. Pygments is imported lazily inside `syntax.py`, so page construction and app startup
   do not pay for it, and the SMT lexer is imported only for an SMT-LIB preview.
-  `viewmodel/syntax_highlighter.py` is the matching `QSyntaxHighlighter`; it attaches to the Print
+  `viewmodel/syntax_highlighter.py` is the matching `QSyntaxHighlighter`; it attaches to the Printing
   page's `codeText.textDocument`, paints the same `CodeSpan`/`Style` contract, and overlays the
-  rainbow bracket pass after masking Pygments' strings and comments. The Print page attaches it at
+  rainbow bracket pass after masking Pygments' strings and comments. The Printing page attaches it at
   `Component.onCompleted` with the selected format, and `printReady` calls
   `vm.setCodeSyntaxLanguage(codeText, formatId)` because the result (unlike the document) does not
   exist at page build. It has its own `_syntax_highlighters` registry and document token, and
   `MainViewModel.refreshCodeHighlighting` recolours it in place too; otherwise a live OS theme
   switch would leave generated code on the old palette. `scripts/build_windows.py` includes
   `pygments.lexers` because Pygments imports lexer modules dynamically by registry name.
-  The theme extractor now pulls the generated-code scopes too: `comment`,
-  `keyword.control`/`keyword.other`, `storage.type`/`support.type`/`entity.name.type`, and
-  `support.function`/`support.class`. `code_style._alias_syntax_styles` remains the fallback for
-  a family that names none of one (comments then use the family's placeholder, the other kinds
-  the nearest expression colour), so a partial extraction cannot leave a kind unpainted.
+  LaTeX commands are Pygments `Keyword` (now the theme's real keyword colour, not a BUILTIN
+  workaround); XML tags and attributes are TAG/ATTRIBUTE; `sstr`/`srepr` use the Python lexer.
+  The theme extractor pulls the generated-code scopes too: `comment`,
+  `keyword.control`/`keyword.other`, `storage.type` (STORAGE), `entity.name.type`/`entity.name.class`
+  (TYPE), `support.function`/`support.class`, `entity.name.tag` (TAG) and
+  `entity.other.attribute-name` (ATTRIBUTE). Pygments has no single standard mapping to TextMate
+  scopes, so `code_style.Style` names the concepts explicitly: `Name.Tag`/`Name.Attribute` map to
+  TAG/ATTRIBUTE, `Keyword.Type` to STORAGE, and a class name to TYPE. `Name` followed by `(` is the
+  one heuristic (capitalised -> TYPE, otherwise CALLABLE), because Pygments' Python lexer does not
+  distinguish a call from a variable. `code_style._alias_syntax_styles` remains the fallback for a
+  family that names none of one (comments then use the family's placeholder, the other kinds the
+  nearest expression colour), so a partial extraction cannot leave a kind unpainted.
+  `scripts/extract_themes.resolve()` matches selectors that are equal to or a **prefix of** the
+  target scope, which is TextMate's rule. It used to match in both directions; that let a
+  language-specific selector such as `keyword.control.as.js` overwrite the base `keyword` colour
+  with the theme's foreground (and `variable.other.readwrite.js` did the same to `variable`). The
+  generated table was corrected by fixing that resolver and re-running
+  `scripts/extract_themes.py --write`.
 - **`Text.elide` is silently ignored for `Text.RichText`** — probed on Qt 6.11:
   plain and styled text truncate, rich text paints at its full painted width and
   bleeds over whatever sits beside it (that was the overflow on the Calculator's
@@ -2395,16 +2435,17 @@ One lexer, one span list, two renderers. Anything that colours code contributes 
   indistinguishable from text on its dark one.
   Scopes map onto our kinds — `constant.numeric` for numbers, `constant.language`/`variable.language`
   for SymPy constants, `entity.name.function`/`support.function` for callables, `variable.other` for
-  stored variables, `keyword.operator` for operators, and `comment` / `keyword.control` /
-  `storage.type`/`support.type` / `support.function` for the generated-code kinds. **Selectors match by prefix in both
-  directions**, which is how TextMate and VS Code read them: a theme selector `constant` selects our
-  `constant.numeric` just as a selector `constant.numeric.decimal` would, and specificity is the
-  selector's own segment count with later entries winning ties. Getting that wrong is what once left
-  every number in GitHub's themes unpainted (they name `constant`, never `constant.numeric`) and
-  Solarized's operators bare: with the rule applied, the only kind still omitted anywhere is
-  Catppuccin's `invalid`. A style a family omits is simply not painted — Atom One paints a stored
-  variable with the theme's own foreground, so there it reads like any other text — and a free symbol
-  is never coloured. `DEFAULT_STYLES` is the fallback when the family is
+  stored variables, `keyword.operator` for operators, `storage.type` for storage types (STORAGE),
+  `entity.name.type`/`class` for type names (TYPE), `entity.name.tag` for TAG,
+  `entity.other.attribute-name` for ATTRIBUTE, and `comment`/`keyword.control` for the rest.
+  **Selectors match when they are equal to or a prefix of the target token**, which is how TextMate
+  and VS Code read them: a theme selector `constant` selects our `constant.numeric`, while a selector
+  more specific than the token (`constant.numeric.decimal`) does not. Specificity is the selector's
+  own segment count with later entries winning ties. Matching in the reverse direction was the old
+  bug: it let language-specific selectors such as `keyword.control.as.js` overwrite the base
+  `keyword` colour with the theme's foreground (and `variable.other.readwrite.js` do the same to
+  `variable`). A style a family omits is simply not painted; a free symbol is never coloured.
+  `DEFAULT_STYLES` is the fallback when the family is
   unknown (a config naming one this build no longer has): `theme()` returns it rather than raising.
 - **The page passes `Theme.isDark()` along with the document.** RinUI resolves `Auto` against the
   OS, so the *effective* theme decides, not the setting. `attachCodeHighlighting` reads the family
@@ -2561,8 +2602,8 @@ the previous excepthook — so anything later is ordinary output, not the app's 
 entry point drops whatever raises underneath it. The pages guard the same moment on their side (`vm ? vm.highlightedElided(…)
 : ""`): Qt evaluates a binding once more while the context properties are being torn down, and
 without the guard the last evaluation raises "of null" out of a deleted QML object.
-`scratch/_exit_probe.py` reproduces the whole thing — it runs the composition root, quits, and prints
-whatever comes out of shutdown.
+A throwaway probe reproduces the whole thing — it runs the composition root, quits, and prints
+whatever comes out of shutdown (smoke scripts are not kept in git).
 
 **Everything also goes to the terminal**, through `LogViewModel.entryAdded` — one signal, so the page
 and the terminal cannot drift apart. Levels are routed: DEBUG/INFO to stdout, WARNING/ERROR to
@@ -3167,12 +3208,14 @@ Data-file pitfalls for frozen builds (update this list when you add data-reading
   Qt's `qsb.exe`, which it runs *at runtime* to bake each expression's GLSL (shipped as
   `PySide6/qsb.exe` via `--include-data-files`, because that is where `qmlmathplot.qsb` looks for
   it). The build script refuses to run without the `qsb` it is about to ship — see Plotting.
-- **The icon reaches three surfaces through two files, and `icon/` has to ship for two of them.**
+- **The icon reaches three surfaces through three files, and only those files may ship.**
   `--windows-icon-from-ico=icon/Symplify.ico` embeds the `.ico` in the exe (Explorer, the shortcut,
-  the pinned taskbar entry), while `--include-data-dir=icon=icon` ships the directory for the
-  *running* app: `main.py` sets the window icon from `Symplify.svg` — the vector, so every size is
-  drawn rather than resampled — with the `.ico` behind it as a fallback, and `MainWindow.qml` hands
-  the same SVG to RinUI's title bar (`icon:`, which reaches `Icon.qml`'s `Image`). Regenerate both
+  the pinned taskbar entry), while three `--include-data-files` entries ship only
+  `Symplify.svg`, `Symplify.ico` and `Symplify_mono.svg` for the *running* app: `main.py` sets the
+  window icon from `Symplify.svg` — the vector, so every size is drawn rather than resampled — with
+  the `.ico` behind it as a fallback, and `MainWindow.qml` hands the same SVG to RinUI's title bar
+  (`icon:`, which reaches `Icon.qml`'s `Image`). The Python logo and `icon/source/` beside them are
+  design references and are deliberately not in the data files. Regenerate the committed artefacts
   with `uv run python scripts/build_icon.py` after any change to the SVG (see Source layout).
   Two things this needs that a Qt prune can silently take away, so keep them in mind when editing
   the lists above: `qt6svg.dll` (in `KEEP_QT_DLLS`) and the two plugins under

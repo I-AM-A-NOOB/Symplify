@@ -867,7 +867,7 @@ def new_vm(backend=None):
     return MainViewModel(store, calculation_backend=backend)
 
 
-def test_print_exports_the_current_result_and_clears_with_it():
+def test_print_writes_the_current_result_and_clears_with_it():
     vm = new_vm()
     vm.calculator.calculate("sin(x) + x**2/2")
     assert vm.calculator.resultSrepr
@@ -890,7 +890,7 @@ def test_print_exports_the_current_result_and_clears_with_it():
     assert vm.calculator.printError == ""
 
 
-def test_convert_expression_prints_without_touching_calculator_state():
+def test_print_expression_generates_without_touching_calculator_state():
     vm = new_vm()
     assert vm.calculator.resultText == ""
     vm.calculator.convertExpression("sin(x) + x**2/2", "c99")
@@ -899,6 +899,29 @@ def test_convert_expression_prints_without_touching_calculator_state():
     assert "pow(x, 2)" in vm.calculator.printSource
     assert vm.calculator.resultText == ""
     assert vm.history.count == 0
+
+
+def test_print_expression_prints_markup_and_text():
+    vm = new_vm()
+    vm.calculator.convertExpression("sin(x)**2", "latex")
+    assert vm.calculator.printError == ""
+    assert "\\sin" in vm.calculator.printSource
+
+    vm.calculator.convertExpression("sin(x)**2", "mathml-presentation")
+    assert vm.calculator.printError == ""
+    assert "<msup>" in vm.calculator.printSource
+
+    vm.calculator.convertExpression("sin(x)**2", "unicode")
+    assert vm.calculator.printError == ""
+    assert "sin" in vm.calculator.printSource
+
+    vm.calculator.convertExpression("sin(x)**2", "sstr")
+    assert vm.calculator.printError == ""
+    assert "sin(x)**2" in vm.calculator.printSource
+
+    vm.calculator.convertExpression("sin(x)**2", "srepr")
+    assert vm.calculator.printError == ""
+    assert "sin(Symbol('x'))" in vm.calculator.printSource
 
 
 def test_print_draft_is_a_session_property():
@@ -911,7 +934,7 @@ def test_print_draft_is_a_session_property():
     assert changes == ["sin(x) + x**2/2"]
 
 
-def test_convert_expression_accepts_assignment_and_native_settings():
+def test_print_expression_accepts_assignment_and_native_settings():
     vm = new_vm()
     vm.calculator.convertExpression(
         "sin(x)", "python", "", {"fully_qualified_modules": False}
@@ -2474,18 +2497,18 @@ def test_every_theme_family_answers_for_both_sides():
 def test_a_theme_family_colours_the_kinds():
     """Spot checks against the extracted data. Dark+ numbers are its #b5cea8 —
     the same colour that theme gives its own `numberLiteral` semantic token —
-    and Atom One Light's operators are its #a626a4, which One Dark does not name
-    at all: a family may answer for a kind its sibling leaves alone."""
+    and Atom One Light names a keyword colour its sibling does not."""
     one_dark, _ = theme("one", True)
     assert one_dark[Style.NUMBER] == "#d19a66"
     assert one_dark[Style.CALLABLE] == "#61afef"
-    assert one_dark[Style.VARIABLE] == "#abb2bf"     # One Dark names it the foreground
+    assert one_dark[Style.VARIABLE] == "#e06c75"
     one_light, _ = theme("one", False)
-    assert one_light[Style.OPERATOR] == "#a626a4"    # which One Dark does not name
+    assert one_light[Style.KEYWORD] == "#a626a4"
+    assert one_light[Style.OPERATOR] == "#383a42"    # the theme leaves operators at ink
 
     default, _ = theme("default", True)
     assert default[Style.NUMBER] == "#b5cea8"
-    assert default[Style.CALLABLE] == "#569cd6"
+    assert default[Style.CALLABLE] == "#dcdcaa"
 
     solarized, _ = theme("solarized", True)
     assert solarized[Style.CONSTANT] == "#b58900"
@@ -2581,7 +2604,7 @@ def test_a_live_theme_change_recolours_attached_highlighters():
 
 
 def test_the_print_preview_colours_generated_code():
-    """The Print page's document takes the Pygments path, not the expression
+    """The Printing page's document takes the Pygments path, not the expression
     lexer: `int` is a target type, and its comment uses the theme's comment
     colour rather than ordinary ink."""
     store = SettingsStore(temp_dir() / "config.yaml")
@@ -2593,12 +2616,30 @@ def test_the_print_preview_colours_generated_code():
     assert len(vm._syntax_highlighters) == 1
 
     colors = target.colors()
-    assert "#e5c07b" in colors, colors       # One Dark type
+    assert "#c678dd" in colors, colors       # One Dark storage.type
     assert "#d19a66" in colors, colors       # One Dark number
     assert "#5c6370" in colors, colors       # One Dark comment
 
     vm.refreshCodeHighlighting(False)
     assert target.colors() != colors
+
+
+def test_the_print_preview_colours_markup_and_text():
+    """LaTeX commands, XML tags and Python-style call names are not left as ink."""
+    store = SettingsStore(temp_dir() / "config.yaml")
+    store.load()
+    vm = MainViewModel(store)
+
+    for format_id, text, expected in (
+        ("latex", r"\frac{x}{2}", "#c678dd"),          # keyword (TeX command)
+        ("mathml-content", "<apply/>", "#e06c75"),      # tag
+        ("srepr", "sin(Symbol('x'))", "#61afef"),       # callable
+        ("sstr", "sin(x)**2", "#61afef"),               # callable
+    ):
+        target = StubTextDocument(text)
+        vm.attachCodeSyntaxHighlighting(target, format_id, True)
+        colors = target.colors()
+        assert expected in colors, (format_id, colors)
 
 
 def test_the_print_preview_can_switch_to_smtlib():
@@ -2618,7 +2659,7 @@ def test_the_print_preview_can_switch_to_smtlib():
 
     colors = target.colors()
     # `set-logic` is a Keyword; the SMT-LIB uppercase logic is a sort/type.
-    assert "#abb2bf" in colors, colors
+    assert "#c678dd" in colors, colors
     assert "#e5c07b" in colors, colors
 
 

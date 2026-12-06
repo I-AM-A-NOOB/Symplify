@@ -43,7 +43,7 @@ class ProcessBackend(QObject):
     timedOut = Signal(int)
     failed = Signal(int, str)
     cancelled = Signal(int)
-    #: A code-export request. Kept separate from `finished` so a print is
+    #: A print request. Kept separate from `finished` so a print result is
     #: never mistaken for a calculation result (and never starts variants).
     printed = Signal(int, object)
     printTimedOut = Signal(int)
@@ -104,8 +104,8 @@ class ProcessBackend(QObject):
     def variants_pending(self) -> bool:
         """True while optional variant rows still own the worker.
 
-        The displayed result is already complete, but a print submitted now
-        would replace the variant computation and lose its cards. The export
+        The displayed result is already complete, but a print request submitted now
+        would replace the variant computation and lose its cards. The Printing
         page treats this as "still preparing" rather than as idle.
         """
         return self._variants_id is not None

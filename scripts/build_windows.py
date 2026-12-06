@@ -102,9 +102,13 @@ CMD = [
     # repository, but `update_translations.py` produces the `.qm` files the app
     # actually loads.
     "--include-data-dir=i18n=i18n",
-    # The application icon, read at runtime for the window and the taskbar; the
-    # same file Nuitka also embeds into the exe above.
-    "--include-data-dir=icon=icon",
+    # The three files the running app reads: the title-bar/window SVG, the
+    # embedded .ico (also used by the window), and the watermark. Include them
+    # by name: `icon/` also holds design references (the Python logo and the
+    # hand sketch), which must not ship.
+    "--include-data-files=icon/Symplify.svg=icon/Symplify.svg",
+    "--include-data-files=icon/Symplify.ico=icon/Symplify.ico",
+    "--include-data-files=icon/Symplify_mono.svg=icon/Symplify_mono.svg",
     "main.py",
 ]
 

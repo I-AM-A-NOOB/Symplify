@@ -109,8 +109,9 @@ DEFAULTS: dict[str, Any] = {
         # frame and just hides the calculator chrome.
         "zen_fullscreen": False,
         # Calculator layout: the input pane width, the result/plot ratio and
-        # whether the on-screen keyboard is collapsed.
-        "input_width": 320,
+        # whether the on-screen keyboard is collapsed. 400/340 keeps the
+        # keyboard's six-column pages legible; 320 was sized for four columns.
+        "input_width": 400,
         "result_share": 0.5,
         "keyboard_collapsed": False,
         # Variables page details panel: whether it is open and how wide it is.
@@ -157,7 +158,7 @@ _CLAMPS = {
     "workspace.code_size": (6, 72),
     "workspace.keyboard_size": (6, 72),
     "workspace.latex_size": (8, 96),
-    "workspace.input_width": (280, 640),
+    "workspace.input_width": (340, 640),
     "workspace.variables_sidebar_width": (240, 480),
     "window.width": (860, 20000),
     "window.height": (560, 20000),

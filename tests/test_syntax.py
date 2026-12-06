@@ -37,7 +37,7 @@ def test_every_mapped_format_resolves_to_a_lexer():
 def test_c_keywords_comments_and_numbers_are_classified():
     marked = _marked("int x = 1; // note\n", "c99")
     by_text = dict(marked)
-    assert by_text["int"] is Style.TYPE
+    assert by_text["int"] is Style.STORAGE
     assert by_text["1"] is Style.NUMBER
     assert any(style is Style.COMMENT and "// note" in text for text, style in marked)
 
@@ -81,6 +81,23 @@ def test_smtlib_gets_its_own_lexer():
     assert ("; a note", Style.COMMENT) in marked
 
 
+def test_markup_and_text_previews_are_coloured():
+    """LaTeX commands, XML tags and Python-style call names keep their colour."""
+    latex = _marked(r"\frac{x}{2}", "latex")
+    assert any(style is Style.KEYWORD and "\\frac" in text for text, style in latex), latex
+
+    mathml = _marked('<apply kind="x"/>', "mathml-content")
+    assert any(style is Style.TAG and "apply" in text for text, style in mathml), mathml
+    assert any(style is Style.ATTRIBUTE and "kind" in text for text, style in mathml), mathml
+
+    srepr = _marked("sin(Symbol('x'))", "srepr")
+    assert any(style is Style.CALLABLE and text == "sin" for text, style in srepr), srepr
+    assert any(style is Style.TYPE and text == "Symbol" for text, style in srepr), srepr
+
+    sstr = _marked("sin(x)**2", "sstr")
+    assert any(style is Style.CALLABLE and "sin" in text for text, style in sstr), sstr
+
+
 def test_an_unknown_target_is_plain_text():
     assert syntax_spans("int x = 1;", "not-a-format") == []
 
@@ -90,9 +107,13 @@ def test_the_theme_names_the_syntax_kinds():
     own comment/keyword/type colours instead of the expression-kind aliases."""
     styles, _brackets = theme("one", True)
     assert styles[Style.COMMENT] == "#5c6370"
-    assert styles[Style.KEYWORD] == "#abb2bf"
+    assert styles[Style.KEYWORD] == "#c678dd"
+    assert styles[Style.VARIABLE] == "#e06c75"
+    assert styles[Style.STORAGE] == "#c678dd"
     assert styles[Style.TYPE] == "#e5c07b"
     assert styles[Style.BUILTIN] == "#56b6c2"
+    assert styles[Style.TAG] == "#e06c75"
+    assert styles[Style.ATTRIBUTE] == "#d19a66"
 
 
 def main() -> int:

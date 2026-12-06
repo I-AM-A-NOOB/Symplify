@@ -4,44 +4,44 @@
 <context>
     <name>CalculatorPage</name>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="423"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="426"/>
         <source>Calculator</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="466"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="469"/>
         <source>Calculate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="533"/>
-        <location filename="../qml/pages/CalculatorPage.qml" line="535"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="536"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="538"/>
         <source>Clear input</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="831"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="834"/>
         <source>Result</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="835"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="838"/>
         <source>Plot</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="493"/>
         <location filename="../qml/pages/CalculatorPage.qml" line="496"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="499"/>
         <source>Examples</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="437"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="440"/>
         <source>Code</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalculatorPage.qml" line="441"/>
+        <location filename="../qml/pages/CalculatorPage.qml" line="444"/>
         <source>Assign</source>
         <translation type="unfinished"></translation>
     </message>
@@ -79,7 +79,7 @@
     </message>
     <message>
         <location filename="../qml/components/HistoryCard.qml" line="513"/>
-        <source>Print</source>
+        <source>Printing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -256,7 +256,7 @@
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="501"/>
-        <source>Print</source>
+        <source>Printing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -314,11 +314,6 @@
 <context>
     <name>PrintOptionsDialog</name>
     <message>
-        <location filename="../qml/components/PrintOptionsDialog.qml" line="19"/>
-        <source>Advanced print options</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../qml/components/PrintOptionsDialog.qml" line="45"/>
         <source>Source form</source>
         <translation type="unfinished"></translation>
@@ -339,124 +334,156 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="19"/>
+        <source>Advanced printing options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../qml/components/PrintOptionsDialog.qml" line="90"/>
         <location filename="../qml/components/PrintOptionsDialog.qml" line="94"/>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="136"/>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="140"/>
         <source>Default</source>
         <extracomment>0 is the printer&apos;s own precision (17 for most, 15 for R/Mathematica, 9 for GLSL). The explicit range is 1..50.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PrintOptionsDialog.qml" line="106"/>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="103"/>
+        <source>LaTeX mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="114"/>
+        <source>Plain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="115"/>
+        <source>Equation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="116"/>
+        <source>Inline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="122"/>
+        <source>Columns</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="152"/>
         <source>Error on unsupported constructs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PrintOptionsDialog.qml" line="113"/>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="159"/>
         <source>Use fully qualified module names</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PrintOptionsDialog.qml" line="120"/>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="166"/>
         <source>Contract matrices</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PrintOptionsDialog.qml" line="127"/>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="173"/>
         <source>Requires gradient</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PrintOptionsDialog.qml" line="135"/>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="181"/>
         <source>torch dtype (default torch.float64)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PrintOptionsDialog.qml" line="142"/>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="188"/>
         <source>Auto assert</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PrintOptionsDialog.qml" line="149"/>
+        <location filename="../qml/components/PrintOptionsDialog.qml" line="195"/>
         <source>Auto declare</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
-    <name>PrintPage</name>
+    <name>PrintingPage</name>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="370"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="381"/>
         <source>Language</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="384"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="395"/>
         <source>Version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="353"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="364"/>
         <source>Convert</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="357"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="355"/>
+        <source>Printing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PrintingPage.qml" line="368"/>
         <source>Convert expression</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="394"/>
-        <location filename="../qml/pages/PrintPage.qml" line="395"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="406"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="407"/>
         <source>Advanced options</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="431"/>
-        <location filename="../qml/pages/PrintPage.qml" line="432"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="443"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="444"/>
         <source>Clear input</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="447"/>
-        <location filename="../qml/pages/PrintPage.qml" line="448"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="459"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="460"/>
         <source>Undo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="461"/>
-        <location filename="../qml/pages/PrintPage.qml" line="462"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="473"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="474"/>
         <source>Redo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="476"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="488"/>
         <source>The expression from the Calculator will appear here unless this field has content.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="523"/>
-        <location filename="../qml/pages/PrintPage.qml" line="602"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="535"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="614"/>
         <source>Converting…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="525"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="537"/>
         <source>Failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="526"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="538"/>
         <source>Ready</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PrintPage.qml" line="545"/>
-        <location filename="../qml/pages/PrintPage.qml" line="546"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="557"/>
+        <location filename="../qml/pages/PrintingPage.qml" line="558"/>
         <source>Copy code</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PrintPage.qml" line="344"/>
-        <source>Print</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -45,7 +45,7 @@ the Model decides nothing about display.
 flowchart LR
     subgraph UI["Qt UI 进程 — 不 import SymPy"]
         direction TB
-        QML["QML / RinUI 页面<br/>Calculator · Variables · History · Print · Log · Settings"]
+        QML["QML / RinUI 页面<br/>Calculator · Variables · History · Printing · Log · Settings"]
         VM["ViewModels<br/>状态与 Qt 信号"]
         MIRROR["VariablesModel<br/>StoreEntry 镜像 · revision<br/>ScopeDelta 历史"]
         SC["StoreClient<br/>同步 request/response"]
@@ -212,20 +212,23 @@ What the diagram is saying:
   one `assign` at a time, applies the answer when it arrives, and
   `variableAdded(name, ok)` drives the page's selection. The in-process
   `Calculator` remains only for tests/headless.
-- **Code export reuses the Calculator worker, not a third process.** The
-  editable Print page submits `PrintExpression(expression, format_id)` as
+- **Printing reuses the Calculator worker, not a third process.** The
+  editable Printing page submits `PrintExpression(expression, format_id)` as
   `print_expression`; the worker applies the current parser policy, syncs the
   scope, evaluates with the Calculator, then runs `python/printing.py`. A
   `PrintRequest`/`srepr` path remains for printing a value that is already the
-  result. Neither path writes the Calculator's input, history or result, and
-  generated source is never executed. The page has no send buttons on
-  Calculator/History; it is the only export surface, laid out as the editable
-  expression on the left and the converted code on the right. The right view is
-  coloured by Pygments for the selected target (with a local SMT-LIB lexer);
-  this is read-only presentation only and never part of the calculation path.
+  result. `PrintFormat.kind` records the family (code, markup or text), but the
+  page lists every format in one flat language picker; all of them go through
+  the same request and worker. Neither path writes the Calculator's input, history or
+  result, and printed output is never executed. The page has no send buttons on
+  Calculator/History; it is the only print surface, laid out as the editable
+  expression on the left and the printed representation on the right. The right
+  view is coloured by Pygments for the selected target (with a local SMT-LIB
+  lexer); this is read-only presentation only and never part of the calculation
+  path.
   The left editor mirrors `inputText` until the user types; the Convert action is explicit.
-  A busy calculation, unfinished optional variants, or a second export produces
-  a warning instead of cancelling work; this release has no export queue.
+  A busy calculation, unfinished optional variants, or a second print produces
+  a warning instead of cancelling work; this release has no print queue.
 - **`scope` is the second input channel.** The production path passes a Store
   `ScopeSnapshot`/`ScopeDelta`; valid entries only, so saved variables resolve as
   symbols and names that resolve to nothing stay symbolic. The headless/legacy

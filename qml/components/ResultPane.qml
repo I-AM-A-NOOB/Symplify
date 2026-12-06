@@ -40,7 +40,7 @@ Item {
         resultScroll.forceActiveFocus()
     }
 
-    //: The empty state's monogram, shared with Print. The header stays clear
+    //: The empty state's monogram, shared with Printing. The header stays clear
     //: of it, and the formula area's own top margin is the 12px gap.
     ResultWatermark {
         anchors.fill: parent

@@ -1,5 +1,5 @@
 # Keyboard configuration for calculator
-# Optimized for high school level mathematics
+# Optimized for high-school mathematics.
 #
 # A key is either a plain string — it shows that text and types it, the common
 # case — or a mapping with `label` (plain text, also the fallback), `latex`
@@ -7,6 +7,12 @@
 # mapping where the glyph differs from the name it inserts: `√` shows,
 # `sqrt` types. LaTeX keycaps are rendered with the LaTeX font at the keyboard
 # font size; leave `latex` out for ordinary text, numbers and function names.
+#
+# Pages are grouped by task and every page is a filled rectangle: four rows of
+# four or five keys, except the letter pages, whose staggered QWERTY rows are
+# intentional. `insert` is always something the parser accepts: functions are
+# SymPy names (`Abs`, not Python's `abs`; no `log10`), `Eq` builds equations,
+# and `∞` inserts `oo` (real infinity), not `zoo` (complex infinity).
 #
 # A tab may also define `shiftGrid` in the same shape. The keyboard's Shift
 # toggle shows that grid while it is on; tabs without one ignore Shift. Keep the
@@ -16,16 +22,10 @@
 basic:
   title: "Basic"
   grid:
-    - ["7", "8", "9", "/", ""]
-    - ["4", "5", "6", "*", ")"]
-    - ["1", "2", "3", "-", { label: "**", latex: '\phantom{x}^a', insert: "**" }]
-    - [
-        "0",
-        ".",
-        "=",
-        "+",
-        { label: "√", latex: '\sqrt{\phantom{x}}', insert: "sqrt" },
-      ]
+    - ["7", "8", "9", "(", "/", "%"]
+    - ["4", "5", "6", ")", "*", { label: "√", latex: '\sqrt{\phantom{x}}', insert: "sqrt" }]
+    - ["1", "2", "3", ".", "-", { label: "Abs", latex: '\left|x\right|', insert: "Abs" }]
+    - ["0", "x", "y", ",", "+", { label: "**", latex: 'x^a', insert: "**" }]
 
 alphabet:
   title: "Alphabet"
@@ -112,44 +112,17 @@ greek:
 functions:
   title: "Functions"
   grid:
-    - ["sin", "cos", "tan"]
-    - ["asin", "acos", "atan"]
-    - ["log", "ln", "log10", "exp"]
+    - ["sin", "cos", "tan", "cot", "sec", "csc"]
+    - ["asin", "acos", "atan", "acot", "asec", "acsc"]
+    - ["ln", "log", "exp", { label: "√", latex: '\sqrt{\phantom{x}}', insert: "sqrt" }, { label: "n√", latex: '\sqrt[n]{\phantom{x}}', insert: "root" }, "sign"]
     - [
-        { label: "|x|", latex: '\left|x\right|', insert: "abs" },
-        { label: "√", latex: '\sqrt{\phantom{x}}', insert: "sqrt" },
+        { label: "⌊x⌋", latex: '\left\lfloor x\right\rfloor', insert: "floor" },
+        { label: "⌈x⌉", latex: '\left\lceil x\right\rceil', insert: "ceiling" },
         { label: "x!", latex: "x!", insert: "factorial" },
         { label: "∛", latex: '\sqrt[3]{\phantom{x}}', insert: "cbrt" },
+        { label: "|x|", latex: '\left|x\right|', insert: "Abs" },
+        { label: "C(n,k)", latex: '\binom{n}{k}', insert: "binomial" },
       ]
-
-calculus:
-  title: "Calculus"
-  grid:
-    - ["limit", "diff", "integrate", "series"]
-    - [
-        { label: "+∞", latex: '+\infty', insert: "+oo" },
-        { label: "-∞", latex: '-\infty', insert: "-oo" },
-        { label: "∞", latex: '\infty', insert: "zoo" },
-      ]
-    - [
-        { label: "π", latex: '\pi', insert: "pi" },
-        { label: "e", latex: "e", insert: "E" },
-        { label: "i", latex: "i", insert: "I" },
-      ]
-    - ["summation", "product"]
-  shiftGrid:
-    - ["Limit", "Derivative", "Integral", "series"]
-    - [
-        { label: "+∞", latex: '+\infty', insert: "+oo" },
-        { label: "-∞", latex: '-\infty', insert: "-oo" },
-        { label: "∞", latex: '\infty', insert: "zoo" },
-      ]
-    - [
-        { label: "π", latex: '\pi', insert: "pi" },
-        { label: "e", latex: "e", insert: "E" },
-        { label: "i", latex: "i", insert: "I" },
-      ]
-    - ["Sum", "Product"]
 
 algebra:
   title: "Algebra"
@@ -157,48 +130,25 @@ algebra:
     - ["solve", "expand", "factor", "simplify"]
     - ["collect", "apart", "cancel", "together"]
     - ["roots", "poly", "div", "rem"]
-    - ["gcd", "lcm", "", ""]
+    - ["gcd", "lcm", "degree", "nroots"]
+
+calculus:
+  title: "Calculus"
+  grid:
+    - ["limit", "diff", "integrate", "series"]
+    - ["Limit", "Derivative", "Integral", "idiff"]
+    - ["Sum", "summation", "Product", "product"]
 
 symbols:
   title: "Symbols"
   grid:
+    - ["<", ">", "<=", ">=", "Eq"]
     - ["+", "-", "*", "/", "**"]
-    - [
-        "=",
-        "<",
-        ">",
-        { label: "≤", latex: '\le', insert: "<=" },
-        { label: "≥", latex: '\ge', insert: ">=" },
-      ]
-    - [
-        "",
-        ")",
-        "|",
-        { label: "π", latex: '\pi', insert: "pi" },
-        { label: "e", latex: "e", insert: "E" },
-      ]
-    - [
-        "deg",
-        "rad",
-        "%",
-        "!",
-        { label: "√", latex: '\sqrt{\phantom{x}}', insert: "sqrt" },
-      ]
-
-constants:
-  title: "Constants"
-  grid:
+    - ["(", ")", ",", "%", "!"]
     - [
         { label: "π", latex: '\pi', insert: "pi" },
         { label: "e", latex: "e", insert: "E" },
         { label: "i", latex: "i", insert: "I" },
-        { label: "+∞", latex: '+\infty', insert: "+oo" },
+        { label: "∞", latex: '\infty', insert: "oo" },
         { label: "-∞", latex: '-\infty', insert: "-oo" },
-        { label: "∞", latex: '\infty', insert: "zoo" },
-      ]
-    - [
-        { label: "φ", latex: '\varphi', insert: "GoldenRatio" },
-        { label: "γ", latex: '\gamma', insert: "EulerGamma" },
-        { label: "G", insert: "Catalan" },
-        { label: "NaN", insert: "nan" },
       ]

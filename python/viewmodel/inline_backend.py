@@ -103,7 +103,7 @@ class InlineBackend(QObject):
                     payload.expression, scope_objects
                 )
                 if isinstance(result, Success):
-                    printed = printing.render_value(
+                    code = printing.render_value(
                         result.value,
                         payload.format_id,
                         payload.assign_to,
@@ -113,7 +113,7 @@ class InlineBackend(QObject):
                     message = result.message
                     if result.hint:
                         message = f"{message} — {result.hint}"
-                    printed = PrintResult(
+                    code = PrintResult(
                         format_id=payload.format_id,
                         label=payload.format_id,
                         is_error=True,
@@ -124,7 +124,7 @@ class InlineBackend(QObject):
                     request_id, f"{type(exc).__name__}: {exc}"
                 )
                 return
-            self.printed.emit(request_id, printed)
+            self.printed.emit(request_id, code)
             return
         canonical_input = ""
         try:

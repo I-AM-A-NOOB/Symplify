@@ -498,8 +498,8 @@ FluentWindow {
             icon: "ic_fluent_history_20_regular"
         },
         {
-            title: qsTr("Print"),
-            page: Qt.resolvedUrl("pages/PrintPage.qml"),
+            title: qsTr("Printing"),
+            page: Qt.resolvedUrl("pages/PrintingPage.qml"),
             icon: "ic_fluent_code_20_regular"
         },
         {
@@ -549,7 +549,7 @@ FluentWindow {
         function onSendResultTo(target, result, name, op) {
             if (target === "print") {
                 vm.printDraft = result
-                navigationView.push(Qt.resolvedUrl("pages/PrintPage.qml"))
+                navigationView.push(Qt.resolvedUrl("pages/PrintingPage.qml"))
                 return
             }
             if (target === "assign") {

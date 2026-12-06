@@ -227,7 +227,7 @@ class MainViewModel(QObject):
         #: owns the highlighter; the token is how `refreshBracketMatch` finds it.
         self._code_highlighters: dict[int, object] = {}
         self._next_highlighter_token = 1
-        #: Pygments highlighters for the Print page's generated code. They use
+        #: Pygments highlighters for the Printing page's generated code. They use
         #: the same token-on-the-document registry as the expression
         #: highlighters, but a separate token property and language because a
         #: generated target is a different grammar.
@@ -640,8 +640,8 @@ class MainViewModel(QObject):
         self._print_draft = text
         self.printDraftChanged.emit()
 
-    #: The Print page's session draft. It survives page switches without a
-    #: disk write and is also the target for History's "Send result to > Print".
+    #: The Printing page's session draft. It survives page switches without a
+    #: disk write and is also the target for History's "Send result to > Printing".
     printDraft = Property(str, _get_print_draft, _set_print_draft, notify=printDraftChanged)
 
     @Slot(str)
@@ -755,10 +755,10 @@ class MainViewModel(QObject):
     def attachCodeSyntaxHighlighting(
         self, text_document: QObject, format_id: str, dark: bool
     ) -> None:
-        """Colour the Print page's read-only generated-code document.
+        """Colour the Printing page's read-only generated-code document.
 
         ``text_document`` is its ``TextEdit.textDocument``, and ``format_id``
-        is the Print target that produced the source. The language can move
+        is the Printing target that produced the source. The language can move
         after attachment (`setCodeSyntaxLanguage`), so a page that attaches
         before its first conversion still has the right grammar once a result
         lands. Like the expression highlighter, this one lives on the document
@@ -781,7 +781,7 @@ class MainViewModel(QObject):
     def setCodeSyntaxLanguage(self, editor: QObject, format_id: str) -> None:
         """Point an attached generated-code highlighter at ``format_id``.
 
-        The Print page calls this when ``printReady`` names the format, because
+        The Printing page calls this when ``printReady`` names the format, because
         the highlighter is attached at page construction (the document exists
         then, the result does not) and ``format_id`` is only known per result.
         """
@@ -804,7 +804,7 @@ class MainViewModel(QObject):
         change and the settings switch both end there) and on a settings change.
         A page switch used to hide this: RinUI rebuilt the page and the
         highlighter was attached again; a live theme change leaves the document
-        (and its old palette) in place. The Print preview has its own registry
+        (and its old palette) in place. The Printing preview has its own registry
         because its grammar is the target language, not the expression language.
         """
         styles, bracket_colors = self._palette(dark)

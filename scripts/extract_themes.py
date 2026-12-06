@@ -166,10 +166,11 @@ TARGETS: dict[str, list[str]] = {
     "constant": ["constant.language", "variable.language"],
     "callable": ["entity.name.function", "support.function"],
     "variable": ["variable.other", "variable"],
-    #: A concrete Python scope, not the bare `string`: the resolver matches
-    #: prefixes in both directions, so `string.quoted` would also select every
-    #: language-specific list entry (`string.quoted.double.xml`, …) and a light
-    #: theme's Pug/XML blue would win over its own `#a31515` string colour.
+    #: A concrete Python scope rather than the bare `string`: a broad selector
+    #: (`string`) still matches, while a language-specific selector such as
+    #: `string.quoted.double.xml` is more specific than the token and must not
+    #: apply. Keeping the target concrete is what prevents a light theme's
+    #: Pug/XML blue from winning over its own `#a31515` string colour.
     "string": ["string.quoted.double.python"],
     "operator": ["keyword.operator"],
     "unknown": ["invalid.illegal", "invalid"],
@@ -178,13 +179,16 @@ TARGETS: dict[str, list[str]] = {
     #: `code_style` aliases any family that names none.
     "comment": ["comment"],
     "keyword": ["keyword.control", "keyword.other", "keyword"],
-    "type": ["storage.type", "support.type", "entity.name.type"],
+    "type": ["entity.name.type", "entity.name.class", "support.type", "support.class"],
     "builtin": [
         "support.function.builtin",
         "support.class.builtin",
         "support.function",
         "support.class",
     ],
+    "tag": ["entity.name.tag"],
+    "attribute": ["entity.other.attribute-name"],
+    "storage": ["storage.type"],
 }
 
 _RAW = "https://raw.githubusercontent.com/{repo}/{ref}/{path}"
@@ -444,14 +448,16 @@ def load(source: Source) -> dict:
 def resolve(token_colors: list[dict], target: str) -> str | None:
     """The colour a TextMate target scope resolves to, most specific winning.
 
-    Selectors match **by prefix in both directions**, which is how TextMate and
-    VS Code read them: a token scoped ``constant.numeric.decimal`` is selected by
-    the selectors ``constant.numeric`` *and* ``constant``. Themes lean on the
-    second form — GitHub's name ``constant`` and never ``constant.numeric`` — so
-    matching only "the selector is our target plus more" would leave every number
-    unpainted there. Specificity is the selector's own segment count, ties going
-    to whichever comes later in the file, which is the precedence those engines
-    apply.
+    A selector matches when it is **equal to or a prefix of** the target token,
+    which is how TextMate and VS Code read them: a token scoped
+    ``constant.numeric.decimal`` is selected by the selectors
+    ``constant.numeric`` *and* ``constant``. Themes lean on the second form —
+    GitHub names ``constant`` and never ``constant.numeric`` — so the prefix
+    direction is indispensable. The reverse direction is **not** TextMate
+    semantics: a selector more specific than the token (``keyword.control.as.js``
+    for a ``keyword`` token) must not apply. Allowing it let language-specific
+    rules overwrite the base ``keyword``/``variable`` colours with the theme's
+    foreground; that was the bug this function had.
     """
     best: tuple[int, int, str] | None = None
     for index, entry in enumerate(token_colors):
@@ -465,7 +471,7 @@ def resolve(token_colors: list[dict], target: str) -> str | None:
             scope = scope.strip()
             if not scope:
                 continue
-            if scope == target or target.startswith(scope + ".") or scope.startswith(target + "."):
+            if scope == target or target.startswith(scope + "."):
                 candidate = (scope.count(".") + 1, index, color)
                 if best is None or candidate[:2] >= best[:2]:
                     best = candidate

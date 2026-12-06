@@ -510,7 +510,7 @@ QQC2.ItemDelegate {
                     "assign", card.result, card.name, card.op)
             }
             MenuItem {
-                text: qsTr("Print")
+                text: qsTr("Printing")
                 enabled: !card.isError && card.result !== ""
                 onTriggered: vm.sendResultTo(
                     "print", card.result, card.name, card.op)

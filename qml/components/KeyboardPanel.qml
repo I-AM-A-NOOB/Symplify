@@ -409,8 +409,11 @@ Rectangle {
                 tab ? ((shifted ? tab.shiftColumns : tab.columns) || 1) : 1
 
             columns: Math.max(1, keyGrid.activeColumns)
-            columnSpacing: 6
-            rowSpacing: 6
+            // Six-column pages (Basic/Functions) and ten-column letter rows
+            // leave little room at the default pane width; 4px keeps the keys
+            // separated without spending a whole character on the gap.
+            columnSpacing: 4
+            rowSpacing: 4
 
             Repeater {
                 model: keyGrid.activeKeys
@@ -439,6 +442,14 @@ Rectangle {
                     Layout.minimumHeight: 1
                     Layout.horizontalStretchFactor: 1
                     Layout.verticalStretchFactor: 1
+                    // RinUI's Button spends 6px/5px/7px on padding. On a
+                    // six-column page that is most of a narrow key's usable
+                    // area, so text/LaTeX get 2px instead; the background
+                    // border still keeps the glyphs off the edge.
+                    leftPadding: 2
+                    rightPadding: 2
+                    topPadding: 2
+                    bottomPadding: 2
                     // The key shows `label` and types `insert`; they are the
                     // same string unless the glyph differs from the name it
                     // inserts (√ shows, sqrt types). `latex` is optional and
@@ -470,7 +481,16 @@ Rectangle {
                             anchors.fill: parent
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
-                            elide: Text.ElideRight
+                            // The keyboard font size is a setting (up to 72px),
+                            // and labels range from one glyph to "Derivative".
+                            // Only long labels may shrink: single letters and
+                            // two-character keys keep the configured size, or
+                            // the letter pages would become small and unevenly
+                            // scaled. LaTeX keycaps already fit as images.
+                            readonly property bool fitLabel: keyButton.text.length > 2
+                            fontSizeMode: fitLabel ? Text.Fit : Text.FixedSize
+                            minimumPixelSize: 8
+                            wrapMode: Text.NoWrap
                             visible: !keyButton.cap || keyButton.cap.url === ""
                             text: keyButton.text
                             color: keyButton.highlighted
@@ -490,10 +510,10 @@ Rectangle {
                             // sourceSize keeps the SVG crisp at the DPI.
                             readonly property real fit: Math.min(
                                 1.0,
-                                Math.max(0, (keyButton.width - 10)
+                                Math.max(0, (keyButton.width - 6)
                                     / Math.max(1, keyButton.cap
                                         ? keyButton.cap.width : 1)),
-                                Math.max(0, (keyButton.height - 10)
+                                Math.max(0, (keyButton.height - 6)
                                     / Math.max(1, keyButton.cap
                                         ? keyButton.cap.height : 1)))
                             width: (keyButton.cap ? keyButton.cap.width : 0) * fit

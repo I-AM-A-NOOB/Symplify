@@ -185,11 +185,11 @@ class SmtLibLexer(RegexLexer):
             (r"\d+", Number.Integer),
             (r"dbg-[a-z\-]+", Keyword),
             (words(tuple(sorted(_COMMANDS, key=len, reverse=True)), suffix=r"\b"), Keyword),
-            (words(_SORTS, suffix=r"\b"), Keyword.Type),
+            (words(_SORTS, suffix=r"\b"), Name.Class),
             # The official grammar treats an identifier that starts uppercase as
             # a sort, even when it is a theory-specific name it cannot enumerate
             # (``QF_LIA`` is the common example).
-            (r"[A-Z][A-Za-z0-9~!@$%^&*_\-+=<>.?/]*", Keyword.Type),
+            (r"[A-Z][A-Za-z0-9~!@$%^&*_\-+=<>.?/]*", Name.Class),
             (words(("true", "false"), suffix=r"\b"), Keyword.Constant),
             (words(_CONTROL_KEYWORDS, suffix=r"\b"), Keyword),
             (words(_WORD_OPERATORS, suffix=r"\b"), Operator.Word),

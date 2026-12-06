@@ -91,8 +91,8 @@ class CalculatorViewModel(QObject):
     backendStateChanged = Signal()
     #: ``printBusy`` / ``printSource`` / ``printError`` changed.
     printStateChanged = Signal()
-    #: A printed source is ready (format id, text), or the export failed.
-    #: The Export page consumes these imperatively; property bindings are not
+    #: A generated source is ready (format id, text), or the print failed.
+    #: The Printing page consumes these imperatively; property bindings are not
     #: its only path to the result.
     printReady = Signal(str, str)
     printFailed = Signal(str)
@@ -139,7 +139,7 @@ class CalculatorViewModel(QObject):
         self._assign_value = ""
         self._result_text = ""
         self._result_latex = ""
-        #: The displayed result's constructor syntax, for the Export page. Empty
+        #: The displayed result's constructor syntax, for the Printing page. Empty
         #: for a failure, a legacy test backend, or an unspellable result.
         self._result_srepr = ""
         self._is_error = False
@@ -147,8 +147,8 @@ class CalculatorViewModel(QObject):
         self._latex_svg_url = ""
         self._latex_width = 0
         self._latex_height = 0
-        #: Code export is a second, explicitly submitted use of the same worker.
-        #: It is never started from another page; the Export page owns it.
+        #: Printing is a second, explicitly submitted use of the same worker.
+        #: It is never started from another page; the Printing page owns it.
         self._print_formats = [fmt.to_dict() for fmt in PRINT_FORMATS]
         self._print_busy = False
         self._print_request_id: int | None = None
@@ -175,7 +175,7 @@ class CalculatorViewModel(QObject):
         self._backend.cancelled.connect(self._on_backend_cancelled)
         # Test doubles predate printing and expose only the calculation signals.
         # The production and inline backends all four; a missing one just means
-        # that backend cannot print.
+        # that backend cannot generate code.
         for signal_name, slot in (
             ("printed", self._on_print_finished),
             ("printTimedOut", self._on_print_timed_out),
@@ -413,7 +413,7 @@ class CalculatorViewModel(QObject):
         """Make the shared watermark artwork available on a non-empty result.
 
         The Calculator normally prepares it only for its own empty pane. The
-        Print page also shows the mark while its code pane is empty, even when
+        Printing page also shows the mark while its code pane is empty, even when
         the Calculator already has a result, so it explicitly asks for the same
         artwork without changing the result or the empty-state rule.
         """
@@ -620,8 +620,8 @@ class CalculatorViewModel(QObject):
     #: alternative worth showing.
     variants = Property("QVariantList", _get_variants, notify=variantsChanged)
     #: The current result's constructor syntax; empty when there is nothing to
-    #: print. Used by the retained result-printing path, not by the editable
-    #: Export page (which evaluates its own left-editor text).
+    #: print. Used by the retained result path, not by the editable Printing
+    #: page (which evaluates its own left-editor text).
     resultSrepr = Property(str, lambda self: self._result_srepr, notify=resultChanged)
     #: [{id, label, group, supportsAssignTo}] from the zero-SymPy protocol
     #: registry. Constant: the targets are build-time, not settings.
@@ -638,7 +638,7 @@ class CalculatorViewModel(QObject):
         str, lambda self: self._print_error, notify=printStateChanged
     )
     #: True while the worker is still producing optional variant rows. A result
-    #: is already displayable, but printing now would replace that work.
+    #: is already displayable, but generating code now would replace that work.
     printPreparing = Property(
         bool,
         lambda self: bool(getattr(self._backend, "variants_pending", False)),
@@ -775,41 +775,41 @@ class CalculatorViewModel(QObject):
 
     @Slot(result=str)
     def currentInputText(self) -> str:
-        """The Calculator's current input text, for the Export page's sync."""
+        """The Calculator's current input text, for the Printing page's sync."""
         return self._input_text
 
     @Slot(str)
     def printResult(self, format_id: str) -> None:
-        """Print the current result's ``srepr`` to one code format.
+        """Generate code for the current result's ``srepr`` in one format.
 
-        The editable Export page uses :meth:`convertExpression` instead. This
+        The editable Printing page uses :meth:`convertExpression` instead. This
         remains for a value that is already a result; it refuses a busy
-        calculation, pending variants or a second export rather than cancelling
+        calculation, pending variants or a second print rather than cancelling
         work silently.
         """
         if self._backend_busy:
             self.warningOccurred.emit(
                 "Backend busy",
-                "A calculation is still running. Export will be available when "
+                "A calculation is still running. Printing will be available when "
                 "it finishes.",
             )
             return
         if getattr(self._backend, "variants_pending", False):
             self.warningOccurred.emit(
                 "Result still being prepared",
-                "The alternative forms are still being computed. Try exporting "
+                "The alternative forms are still being computed. Try printing "
                 "again in a moment.",
             )
             return
         if self._print_busy:
             self.warningOccurred.emit(
-                "Export already running",
-                "The previous code export has not finished yet.",
+                "Printing already running",
+                "The previous print request has not finished yet.",
             )
             return
         if not self._result_srepr or self._is_error:
             self.warningOccurred.emit(
-                "Nothing to export",
+                "Nothing to print",
                 "Calculate an expression in the Calculator first.",
             )
             return
@@ -819,7 +819,7 @@ class CalculatorViewModel(QObject):
         )
         if fmt is None:
             self.warningOccurred.emit(
-                "Unknown format", f"There is no export target named {format_id!r}."
+                "Unknown format", f"There is no print format named {format_id!r}."
             )
             return
 
@@ -856,11 +856,11 @@ class CalculatorViewModel(QObject):
         assign_to: str = "",
         settings: dict[str, Any] | None = None,
     ) -> None:
-        """Evaluate editable text and print it, without touching Calculator state.
+        """Evaluate editable text and generate code for it, without touching Calculator state.
 
-        This is the Export page's Convert path: the left editor is authoritative,
+        This is the Printing page's Convert path: the left editor is authoritative,
         and the worker parses it against the current scope and parser policy.
-        A new export replaces no calculation; while one is running the page is
+        A new print replaces no calculation; while one is running the page is
         warned and the request is refused.
         """
         if self._backend_busy:
@@ -879,8 +879,8 @@ class CalculatorViewModel(QObject):
             return
         if self._print_busy:
             self.warningOccurred.emit(
-                "Export already running",
-                "The previous code export has not finished yet.",
+                "Printing already running",
+                "The previous print request has not finished yet.",
             )
             return
         if not isinstance(expression, str) or not expression.strip():
@@ -895,7 +895,7 @@ class CalculatorViewModel(QObject):
         )
         if fmt is None:
             self.warningOccurred.emit(
-                "Unknown format", f"There is no export target named {format_id!r}."
+                "Unknown format", f"There is no print format named {format_id!r}."
             )
             return
 
@@ -949,12 +949,12 @@ class CalculatorViewModel(QObject):
         elif result.is_error:
             self._print_source = ""
             self._print_error = result.error_message
-            self._log.add_warning(f"Export failed: {result.error_message}", "Export")
+            self._log.add_warning(f"Printing failed: {result.error_message}", "Printing")
             self.printFailed.emit(self._print_error)
         else:
             self._print_source = result.source
             self._print_error = ""
-            self._log.add_info(f"Exported as {result.label}.", "Export")
+            self._log.add_info(f"Printed as {result.label}.", "Printing")
             self.printReady.emit(result.format_id, result.source)
         self.printStateChanged.emit()
 
@@ -965,8 +965,8 @@ class CalculatorViewModel(QObject):
         self._print_busy = False
         self._print_request_id = None
         self._print_source = ""
-        self._print_error = "The code export timed out."
-        self._log.add_warning(self._print_error, "Export")
+        self._print_error = "The print request timed out."
+        self._log.add_warning(self._print_error, "Printing")
         self.printFailed.emit(self._print_error)
         self.printStateChanged.emit()
 
@@ -977,8 +977,8 @@ class CalculatorViewModel(QObject):
         self._print_busy = False
         self._print_request_id = None
         self._print_source = ""
-        self._print_error = f"Code export failed: {message}"
-        self._log.add_warning(self._print_error, "Export")
+        self._print_error = f"Printing failed: {message}"
+        self._log.add_warning(self._print_error, "Printing")
         self.printFailed.emit(self._print_error)
         self.printStateChanged.emit()
 
@@ -989,12 +989,12 @@ class CalculatorViewModel(QObject):
         self._print_busy = False
         self._print_request_id = None
         self._print_source = ""
-        self._print_error = "Code export cancelled."
+        self._print_error = "Printing cancelled."
         self.printFailed.emit(self._print_error)
         self.printStateChanged.emit()
 
     def _cancel_print_for_calculation(self) -> None:
-        """Drop export UI state before a new calculation reuses the worker."""
+        """Drop print UI state before a new calculation reuses the worker."""
         if self._print_request_id is None and not self._print_busy:
             return
         self._print_busy = False

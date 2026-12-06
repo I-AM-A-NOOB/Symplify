@@ -13,6 +13,9 @@ Item {
     //: The plot takes a fixed share when it sits beside the result and the spare
     //: height when it sits below it.
     readonly property int inputPanelWidth: settingsVM.inputPanelWidth
+    //: Six-column keyboard pages need more than the old 280px; keep the
+    //: SplitView floor and the save filter on one number.
+    readonly property int inputPanelMinWidth: 340
     readonly property int resultPaneMinWidth: 270
     readonly property int resultPaneReadableWidth: 340
     readonly property int resultPaneMinHeight: 140
@@ -51,7 +54,7 @@ Item {
     }
 
     function scheduleInputWidth(width) {
-        if (width < 280)
+        if (width < page.inputPanelMinWidth)
             return
         if (Math.round(width) !== settingsVM.inputPanelWidth) {
             pendingInputWidth = width
@@ -582,7 +585,7 @@ Item {
                 id: inputPane
 
                 SplitView.preferredWidth: page.inputPanelWidth
-                SplitView.minimumWidth: 280
+                SplitView.minimumWidth: page.inputPanelMinWidth
             }
 
             Connections {

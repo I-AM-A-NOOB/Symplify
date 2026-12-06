@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Window 2.15
 import RinUI
 
-//: The empty-surface watermark, shared by the Calculator and Print pages.
+//: The empty-surface watermark, shared by the Calculator and Printing pages.
 //:
 //: It draws the configured monogram or one rolled LaTeX item in the theme's
 //: text ink. The caller owns the rectangle it fills and the emptiness rule;

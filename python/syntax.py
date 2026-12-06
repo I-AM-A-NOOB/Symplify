@@ -1,14 +1,14 @@
-"""Pygments spans for the generated-code preview (pure Python, zero Qt).
+"""Pygments spans for the printed-output preview (pure Python, zero Qt).
 
 The expression editor keeps its own lexer (``python/lexer.py``): that one knows
 what a *SymPy input* means, including the parser switches. This module is the
-other half — it colours the code a printer produced, where the grammar is the
-target language and a token stream is all the preview needs.
+other half — it colours the text a printer produced, where the grammar is the
+target representation and a token stream is all the preview needs.
 
 The result is the same ``CodeSpan`` shape the QML highlighter already paints, so
 Pygments is a second producer behind ``code_style.spans`` rather than a second
 painter. Pygments is imported lazily: neither the app start-up path nor a
-Print-page visit imports it until the first code preview is actually coloured.
+Printing-page visit imports it until the first printed output is actually coloured.
 SMT-LIB has no upstream Pygments lexer, so ``python/smt_lexer.py`` supplies one
 and is imported only for that format.
 """
@@ -30,10 +30,16 @@ _FORMAT_LEXERS: dict[str, str] = {
     "c11": "c",
     "cpp11": "cpp",
     "cpp17": "cpp",
+    "fortran66-fixed": "fortranfixed",
+    "fortran77-fixed": "fortranfixed",
+    "fortran90-fixed": "fortranfixed",
+    "fortran90-free": "fortran",
     "fortran95-fixed": "fortranfixed",
     "fortran95-free": "fortran",
     "fortran2003-fixed": "fortranfixed",
     "fortran2003-free": "fortran",
+    "fortran2008-fixed": "fortranfixed",
+    "fortran2008-free": "fortran",
     "python": "python",
     "numpy": "python",
     "scipy": "python",
@@ -50,6 +56,12 @@ _FORMAT_LEXERS: dict[str, str] = {
     "smtlib": "smtlib",
     "pytorch": "python",
     "tensorflow": "python",
+    "latex": "latex",
+    "mathml-content": "xml",
+    "mathml-presentation": "xml",
+    "unicode": "text",
+    "sstr": "python",
+    "srepr": "python",
 }
 
 
@@ -108,11 +120,15 @@ def _style_for(token_type) -> Style | None:
     if token_type in Number:
         return Style.NUMBER
     if token_type in Keyword.Type:
-        return Style.TYPE
+        return Style.STORAGE
     if token_type in Keyword.Constant:
         return Style.CONSTANT
     if token_type in Keyword:
         return Style.KEYWORD
+    if token_type in Name.Tag:
+        return Style.TAG
+    if token_type in Name.Attribute:
+        return Style.ATTRIBUTE
     if token_type in Name.Function:
         return Style.CALLABLE
     if token_type in Name.Builtin:
@@ -121,7 +137,7 @@ def _style_for(token_type) -> Style | None:
         return Style.TYPE
     if token_type in Name.Constant:
         return Style.CONSTANT
-    if token_type in Name.Variable or token_type in Name.Attribute:
+    if token_type in Name.Variable:
         return Style.VARIABLE
     if token_type in Name:
         return Style.VARIABLE
@@ -132,6 +148,26 @@ def _style_for(token_type) -> Style | None:
     # Punctuation is left to the bracket pass (and to the control's ink for
     # commas and semicolons).
     return None
+
+
+def _call_style(
+    token_type, value: str, text: str, start: int
+) -> Style | None:
+    """The style for a Pygments ``Name`` used as a call, if it is one.
+
+    Pygments' Python lexer leaves call names as plain ``Name`` tokens. The
+    TextMate convention distinguishes a function call from a class/constructor,
+    so a capitalised name gets the type colour and the rest the callable one.
+    """
+    from pygments.token import Name
+
+    if token_type not in Name:
+        return None
+    while start < len(text) and text[start] in " \t":
+        start += 1
+    if start >= len(text) or text[start] != "(":
+        return None
+    return Style.TYPE if value[:1].isupper() else Style.CALLABLE
 
 
 def _mask_for_brackets(text: str, tokens) -> str:
@@ -178,6 +214,13 @@ def syntax_spans(text: str, format_id: str) -> list[CodeSpan]:
         if not length:
             continue
         style = _style_for(token_type)
+        if style is Style.VARIABLE:
+            call_style = _call_style(token_type, value, text, offset + length)
+            if call_style is not None:
+                # Pygments' Python lexer leaves a call name as Token.Name; sstr
+                # and srepr are full of those. A capitalised name is a class /
+                # constructor (Symbol, Pow), the rest a function (sin).
+                style = call_style
         if style is not None:
             merged.append(CodeSpan(offset, length, style))
         offset += length

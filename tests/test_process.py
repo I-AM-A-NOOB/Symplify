@@ -148,6 +148,55 @@ def test_process_backend_prints_without_a_scope_or_policy():
     assert events[0][4] == ""
 
 
+def test_process_backend_prints_markup_without_a_scope_or_policy():
+    events = run_script(
+        r"""
+        import json
+        from PySide6.QtCore import QCoreApplication, QTimer
+        from sympy import Symbol, sin, srepr
+        from python.viewmodel.calculation_backend import ProcessBackend
+        from python.worker_protocol import PrintRequest
+
+        def main():
+            app = QCoreApplication([])
+            backend = ProcessBackend(timeout_seconds=30.0)
+            events = []
+
+            def printed(request_id, result):
+                events.append([
+                    request_id,
+                    result.format_id,
+                    result.label,
+                    result.source,
+                    result.error_message,
+                ])
+                app.quit()
+
+            backend.printed.connect(printed)
+            backend.printFailed.connect(lambda request_id, message: (
+                events.append(["failed", request_id, message]), app.quit()))
+            x = Symbol("x")
+            backend.submit(
+                11,
+                "print",
+                PrintRequest(srepr(sin(x) ** 2), "latex"),
+                {},
+            )
+            QTimer.singleShot(15000, app.quit)
+            app.exec()
+            backend.shutdown()
+            print(json.dumps(events))
+
+        if __name__ == "__main__":
+            main()
+        """
+    )
+    assert len(events) == 1, events
+    assert events[0][0:3] == [11, "latex", "LaTeX"]
+    assert "\\sin" in events[0][3], events
+    assert events[0][4] == ""
+
+
 def test_process_backend_expression_conversion_uses_scope():
     events = run_script(
         r"""
@@ -202,7 +251,7 @@ def test_process_backend_expression_conversion_uses_scope():
 
 
 def test_print_page_cleared_editor_does_not_refill_from_calculator():
-    """Clearing the Export editor must disconnect the Calculator mirror, not refill."""
+    """Clearing the Printing editor must disconnect the Calculator mirror, not refill."""
     events = run_script(
         r"""
         import json
@@ -239,7 +288,7 @@ def test_print_page_cleared_editor_does_not_refill_from_calculator():
 
             component = QQmlComponent(
                 engine,
-                QUrl.fromLocalFile(str(Path("qml/pages/PrintPage.qml").resolve())),
+                QUrl.fromLocalFile(str(Path("qml/pages/PrintingPage.qml").resolve())),
             )
             root = component.create()
             root.setProperty("width", 900)
@@ -317,7 +366,7 @@ def test_process_backend_converts_editable_expression():
 
 
 def test_print_page_loads_and_shows_the_current_result():
-    """The export page is a real QML surface, not just a Python slot.
+    """The Printing page is a real QML surface, not just a Python slot.
 
     It mirrors the Calculator input and converts on demand. The child interpreter
     needs a QGuiApplication for QML; the main test process stays SymPy-free.
@@ -339,6 +388,7 @@ def test_print_page_loads_and_shows_the_current_result():
         from python.settings import SettingsStore
         from python.viewmodel.calculation_backend import ProcessBackend
         from python.viewmodel.main_viewmodel import MainViewModel
+        from python.worker_protocol import PRINT_FORMATS
 
         def main():
             app = QGuiApplication([])
@@ -360,7 +410,7 @@ def test_print_page_loads_and_shows_the_current_result():
 
             component = QQmlComponent(
                 engine,
-                QUrl.fromLocalFile(str(Path("qml/pages/PrintPage.qml").resolve())),
+                QUrl.fromLocalFile(str(Path("qml/pages/PrintingPage.qml").resolve())),
             )
             if component.isError():
                 print(json.dumps({"errors": [str(e) for e in component.errors()]}))
@@ -372,10 +422,18 @@ def test_print_page_loads_and_shows_the_current_result():
                 app.quit()
                 return
 
+            language_ids = []
+            for fmt in PRINT_FORMATS:
+                if fmt.language not in language_ids:
+                    language_ids.append(fmt.language)
+            latex_index = language_ids.index("LaTeX")
+
             def start_calculation():
                 vm.calculator.calculate("sin(x) + x**2/2")
 
             finished = False
+            phase = {"value": "code"}
+            first_code = {"text": ""}
 
             def inspect():
                 nonlocal finished
@@ -390,14 +448,17 @@ def test_print_page_loads_and_shows_the_current_result():
                 print(json.dumps({
                     "errors": [str(e) for e in component.errors()],
                     "code": code.property("text") if code else None,
+                    "firstCode": first_code["text"],
                     "left": editor.property("text") if editor else None,
                     "leftWidth": editor.property("width") if editor else None,
                     "leftHeight": editor.property("height") if editor else None,
                     "codeWidth": code.property("width") if code else None,
                     "codeHeight": code.property("height") if code else None,
                     "language": language.property("currentIndex") if language else None,
+                    "latexIndex": latex_index,
                     "version": version.property("currentIndex") if version else None,
                     "copyEnabled": copy.property("enabled") if copy else None,
+                    "kinds": sorted({row["kind"] for row in vm.calculator.printFormats}),
                     "source": vm.calculator.printSource,
                     "error": vm.calculator.printError,
                 }))
@@ -409,6 +470,16 @@ def test_print_page_loads_and_shows_the_current_result():
 
             def wait_for_source():
                 if vm.calculator.printSource or vm.calculator.printError:
+                    if phase["value"] == "code":
+                        phase["value"] = "markup"
+                        first_code["text"] = root.findChild(
+                            QObject, "printCode").property("text")
+                        language = root.findChild(QObject, "printLanguageCombo")
+                        language.setProperty("currentIndex", latex_index)
+                        language.activated.emit(latex_index)
+                        QMetaObject.invokeMethod(root, "convert")
+                        QTimer.singleShot(50, wait_for_source)
+                        return
                     inspect()
                     return
                 QTimer.singleShot(50, wait_for_source)
@@ -430,14 +501,16 @@ def test_print_page_loads_and_shows_the_current_result():
         """
     )
     assert events["errors"] == [], events["errors"]
-    assert "pow(x, 2)" in events["code"], events
+    assert "pow(x, 2)" in events["firstCode"], events
+    assert "\\sin" in events["code"], events
     assert "sin(x)" in events["left"], events
     assert events["leftWidth"] > 0, events
     assert events["leftHeight"] > 100, events
     assert events["codeWidth"] > 0, events
     assert events["codeHeight"] > 0, events
-    assert events["language"] == 0, events
-    assert events["version"] == 1, events
+    assert events["language"] == events["latexIndex"], events
+    assert events["version"] == -1, events
+    assert events["kinds"] == ["code", "markup", "text"], events
     assert events["copyEnabled"] is True
 
 
@@ -508,6 +581,7 @@ def test_print_page_reads_a_result_that_already_exists():
                     "language": language.property("currentIndex") if language else None,
                     "version": version.property("currentIndex") if version else None,
                     "copyEnabled": copy.property("enabled") if copy else None,
+                    "kinds": sorted({row["kind"] for row in vm.calculator.printFormats}),
                     "source": vm.calculator.printSource,
                     "error": vm.calculator.printError,
                 }))
@@ -520,7 +594,7 @@ def test_print_page_reads_a_result_that_already_exists():
             def make_page():
                 component = QQmlComponent(
                     engine,
-                    QUrl.fromLocalFile(str(Path("qml/pages/PrintPage.qml").resolve())),
+                    QUrl.fromLocalFile(str(Path("qml/pages/PrintingPage.qml").resolve())),
                 )
                 root = component.create()
                 state["component"] = component
@@ -577,6 +651,7 @@ def test_print_page_reads_a_result_that_already_exists():
     assert events["codeWidth"] > 0, events
     assert events["language"] == 0, events
     assert events["version"] == 1, events
+    assert events["kinds"] == ["code", "markup", "text"], events
     assert events["copyEnabled"] is True
 
 
@@ -591,7 +666,7 @@ def test_print_page_cascades_language_version_and_source_form():
 
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-        from PySide6.QtCore import Q_ARG, QMetaObject, QObject, QTimer, QUrl
+        from PySide6.QtCore import QMetaObject, QObject, QTimer, QUrl
         from PySide6.QtGui import QGuiApplication
         from PySide6.QtQml import QQmlComponent, QQmlEngine
         from RinUI.core.config import RINUI_PATH
@@ -626,7 +701,7 @@ def test_print_page_cascades_language_version_and_source_form():
 
             component = QQmlComponent(
                 engine,
-                QUrl.fromLocalFile(str(Path("qml/pages/PrintPage.qml").resolve())),
+                QUrl.fromLocalFile(str(Path("qml/pages/PrintingPage.qml").resolve())),
             )
             root = component.create()
             root.setProperty("width", 900)

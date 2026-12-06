@@ -1,20 +1,20 @@
-# 代码导出（Print）配置参数
+# Printing 配置参数
 
-状态：当前实现，0.13.0 前。  
-原则：**Print 页导出“求值后的结果”**。本轮不提供“保留原式/关闭求值”选项。
+状态：当前实现（0.13.0）。  
+原则：**Printing 页把“求值后的结果”打印为代码、标记语言或纯文本**。本轮不提供“保留原式/关闭求值”选项。
 
 ## 1. 用户可见参数
 
 | 参数 | 位置 | 可选值 | 默认 | 说明 |
 |---|---|---|---|---|
-| Language | Print 工具栏 | C / C++ / Fortran / Python / NumPy / SciPy / JAX / CuPy / Octave/MATLAB / R / Julia / Rust / JavaScript / GLSL / Mathematica / Maple / SMT-LIB / PyTorch / TensorFlow | C | 语言选择；切换后版本列表重建 |
-| Version | 语言右侧 | C89 / C99 / C11；C++11 / C++17；Fortran 95 / 2003 | C99 | 没有版本概念的语言隐藏此项 |
+| Language | Printing 工具栏 | C / C++ / Fortran / Python / NumPy / SciPy / JAX / CuPy / Octave/MATLAB / R / Julia / Rust / JavaScript / GLSL / Mathematica / Maple / SMT-LIB / PyTorch / TensorFlow / LaTeX / MathML / Unicode / SymPy str / SymPy srepr | C | 所有表示同一层级；切换后版本列表重建 |
+| Version | Language 右侧 | C89 / C99 / C11；C++11 / C++17；Fortran 66 / 77 / 90 / 95 / 2003 / 2008；MathML Content / Presentation | C99 | 没有版本概念的语言隐藏此项 |
 | Option | Advanced options 对话框 | Fortran: Fixed / Free | Fixed | Fortran 源码形式；其他语言隐藏此项 |
-| Convert | Print 标题右侧 | — | — | 显式转换；不会随输入或格式自动执行 |
-| Advanced options | Print 工具栏 | 按当前 printer 显示 | — | 打开 RinUI Dialog；只显示该 printer 接受的原生参数 |
-| Ctrl+Return | Print 页 | — | — | 与 Convert 等价；左侧为空或正在转换时禁用 |
+| Convert | Printing 标题右侧 | — | — | 显式转换；不会随输入或格式自动执行 |
+| Advanced options | Printing 工具栏 | 按当前 printer 显示 | — | 打开 RinUI Dialog；只显示该 printer 接受的原生参数 |
+| Ctrl+Return | Printing 页 | — | — | 与 Convert 等价；左侧为空或正在转换时禁用 |
 | Expression | 左栏 | 任意可解析表达式 | 来自 Calculator | 未被用户编辑时同步 Calculator 输入；用户编辑或清空后不再自动回填 |
-| Copy code | 右栏工具栏 | — | — | 复制转换后的代码 |
+| Copy | 右栏工具栏 | — | — | 复制转换后的文本 |
 
 切换 Language / Version / Option 会清空右侧旧结果，但不会自动转换，必须点 Convert 或按 Ctrl+Return。
 
@@ -29,10 +29,16 @@
 | C | C11 | — | `c11` | 支持 |
 | C++ | C++11 | — | `cpp11` | 支持 |
 | C++ | C++17 | — | `cpp17` | 支持 |
+| Fortran | 66 | Fixed | `fortran66-fixed` | 支持 |
+| Fortran | 77 | Fixed | `fortran77-fixed` | 支持 |
+| Fortran | 90 | Fixed | `fortran90-fixed` | 支持 |
+| Fortran | 90 | Free | `fortran90-free` | 支持 |
 | Fortran | 95 | Fixed | `fortran95-fixed` | 支持 |
 | Fortran | 95 | Free | `fortran95-free` | 支持 |
 | Fortran | 2003 | Fixed | `fortran2003-fixed` | 支持 |
 | Fortran | 2003 | Free | `fortran2003-free` | 支持 |
+| Fortran | 2008 | Fixed | `fortran2008-fixed` | 支持 |
+| Fortran | 2008 | Free | `fortran2008-free` | 支持 |
 | Python | — | — | `python` | 不支持 |
 | NumPy | — | — | `numpy` | 支持 |
 | SciPy | — | — | `scipy` | 支持 |
@@ -49,8 +55,14 @@
 | SMT-LIB | — | — | `smtlib` | 不支持 |
 | PyTorch | — | — | `pytorch` | 支持 |
 | TensorFlow | — | — | `tensorflow` | 不支持 |
+| LaTeX | — | — | `latex` | 不支持 |
+| MathML | Content | — | `mathml-content` | 不支持 |
+| MathML | Presentation | — | `mathml-presentation` | 不支持 |
+| Unicode | — | — | `unicode` | 不支持 |
+| SymPy str | — | — | `sstr` | 不支持 |
+| SymPy srepr | — | — | `srepr` | 不支持 |
 
-共 25 个格式。`assign_to` 只存在于 API/DTO；当前 Print UI 不暴露赋值目标字段。
+共 37 个格式，全部在同一个 Language 选择器中。`PrintFormat.kind` 仍记录 `code` / `markup` / `text`（用于文档、测试和未来的分组展示），但页面不再多一层 Category 选择器。`assign_to` 只存在于代码格式的 API/DTO；当前 Printing UI 不暴露赋值目标字段。
 
 ## 3. 各 Printer 参数
 
@@ -82,7 +94,7 @@ SymPy printer 的参数分两层：`assign_to` 是函数参数，其他大多是
 |---|---|---|---|---|
 | C `ccode` / C89/C99/C11 | 支持 | C89/C99/C11 | 17 | `dereference`、`contract=True`；C99 默认 |
 | C++ `cxxcode` | 支持 | c++11/c++17 | 17 | `dereference`、`contract=True` |
-| Fortran `fcode` | 支持 | 95/2003（API 还支持 66/77/90/2008） | 17 | `source_format=fixed/free`、`name_mangling`；常量函数参数会折叠成浮点 |
+| Fortran `fcode` | 支持 | 66/77/90/95/2003/2008 | 17 | `source_format=fixed/free`（66/77 仅 Fixed）、`name_mangling`；常量函数参数会折叠成浮点 |
 | Python `pycode` | **不支持** | `python3` | 17 | `fully_qualified_modules=True`、`inline=True`、`contract=False` |
 | NumPy `NumPyPrinter().doprint` | 支持（部分表达式） | `python3` | 17 | `fully_qualified_modules=True`、`contract=False`；数组函数加 `assign_to` 可能报 `ArrayElementwiseApplyFunc` |
 | SciPy `SciPyPrinter` | 支持（部分表达式） | `python3` | 17 | 同 NumPy；特殊函数映射到 SciPy/NumPy |
@@ -100,24 +112,29 @@ SymPy printer 的参数分两层：`assign_to` 是函数参数，其他大多是
 | PyTorch `torch_code` | 支持（部分表达式） | `python3` | 17 | `requires_grad=False`、`dtype="torch.float64"`、`torch_version`、`fully_qualified_modules=True`、`contract=False` |
 | TensorFlow `tensorflow_code` | **不支持** | `python3` | 17 | `tensorflow_version`、`fully_qualified_modules=True`、`contract=False`；不接受 `user_functions`/`assign_to` |
 
-### 3.3 Print 页实际暴露的参数
+### 3.3 Printing 页实际暴露的参数
 
 第一层工具栏：
 
-- `language`
-- `version`
+- `language`（全部格式平铺：代码语言、LaTeX、MathML、Unicode、SymPy str、SymPy srepr）
+- `version`（只有存在版本的语言显示）
 - `Convert`
 
 **Advanced options** 对话框（RinUI `Dialog`）按当前 printer 只显示适用的项：
 
 - Fortran：`source_format`（Fixed/Free）
-- 通用：`assign_to`、`precision`、`strict`
+- 通用（Code）：`assign_to`、`precision`、`strict`
   - `assign_to` 的 placeholder 说明它会生成赋值语句；留空只输出表达式。
   - `precision` 是 SpinBox：`0 = Default`（printer 自身默认），显式范围 `1..50`。
 - Python 系：`fully_qualified_modules`
 - 支持收缩的 printer：`contract`
 - PyTorch：`requires_grad`、`dtype`
 - SMT-LIB：`auto_assert`、`auto_declare`
+- LaTeX：`mode`（Plain / Equation / Inline）
+- Unicode：`num_columns`（`0 = Default`，显式范围 `1..200`）
+- MathML / SymPy str / SymPy srepr：没有可调项，Advanced options 按钮隐藏
+
+Markup/Text 的 printer 不接受 `assign_to`；即使 API 传入也会在 worker 中返回错误，而不是悄悄忽略。
 
 以下仍只在 API/`printing.py` 中存在，**没有 UI**：
 
@@ -129,7 +146,7 @@ SymPy printer 的参数分两层：`assign_to` 是函数参数，其他大多是
 
 ```text
 PrintFormat
-  id, label, group, supports_assign_to,
+  id, label, group, kind, supports_assign_to,
   language, version, option
 
 PrintExpression
@@ -142,11 +159,11 @@ PrintResult
   format_id, label, source, is_error, error_message
 ```
 
-- `PrintExpression`：Print 页的 Convert 路径。worker 使用当前 `ParsePolicy` 和变量 `Scope`，调用 `Calculator.evaluate`，再把 `settings` 交给 `python/printing.py`。
+- `PrintExpression`：Printing 页的 Convert 路径。worker 使用当前 `ParsePolicy` 和变量 `Scope`，调用 `Calculator.evaluate`，再把 `settings` 交给 `python/printing.py`。
 - `PrintRequest`：保留的结果路径，直接恢复 `ResultView.srepr` 后打印，不同步 scope/parser policy。
 - `PrintResult`：成功时带 `source`；失败时 `is_error=True` 并带 `error_message`。
 - `ResultView.srepr` 超过 200 kB 时被丢弃，避免结果回复异常膨胀。
-- 生成代码永远不会在应用内执行。
+- 生成代码永远不会在应用内执行；LaTeX/MathML/Unicode 只是文本，不交给渲染器执行。
 
 ### 运行时行为
 
@@ -159,8 +176,8 @@ PrintResult
 
 | 参数 | 当前值 | 说明 |
 |---|---|---|
-| `standard` | 95 / 2003 | 由 Version 选择 |
-| `source_format` | `fixed` / `free` | 由 Option 选择 |
+| `standard` | 66 / 77 / 90 / 95 / 2003 / 2008 | 由 Version 选择 |
+| `source_format` | `fixed` / `free` | 由 Option 选择；66/77 只提供 Fixed（历史上没有自由格式） |
 | `strict` | `True` | 不支持的构造直接报错，不输出伪代码；UI 不暴露 |
 | `precision` | SymPy 默认（17） | 控制常量折叠位数；UI 不暴露 |
 
@@ -192,11 +209,11 @@ sin(1) + sin(2)
 | 关闭自动求值 / 保留原式 | **未提供**；Convert 始终调用 `Calculator.evaluate` |
 | 仅跳过 `simplify` | 未提供 |
 | 真正的未求值函数模式（`integrate` → `Integral`） | 未提供 |
-| 多 worker / worker pool | 未提供；所有导出复用 Calculator worker |
-| 导出队列 | 未提供；计算/变体/导出进行中会警告 |
+| 多 worker / worker pool | 未提供；所有打印复用 Calculator worker |
+| 打印队列 | 未提供；计算/变体/打印进行中会警告 |
 | 屏幕键盘 | 未提供 |
-| UI 级 `assign_to` | 未提供 |
-| UI 级 `precision` / `strict` | 未提供 |
+| UI 级 `assign_to` | 代码格式由 Advanced options 提供；markup/text 不支持 |
+| UI 级 `precision` / `strict` | 代码格式由 Advanced options 提供 |
 | Aesara / Theano | 未列入；需要可选运行时且已废弃 |
 
 ### 未求值结构的现实限制
@@ -213,18 +230,29 @@ sin(1) + sin(2)
 ## 7. 维护：新增格式
 
 1. 在 `python/worker_protocol.py` 的 `PRINT_FORMATS` 增加一条：
-   - 必填 `id`、`label`、`language`；
+   - 必填 `id`、`label`、`kind`、`language`；
    - 可选 `version`、`option`；
    - 设置 `supports_assign_to`。
-2. 在 `python/printing.py` 的 `_PRINTERS` 增加同 id 的打印函数。
-3. 更新 `tests/test_printing.py`（全部格式、语言标记、assign_to、错误路径）。
-4. UI 自动从 `PRINT_FORMATS` 派生三级选择器，不需要为新语言写 QML。
-5. 如果改变默认格式，同步修改 `qml/pages/PrintPage.qml` 中 `initial` 的 `"c99"` 查找。
-6. 更新 `.Agent/DEVELOPER_GUIDE.md` 和本文档。
+2. 在 `python/printing.py` 的 `_PRINTERS` 增加同 id 的打印函数；非代码格式要显式拒绝 `assign_to`。
+3. 在 `python/syntax.py` 的 `_FORMAT_LEXERS` 增加同 id 的 Pygments lexer（无语法布局文本用 `text`，Python 语法用 `python`）。
+4. 更新 `tests/test_printing.py`（全部格式、语言标记、assign_to、错误路径）和 `tests/test_syntax.py`。
+5. UI 自动从 `PRINT_FORMATS` 派生 Language/Version 级联选择器，不需要为新语言写 QML。
+6. 如果改变默认格式，同步修改 `qml/pages/PrintingPage.qml` 中 `initial` 的 `"c99"` 查找。
+7. 更新 `.Agent/DEVELOPER_GUIDE.md` 和本文档。
 
-## 8. 当前决策
+## 8. 高亮
 
-- 只保留“求值后转换”，不增加关闭求值的简化开关。
-- Fortran 暴露 Fixed/Free，默认 Fixed。
+- 代码格式走 Pygments lexer；LaTeX 用 `latex`，MathML 用 `xml`，`sstr`/`srepr` 用 Python，Unicode 用无语法 `text`。
+- 映射按概念对齐 TextMate：`Name.Tag → TAG`、`Name.Attribute → ATTRIBUTE`、`Keyword.Type → STORAGE`、类名 → `TYPE`；`Name` 后跟 `(` 才按调用名处理（大写 → TYPE，其他 → CALLABLE）。
+- `scripts/extract_themes.py` 的 scope 解析只接受“等于或比目标更宽”的 selector，修复了语言专属 selector 覆盖基础 `keyword`/`variable` 颜色的问题。
+- Unicode `pretty` 是二维排版文本，没有稳定 token 语法，只保留括号层级色。
+
+## 9. 当前决策
+
+- 一个 Printing 页、一个扁平的 Language 选择器覆盖全部格式；不为 LaTeX/MathML/Unicode 另开页面。
+- `sstr` 是 SymPy 的字符串打印器，输出 `sin(x)**2` 这类语法文本，不是自然语言散文；它和 `srepr` 都按 Python 高亮。
+- `kind` 只是注册表元数据，不是 UI 层级。
+- 只保留“求值后打印”，不增加关闭求值的简化开关。
+- Fortran 按版本暴露 Fixed/Free；66/77 仅 Fixed，默认 Fixed。
 - 不引入多 worker；导出与计算共享一个 Compute worker。
 - 不支持构造明确报错，不生成“看起来能编译”的伪代码。

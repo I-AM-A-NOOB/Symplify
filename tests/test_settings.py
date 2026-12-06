@@ -122,7 +122,7 @@ def test_parser_settings_are_defaults_and_round_trip():
 def test_layout_settings_round_trip_and_clamp():
     path = temp_dir() / CONFIG_FILENAME
     store = store_at(path)
-    assert store.get("workspace.input_width") == 320
+    assert store.get("workspace.input_width") == 400
     assert store.get("workspace.result_share") == 0.5
     assert store.get("workspace.keyboard_collapsed") is False
     assert store.get("workspace.variables_sidebar_open") is False
@@ -142,7 +142,7 @@ def test_layout_settings_round_trip_and_clamp():
     assert reloaded.get("workspace.variables_sidebar_open") is True
     assert reloaded.get("workspace.variables_sidebar_width") == 400
 
-    assert reloaded.set("workspace.input_width", 100) == 280
+    assert reloaded.set("workspace.input_width", 100) == 340
     assert reloaded.set("workspace.result_share", 2.0) == 1.0
     assert reloaded.set("workspace.result_share", -1.0) == 0.0
     assert reloaded.set("workspace.variables_sidebar_width", 100) == 240
@@ -166,7 +166,7 @@ def test_reset_workspace_layout_leaves_other_workspace_settings_alone():
     vm = SettingsViewModel(store)
     vm.resetWorkspaceLayout()
 
-    assert vm.inputPanelWidth == 320
+    assert vm.inputPanelWidth == 400
     assert vm.resultShare == 0.5
     assert vm.keyboardCollapsed is False
     assert vm.variablesSidebarOpen is False
@@ -741,6 +741,53 @@ def test_the_greek_tab_displays_greek_and_inserts_english_names():
     assert all(validate_name(key["insert"]) for key in every)
     # The one name that cannot be typed as-is, and why the λ key is escaped.
     assert not validate_name("lambda")
+
+
+def test_the_shipped_keyboard_uses_parser_spellings_and_full_pages():
+    """The default pages are task-sized and every key inserts parser input.
+
+    Broken keys used to hide among valid ones: `abs` is a Python builtin rather
+    than a SymPy name, `log10` has no SymPy function, and `|`/`=` are not in the
+    expression grammar. `∞` typed complex infinity (`zoo`) behind a real-infinity
+    label. The rectangular pages keep a key's position predictable; the letter
+    pages stay staggered on purpose.
+    """
+    import python.keyboard_config as kc
+
+    tabs = kc.load_keyboard_tabs()
+    assert [tab["key"] for tab in tabs] == [
+        "basic", "alphabet", "greek", "functions",
+        "algebra", "calculus", "symbols",
+    ]
+    for tab in tabs:
+        if tab["key"] in {"alphabet", "greek"}:
+            continue
+        rows = {}
+        for key in tab["keys"]:
+            rows.setdefault(key["row"], []).append(key)
+        assert all(len(keys) == tab["columns"] for keys in rows.values()), tab["key"]
+
+    inserts = {key["insert"] for tab in tabs for key in tab["keys"]}
+    assert not inserts & {"abs", "log10", "|", "=", "zoo"}
+    assert "Eq" in inserts
+    assert "oo" in inserts and "-oo" in inserts
+
+    by_page = {
+        tab["key"]: {key["insert"] for key in tab["keys"]}
+        for tab in tabs
+    }
+    # Basic is the convenience page; the dedicated function pages stay pure.
+    assert {"sqrt", "Abs"} <= by_page["basic"]
+    assert not by_page["functions"] & {"pi", "E", "I", "x", "y"}
+    assert not by_page["calculus"] & {"pi", "E", "I", "oo", "-oo"}
+    assert not by_page["symbols"] & {"sin", "cos", "solve"}
+
+    # Constructor and lower-case function share a column: Sum/summation,
+    # Product/product.
+    calculus = next(tab for tab in tabs if tab["key"] == "calculus")
+    cells = {(key["row"], key["col"]): key["insert"] for key in calculus["keys"]}
+    assert cells[(2, 0)] == "Sum" and cells[(2, 1)] == "summation"
+    assert cells[(2, 2)] == "Product" and cells[(2, 3)] == "product"
 
 
 def test_label_glyphs_cache_follows_the_layout_file():
@@ -1330,10 +1377,10 @@ def test_the_font_handed_to_qml_carries_the_whole_family_list():
 
 
 def test_a_glyph_missing_from_one_face_is_covered_by_the_next():
-    """The point of fallback: the keyboard needs ∛, Consolas lacks it, Cambria has it."""
+    """Fallback covers the keyboard's ∛ and floor/ceiling brackets despite Consolas."""
     report = run_font_script()
     assert report["COVERED"] == ""
-    assert report["UNCOVERED"] == "∛"      # nothing in that list can draw it
+    assert report["UNCOVERED"] == "∛⌈⌉⌊⌋"    # nothing in that list can draw them
 
 
 def test_the_default_font_chains_cover_what_they_typeset():

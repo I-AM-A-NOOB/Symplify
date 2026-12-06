@@ -4,10 +4,10 @@ import QtQuick.Layouts 2.15
 import RinUI
 import "../components"
 
-//: A calculator-style workspace for converting an expression to code.
+//: A calculator-style workspace for printing an expression as code, markup or text.
 //:
 //: The left editor mirrors the Calculator input until the user types into it;
-//: once occupied, it is the print page's own expression. Convert evaluates that
+//: once occupied, it is the printing page's own expression. Convert evaluates that
 //: text in the Compute worker (same scope and parser policy) and prints it,
 //: without touching the Calculator's input, history or result. The right side
 //: is deliberately borderless: it is a read-only view of the conversion, not
@@ -15,7 +15,7 @@ import "../components"
 //:
 //: There is no on-screen keyboard here. The window is already at its minimum
 //: height for two useful panes, and the keyboard is coupled to InputPane's
-//: calculator-specific focus/insertion machine; this page is a secondary export
+//: calculator-specific focus/insertion machine; this page is a secondary print
 //: surface, not another calculator editor.
 Item {
     id: page
@@ -38,8 +38,8 @@ Item {
     readonly property bool canConvert:
         !page.working && page.leftText.trim() !== ""
 
-    //: The three pickers are a cascade: language, then its versions, then a
-    //: language-specific option (currently Fortran fixed/free source form).
+    //: The pickers are a flat cascade: language, then its versions, then a
+    //: language-specific option (Fortran fixed/free).
     property string languageId: "C"
     property string versionId: "C99"
     property string optionId: ""
@@ -69,7 +69,8 @@ Item {
         const out = []
         for (let i = 0; i < rows.length; i += 1) {
             const row = rows[i]
-            if (row.language !== language || !row.version || seen[row.version])
+            if (row.language !== language
+                    || !row.version || seen[row.version])
                 continue
             seen[row.version] = true
             out.push({ id: row.version, label: row.version })
@@ -123,23 +124,33 @@ Item {
         }
         return null
     }
+    readonly property bool isCode:
+        page.currentFormat === null || page.currentFormat.kind === "code"
+    readonly property bool isLatex: page.languageId === "LaTeX"
+    readonly property bool isUnicode: page.languageId === "Unicode"
     readonly property bool supportsAssignTo:
         page.currentFormat !== null && page.currentFormat.supportsAssignTo
     readonly property bool supportsPrecision:
-        page.languageId !== "Maple"
+        page.isCode && page.languageId !== "Maple"
     readonly property bool supportsStrict:
-        page.languageId !== "SMT-LIB"
+        page.isCode && page.languageId !== "SMT-LIB"
     readonly property bool isPythonFamily:
-        ["Python", "NumPy", "SciPy", "JAX", "CuPy", "PyTorch", "TensorFlow"]
-            .indexOf(page.languageId) >= 0
+        page.isCode
+            && ["Python", "NumPy", "SciPy", "JAX", "CuPy", "PyTorch", "TensorFlow"]
+                .indexOf(page.languageId) >= 0
     readonly property bool isPyTorch:
-        page.languageId === "PyTorch"
+        page.isCode && page.languageId === "PyTorch"
     readonly property bool isSmt:
-        page.languageId === "SMT-LIB"
+        page.isCode && page.languageId === "SMT-LIB"
     readonly property bool isFortran:
-        page.languageId === "Fortran"
+        page.isCode && page.languageId === "Fortran"
     readonly property bool supportsContract:
-        ["Mathematica", "Maple", "SMT-LIB"].indexOf(page.languageId) < 0
+        page.isCode
+            && ["Mathematica", "Maple", "SMT-LIB"].indexOf(page.languageId) < 0
+    readonly property bool supportsAdvanced:
+        page.isFortran || page.supportsAssignTo || page.supportsPrecision
+            || page.supportsStrict || page.isPythonFamily || page.supportsContract
+            || page.isPyTorch || page.isSmt || page.isLatex || page.isUnicode
 
     function applyAdvanced(assignTo, settings, optionId) {
         page.assignTo = assignTo
@@ -274,16 +285,16 @@ Item {
         }
         page.syncSelectorRows()
         languageCombo.currentIndex = page.indexOfRow(page.languageRows, page.languageId)
-        // Pygments colours the generated code on this page's own document. The
+        // Pygments colours the generated output on this page's own document. The
         // initial format matches the picker; `onPrintReady` moves it when a
-        // conversion names a different target.
+        // conversion names a different representation.
         vm.attachCodeSyntaxHighlighting(
             codeText.textDocument, page.selectedFormatId(), Theme.isDark())
         // The right pane owns the same empty-state mark as the Calculator;
         // ask for it even when the Calculator currently has a result.
         calcVM.prepareWatermark()
         if (vm.printDraft !== "") {
-            // A History "Send result to > Print" or the previous visit's draft.
+            // A History "Send result to > Printing" or the previous visit's draft.
             page.leftText = vm.printDraft
             page.leftTouched = true
             page.printedCode = ""
@@ -311,7 +322,7 @@ Item {
             page.printMessage = ""
             page.working = false
             // The highlighter is attached when the page is built; the result
-            // names the grammar that produced this source.
+            // names the grammar of the selected representation.
             vm.setCodeSyntaxLanguage(codeText, formatId)
         }
 
@@ -341,7 +352,7 @@ Item {
 
             Text {
                 objectName: "printTitle"
-                text: qsTr("Print")
+                text: qsTr("Printing")
                 typography: Typography.Subtitle
                 color: Theme.currentTheme.colors.textColor
                 Layout.alignment: Qt.AlignVCenter
@@ -387,6 +398,7 @@ Item {
 
             ToolButton {
                 objectName: "printAdvancedButton"
+                visible: page.supportsAdvanced
                 flat: true
                 icon.name: "ic_fluent_settings_20_regular"
                 icon.color: Theme.currentTheme.colors.textColor
