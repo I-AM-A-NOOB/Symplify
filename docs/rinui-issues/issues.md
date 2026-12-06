@@ -251,15 +251,17 @@ URI is not importable in this build (module URIs resolve by directory name).
 which does not fit the History page's taller, variable-height cards.
 
 **Local patch**
-- The History card draws its own accent bar with the tuned `height - 40` inset
-  instead of instantiating `Indicator`.
+- The History card and the completion list share `SelectionBar`, which takes the
+  bar's height and y from the caller (History: `height - 40`, 20px inset) and
+  replays Indicator's enter animation itself.
 - `FocusIndicator` remains the root-module import used for focus rings.
 
 **Upstream fix**
 Register/export the module correctly (or expose `Indicator` from the root
 module) and make its geometry item-relative rather than row-height-relative.
 
-**Files**: `qml/components/HistoryCard.qml`
+**Files**: `qml/components/SelectionBar.qml`,
+`qml/components/HistoryCard.qml`, `qml/components/CompletionPopup.qml`
 
 ### 11. `SettingItem` / `SettingCard` / `SettingExpander` API is too rigid
 

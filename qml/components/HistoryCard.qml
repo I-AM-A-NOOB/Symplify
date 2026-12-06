@@ -358,56 +358,18 @@ QQC2.ItemDelegate {
         HoverHandler { id: cardHover }
     }
 
-    // Selected-item accent bar. Cards are tall and variable
-    // height, so it tracks the card with a fixed 20px inset. The
-    // enter animation follows RinUI's Indicator (opacity + height
-    // + y expansion).
-    Rectangle {
+    // Selected-item accent bar. Cards are tall and variable height, so it
+    // tracks the card with a fixed 20px inset. `SelectionBar` carries the enter
+    // animation shared with the completion list (and does not inherit RinUI
+    // Indicator's `- 23` row-height geometry).
+    SelectionBar {
         id: selectBar
 
         visible: card.highlighted
         x: host.cardInset + 2
-        y: 20
-        width: 3
+        barHeight: Math.max(0, card.height - 40)
+        barY: 20
         radius: 2
-        color: Theme.currentTheme.colors.primaryColor
-        height: card.height - 40 - card.topInset
-
-        onVisibleChanged: {
-            if (visible)
-                enterAnimation.restart()
-        }
-
-        ParallelAnimation {
-            id: enterAnimation
-
-            PropertyAnimation {
-                target: selectBar
-                property: "opacity"
-                from: 0.0
-                to: 1.0
-                duration: Utils.animationSpeed
-                easing.type: Easing.OutQuad
-            }
-            ParallelAnimation {
-                PropertyAnimation {
-                    target: selectBar
-                    property: "height"
-                    from: 0
-                    to: card.height - 40
-                    duration: Utils.animationSpeedMiddle
-                    easing.type: Easing.OutQuint
-                }
-                PropertyAnimation {
-                    target: selectBar
-                    property: "y"
-                    from: card.height / 2
-                    to: 20
-                    duration: Utils.animationSpeedMiddle
-                    easing.type: Easing.OutQuint
-                }
-            }
-        }
     }
 
     //: Drop both lines' selections. Called whenever a click lands

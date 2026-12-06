@@ -30,6 +30,12 @@ CodeField 1.0 CodeField.qml
 # it: every code and text field gets one (Qt's own attached menu anchors to the caret,
 # not to the pointer).
 CodeContextMenu 1.0 CodeContextMenu.qml
+# CompletionPopup is the list a code input opens for variables, constants and
+# functions (see Code editing).
+CompletionPopup 1.0 CompletionPopup.qml
+# SelectionBar is the selected-item accent bar shared by the History card and
+# the completion list (no RinUI Indicator -23 geometry).
+SelectionBar 1.0 SelectionBar.qml
 # CommandBar is a row of `Action`s that folds what does not fit into an overflow menu
 # (see the toolbar bullet under Rendering).
 CommandBar 1.0 CommandBar.qml

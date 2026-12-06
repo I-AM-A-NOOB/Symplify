@@ -1500,6 +1500,247 @@ def test_the_store_client_bootstraps_and_commits_in_a_child():
     }
 
 
+def test_completion_popup_loads_and_accepts_a_candidate():
+    """The popup is a real QML surface: request rows, accept one, get one edit.
+
+    The page is not shown (the suite stays offscreen), so the test drives the
+    popup's public functions instead of synthesising keys. That is still the
+    contract the key handler calls: `vm.completions` -> `items` ->
+    `vm.applyCompletion`.
+    """
+    events = run_script(
+        r"""
+        import json
+        import os
+        import tempfile
+        from pathlib import Path
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+        from PySide6.QtCore import Q_ARG, QMetaObject, QObject, Qt, QTimer, QUrl
+        from PySide6.QtGui import QGuiApplication
+        from PySide6.QtQml import QQmlComponent, QQmlEngine
+        from RinUI.core.config import RINUI_PATH
+
+        from python.settings import SettingsStore
+        from python.viewmodel.main_viewmodel import MainViewModel
+
+        def main():
+            app = QGuiApplication([])
+            store = SettingsStore(Path(tempfile.mkdtemp()) / "config.yaml")
+            store.load()
+            vm = MainViewModel(store)
+
+            engine = QQmlEngine()
+            engine.addImportPath(str(RINUI_PATH))
+            ctx = engine.rootContext()
+            for name, obj in {
+                "vm": vm,
+                "calcVM": vm.calculator,
+                "settingsVM": vm.settings,
+            }.items():
+                ctx.setContextProperty(name, obj)
+
+            component = QQmlComponent(
+                engine,
+                QUrl.fromLocalFile(
+                    str(Path("qml/pages/PrintingPage.qml").resolve())),
+            )
+            if component.isError():
+                print(json.dumps({"errors": [str(e) for e in component.errors()]}))
+                app.quit()
+                return
+            root = component.create()
+            if root is None:
+                print(json.dumps({"errors": [str(e) for e in component.errors()]}))
+                app.quit()
+                return
+
+            popup = root.findChild(QObject, "completionPopup")
+            editor = root.findChild(QObject, "printExpressionInput")
+            area = editor.findChild(QObject, "codeTextArea") if editor else None
+            if popup is None or area is None:
+                print(json.dumps({
+                    "errors": [str(e) for e in component.errors()],
+                    "popup": popup is not None,
+                    "editor": editor is not None,
+                }))
+                app.quit()
+                return
+
+            area.setProperty("text", "si")
+            area.setProperty("cursorPosition", 2)
+            requested = QMetaObject.invokeMethod(
+                popup, "request", Qt.ConnectionType.DirectConnection,
+                Q_ARG("QVariant", True))
+            value = popup.property("items")
+            rows = value.toVariant() if hasattr(value, "toVariant") else (value or [])
+            labels = [row.get("label") for row in rows if isinstance(row, dict)]
+            sin_index = labels.index("sin") if "sin" in labels else 0
+            # The list's selection contract, without needing a real window.
+            QMetaObject.invokeMethod(
+                popup, "move", Qt.ConnectionType.DirectConnection,
+                Q_ARG("QVariant", 1))
+            moved_index = popup.property("currentIndex")
+            accepted = QMetaObject.invokeMethod(
+                popup, "accept", Qt.ConnectionType.DirectConnection,
+                Q_ARG("QVariant", sin_index))
+            print(json.dumps({
+                "errors": [str(e) for e in component.errors()],
+                "requested": requested,
+                "accepted": accepted,
+                "rows": len(rows),
+                "labels": labels,
+                "movedIndex": moved_index,
+                "text": area.property("text"),
+                "cursor": area.property("cursorPosition"),
+            }))
+            app.quit()
+
+        if __name__ == "__main__":
+            main()
+        """
+    )
+    assert events["errors"] == [], events["errors"]
+    assert events["requested"] is True, events
+    assert events["accepted"] is True, events
+    assert events["movedIndex"] == 1, events
+    assert events["rows"] > 0, events
+    assert "sin" in events["labels"], events
+    assert events["text"] == "sin", events
+    assert events["cursor"] == 3, events
+
+
+def test_completion_refresh_keeps_the_list_open():
+    """Typing must refine the open list, not close/reopen it or replay its entry.
+
+    The bug was visible as a flash on every key: the caret move closed the old
+    popup, the debounced request reopened it, and reassigning the JS array reset
+    the ListView. This drives the same path twice in a real window and observes
+    the popup's `opened` count and the list's opacity.
+    """
+    events = run_script(
+        r"""
+        import json
+
+        import os
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+        import tempfile
+        from pathlib import Path
+
+        from PySide6.QtCore import Q_ARG, QMetaObject, QObject, Qt, QUrl
+        from PySide6.QtGui import QGuiApplication
+        from PySide6.QtQml import QQmlComponent, QQmlEngine
+        from PySide6.QtTest import QTest
+        from RinUI.core.config import RINUI_PATH
+
+        from python.settings import SettingsStore
+        from python.viewmodel.main_viewmodel import MainViewModel
+
+        QML = '''
+        import QtQuick
+        import QtQuick.Controls
+        import "../qml/components" as Comp
+
+        Window {
+            width: 700; height: 500; visible: true
+            property int opens: 0
+
+            Comp.CompletionPopup {
+                id: popup
+                editor: area
+                onOpened: opens += 1
+            }
+
+            TextArea {
+                id: area
+                objectName: "editor"
+                width: 300
+                height: 100
+                text: ""
+            }
+        }
+        '''
+
+        def main():
+            app = QGuiApplication([])
+            store = SettingsStore(Path(tempfile.mkdtemp()) / "config.yaml")
+            store.load()
+            vm = MainViewModel(store)
+
+            engine = QQmlEngine()
+            engine.addImportPath(str(RINUI_PATH))
+            ctx = engine.rootContext()
+            for name, obj in {
+                "vm": vm,
+                "calcVM": vm.calculator,
+                "settingsVM": vm.settings,
+            }.items():
+                ctx.setContextProperty(name, obj)
+
+            component = QQmlComponent(engine)
+            component.setData(
+                QML.encode(), QUrl.fromLocalFile(
+                    str(Path("qml/_completion_probe.qml").resolve())))
+            if component.isError():
+                print(json.dumps({"errors": [str(e) for e in component.errors()]}))
+                return
+            root = component.create()
+            if root is None:
+                print(json.dumps({"errors": [str(e) for e in component.errors()]}))
+                return
+
+            popup = root.findChild(QObject, "completionPopup")
+            area = root.findChild(QObject, "editor")
+            view = root.findChild(QObject, "completionList")
+            if popup is None or area is None or view is None:
+                print(json.dumps({"missing": True}))
+                return
+
+            def request():
+                QMetaObject.invokeMethod(
+                    popup, "request", Qt.ConnectionType.DirectConnection,
+                    Q_ARG("QVariant", True))
+
+            QMetaObject.invokeMethod(
+                area, "forceActiveFocus", Qt.ConnectionType.DirectConnection)
+            QTest.qWait(100)
+            area.setProperty("text", "")
+            area.setProperty("cursorPosition", 0)
+            request()
+            QTest.qWait(400)
+            first = {
+                "opens": root.property("opens"),
+                "visible": popup.property("visible"),
+                "opacity": view.property("opacity"),
+                "rows": view.property("count"),
+            }
+
+            # Refine the prefix while the list is open (the debounced path).
+            area.setProperty("text", "s")
+            area.setProperty("cursorPosition", 1)
+            request()
+            QTest.qWait(120)
+            second = {
+                "opens": root.property("opens"),
+                "visible": popup.property("visible"),
+                "opacity": view.property("opacity"),
+                "rows": view.property("count"),
+            }
+            print(json.dumps({"first": first, "second": second}))
+
+        if __name__ == "__main__":
+            main()
+        """
+    )
+    assert events["first"]["visible"] is True, events
+    assert events["first"]["rows"] > 0, events
+    assert events["second"]["visible"] is True, events
+    assert events["second"]["opens"] == events["first"]["opens"], events
+    assert events["second"]["opacity"] > 0.9, events
+
+
 def main() -> int:
     """Run every test_* function in this module."""
     tests = sorted(

@@ -6,6 +6,7 @@ just saves remembering them.
 
 
 from . import (
+    test_completion,
     test_model,
     test_printing,
     test_process,
@@ -17,6 +18,7 @@ from . import (
 )
 
 MODULES = (
+    test_completion,
     test_model,
     test_printing,
     test_protocol,

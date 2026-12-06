@@ -104,10 +104,23 @@ Item {
         return true
     }
 
+    //: The on-screen keyboard edits the focused code box. Tell that box's
+    //: completion list before the text changes, so it opens beside the input
+    //: (outside it) rather than over the keys.
+    function noteVirtualKeyboardTarget(target) {
+        if (!target)
+            return
+        if (target === codeArea.textArea)
+            codeArea.noteVirtualKeyboardInput()
+        else if (target === assignValueField.textArea)
+            assignValueField.noteVirtualKeyboardInput()
+    }
+
     function insertToInput(text) {
         const target = keyboardTarget()
         if (!target || !target.insert)
             return
+        noteVirtualKeyboardTarget(target)
         removeSelection(target)
         target.insert(target.cursorPosition, text)
     }
@@ -116,6 +129,7 @@ Item {
         const target = keyboardTarget()
         if (!target)
             return
+        noteVirtualKeyboardTarget(target)
         if (removeSelection(target))
             return
         if (target.cursorPosition > 0)

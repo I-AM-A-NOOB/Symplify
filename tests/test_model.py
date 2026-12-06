@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import warnings
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, Signal, Slot
 from PySide6.QtGui import QTextDocument
 from sympy import Integer, Integral, Matrix, Rational, Symbol, cos, factorial, sin
 
@@ -922,6 +922,59 @@ def test_print_expression_prints_markup_and_text():
     vm.calculator.convertExpression("sin(x)**2", "srepr")
     assert vm.calculator.printError == ""
     assert "sin(Symbol('x'))" in vm.calculator.printSource
+
+
+def test_completions_use_the_store_scope_and_static_names():
+    vm = new_vm()
+    assert vm.variables.addVariable("alpha", "2") is True
+
+    rows = vm.completions("al", 2, False)
+    assert rows
+    assert rows[0]["label"] == "alpha"
+    assert rows[0]["kind"] == "variable"
+    assert rows[0]["detail"] == "Integer"
+    assert (rows[0]["replaceStart"], rows[0]["replaceEnd"]) == (0, 2)
+    assert rows[0]["insertText"] == "alpha"
+
+    # A static function is offered by name; the reader decides the call shape.
+    sin = next(row for row in vm.completions("si", 2, False)
+               if row["label"] == "sin")
+    assert sin["insertText"] == "sin"
+    assert sin["caretOffset"] == 3
+
+    # An empty prefix is only the explicit Ctrl+Space path.
+    assert vm.completions("", 0, False) == []
+    assert vm.completions("", 0, True)
+
+
+class _CompletionEditor(QObject):
+    """The two things ``applyCompletion`` needs from a QML ``TextArea``."""
+
+    def __init__(self, text):
+        super().__init__()
+        self.doc = QTextDocument()
+        self.doc.setPlainText(text)
+        self.selected = None
+        self.setProperty("textDocument", self)
+
+    def textDocument(self):
+        return self.doc
+
+    @Slot(int, int)
+    def select(self, start, end):
+        self.selected = (start, end)
+
+
+def test_apply_completion_is_one_undo_step():
+    vm = new_vm()
+    editor = _CompletionEditor("si")
+    vm.applyCompletion(editor, 0, 2, "sin()", 4)
+
+    assert editor.doc.toPlainText() == "sin()"
+    assert editor.selected == (4, 4)
+    assert editor.doc.isUndoAvailable()
+    editor.doc.undo()
+    assert editor.doc.toPlainText() == "si"
 
 
 def test_print_draft_is_a_session_property():

@@ -42,20 +42,15 @@ from sympy.parsing.sympy_parser import (
     stringify_expr,
 )
 
+from ..names import UNSAFE_CALLS as _UNSAFE_CALLS
 from ..worker_protocol import Assignment, ErrorKind, ParsePolicy
 from .latex import render_latex, render_latex_definition
 from .plotting import Origin
 from .variable import is_sympy_name, sympy_callables, validate_name
 
-#: SymPy callables that parse/compile/print/evaluate strings or shells. They are
-#: removed from the parser's globals and rejected at the AST gate as well: the
-#: calculator's input is untrusted, and ``parse_expr`` itself is an ``eval``.
-_UNSAFE_CALLS = frozenset({
-    "S", "sympify", "parse_expr", "evaluate", "lambdify", "codegen",
-    "autowrap", "ufuncify", "llvm_callable", "import_module", "preview",
-    "init_printing", "init_session", "plot", "plot_implicit", "plot_parametric",
-    "plot3d", "pprint", "pretty_print", "print_tree", "pager_print", "textplot",
-})
+#: SymPy callables that parse/compile/print/evaluate strings or shells. The set
+#: lives in ``names.py`` so completion cannot offer a name the parser refuses
+#: (see ``names.is_expression_callable``).
 
 #: Constructors whose string argument is data, not source. ``Symbol``/``Function``
 #: carry names; ``symbols`` splits a whitespace/comma list of them; ``Float``

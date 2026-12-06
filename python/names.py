@@ -25,6 +25,38 @@ SYMPY_CONSTANTS = frozenset(_NAMES["constants"])
 SYMPY_CALLABLES = frozenset(_NAMES["callables"])
 SYMPY_VERSION = str(_NAMES.get("sympy_version", ""))
 
+#: SymPy callables the parser deliberately refuses: they parse/compile/print or
+#: shell out. The lexer can still colour them as callables (the table is the
+#: runtime namespace), but completion must not offer a name the parser rejects.
+#: Kept here so the parser and the completion list share one set.
+UNSAFE_CALLS = frozenset({
+    "S", "sympify", "parse_expr", "evaluate", "lambdify", "codegen",
+    "autowrap", "ufuncify", "llvm_callable", "import_module", "preview",
+    "init_printing", "init_session", "plot", "plot_implicit", "plot_parametric",
+    "plot3d", "pprint", "pretty_print", "print_tree", "pager_print", "textplot",
+})
+_REFUSED_PREFIXES = ("print_", "pprint_")
+
+
+def is_expression_callable(name: str) -> bool:
+    """True when the parser resolves ``name`` as a callable.
+
+    The filter mirrors the two rules in ``Calculator._parser_globals``. A name
+    added to ``UNSAFE_CALLS`` therefore disappears from completion in the same
+    edit that makes the parser reject it.
+    """
+    return (
+        name in SYMPY_CALLABLES
+        and name not in UNSAFE_CALLS
+        and not name.startswith(_REFUSED_PREFIXES)
+    )
+
+
+#: Callables completion may offer: the static table minus the parser's refusals.
+EXPRESSION_CALLABLES = frozenset(
+    name for name in SYMPY_CALLABLES if is_expression_callable(name)
+)
+
 #: The names a plot may leave free. The app no longer seeds them into the Store;
 #: they are ordinary free symbols, and only the legacy/headless path pre-fills a
 #: table with them. Kept here (zero SymPy) so the plot rule and the warning cannot
@@ -32,10 +64,13 @@ SYMPY_VERSION = str(_NAMES.get("sympy_version", ""))
 PLOTTING_NAMES = ("x", "y")
 
 __all__ = [
+    "EXPRESSION_CALLABLES",
     "PLOTTING_NAMES",
     "SYMPY_CALLABLES",
     "SYMPY_CONSTANTS",
     "SYMPY_VERSION",
+    "UNSAFE_CALLS",
+    "is_expression_callable",
     "is_sympy_name",
     "reserved_name_kind",
     "validate_name",

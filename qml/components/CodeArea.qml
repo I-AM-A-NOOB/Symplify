@@ -22,6 +22,11 @@ QQC2.TextArea {
     //: (see `CodeContextMenu`).
     CodeContextMenu { editor: area }
 
+    CompletionPopup {
+        id: completion
+        editor: area
+    }
+
     CodeInputLook { id: look }
 
     font: look.font
@@ -42,6 +47,10 @@ QQC2.TextArea {
     //: No Return action: in the table, Return ends the session, it does not open
     //: a line.
     function handleKey(event) {
+        // The completion list is above the editing mechanics: while it is open
+        // Enter/Tab accept a row, and Ctrl+Space asks for one.
+        if (completion.handleKey(event))
+            return true
         if (area.readOnly)
             return false
         if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))

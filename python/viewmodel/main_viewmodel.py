@@ -32,6 +32,7 @@ from PySide6.QtGui import (
 from .. import log_capture
 from ..brackets import parse_colors
 from ..code_style import Style, theme, to_rich_text
+from ..completion import completion_at
 from ..editing import apply as apply_edit
 from ..keyboard_config import load_keyboard_layout
 from ..latex_render import LatexStyle
@@ -675,6 +676,30 @@ class MainViewModel(QObject):
             return self._variable_manager.list_all()
         return {name: True for name in self._variables_vm.model.names()}
 
+    def _completion_scope(self) -> dict[str, str]:
+        """Committed variable names -> their type label, for completion.
+
+        The Store's local mirror is the source, never a blocking
+        ``store.snapshot()``: completion runs on the UI thread and must not wait
+        for IPC. An invalid Store entry is not in the calculation scope, so it
+        is not a candidate either.
+        """
+        model = self._variables_vm.model
+        if model.is_store_backed():
+            return {
+                entry.name: entry.type_label
+                for entry in model.entries()
+                if entry.valid
+            }
+        manager = self._variable_manager
+        if manager is None:
+            return {}
+        return {
+            entry.name: entry.type_label
+            for entry in manager.entries()
+            if entry.valid
+        }
+
     def _invalidate_scope(self, *_args) -> None:
         """A variable was written: markup classified names against the old scope."""
         self._scope_revision += 1
@@ -892,6 +917,65 @@ class MainViewModel(QObject):
             Q_ARG(int, edit.selection_end),
         )
         return True
+
+    @Slot(str, int, bool, result="QVariantList")
+    def completions(
+        self, text: str, caret: int, allow_empty: bool
+    ) -> list[dict[str, Any]]:
+        """The completion rows for the name token at ``caret``.
+
+        Pure work: the candidate table and the Store's mirrored names are
+        already in this process, so a keystroke never becomes an IPC request.
+        ``allow_empty`` is the Ctrl+Space path; the automatic trigger requires a
+        prefix. The policy is the same one the highlighter and parser use, so a
+        token boundary cannot disagree with them.
+        """
+        return [
+            item.to_dict()
+            for item in completion_at(
+                text,
+                caret,
+                self._completion_scope(),
+                self._settings.parse_policy(),
+                allow_empty=allow_empty,
+            )
+        ]
+
+    @Slot(QObject, int, int, str, int)
+    def applyCompletion(
+        self, editor: QObject, start: int, end: int, text: str, caret_offset: int
+    ) -> None:
+        """Replace ``[start, end)`` with a completion in one undo step.
+
+        The popup hands back the token range and the candidate's insertion text;
+        this is the same ``QTextCursor.beginEditBlock`` shape as
+        :meth:`editCode`, so Ctrl+Z removes the whole completion instead of
+        peeling off the suffix the user did not type.
+        """
+        document = editor.property("textDocument")
+        text_document = None if document is None else document.textDocument()
+        if text_document is None:
+            return
+        length = max(0, text_document.characterCount() - 1)
+        start = max(0, min(start, length))
+        end = max(start, min(end, length))
+        cursor = QTextCursor(text_document)
+        cursor.beginEditBlock()
+        try:
+            cursor.setPosition(start)
+            cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+            cursor.insertText(text)
+        finally:
+            cursor.endEditBlock()
+        new_length = length - (end - start) + len(text)
+        position = max(0, min(start + caret_offset, new_length))
+        QMetaObject.invokeMethod(
+            editor,
+            "select",
+            Qt.ConnectionType.DirectConnection,
+            Q_ARG(int, position),
+            Q_ARG(int, position),
+        )
 
     @Slot(str, bool, result=str)
     def highlighted(self, text: str, dark: bool) -> str:

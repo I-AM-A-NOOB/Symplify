@@ -39,6 +39,14 @@ Item {
     property alias readOnly: input.readOnly
     property alias textArea: input
 
+    //: The on-screen keyboard inserts through `TextArea.insert`, not a key
+    //: event, so the list cannot tell where the text came from. Its caller says
+    //: so before the edit: the next list sits outside the box, to the right,
+    //: instead of under the caret where it would cover the keyboard.
+    function noteVirtualKeyboardInput() {
+        completion.besideInput = true
+    }
+
     //: What this key would edit, or "" to leave it to the control. A character
     //: key is only interesting when it is one of the brackets/quotes; Tab and
     //: Shift+Tab always are. Return auto-indents only in a field that has not
@@ -96,6 +104,9 @@ Item {
         QQC2.TextArea {
             id: input
 
+            //: The inner text item, for a harness that needs the editor behind
+            //: the wrapper's aliases (Python cannot convert the alias value).
+            objectName: "codeTextArea"
             width: area.availableWidth
             textFormat: TextEdit.PlainText
             wrapMode: TextEdit.Wrap
@@ -120,6 +131,12 @@ Item {
                 }
                 if (!event.isAutoRepeat)
                     root.nonAutoRepeatPressed()
+                // The list owns Up/Down/Enter/Tab/Escape while it is open, and
+                // Ctrl+Space opens it; only then do the editing mechanics run.
+                if (completion.handleKey(event)) {
+                    event.accepted = true
+                    return
+                }
                 const action = root.editingAction(event)
                 if (action.length > 0 && root.applyEditing(action)) {
                     event.accepted = true
@@ -143,6 +160,14 @@ Item {
     CodeContextMenu {
         editor: input
         anchors.fill: parent
+    }
+
+    //: The list floats in the window, not inside this box: a 110px input pane
+    //: is shorter than eight rows, and clipping the candidates would make the
+    //: keyboard unreachable while it is open.
+    CompletionPopup {
+        id: completion
+        editor: input
     }
 
     //: The active bracket pair follows the caret, and clears when this editor

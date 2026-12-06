@@ -21,6 +21,11 @@
   the equation it solved. Unsupported or unevaluated forms are skipped.
 - **Code and Assign modes** — evaluate expressions, or write variables with
   `=`, `+=`, `-=`, `*=`, `/=`; the mode and inputs survive page switches.
+- **Autocomplete** — every expression input offers the Store's variables and
+  SymPy's constants/functions as you type, with VSCode-like category icons.
+  Names insert bare (`sin^2 x` and `sin x` stay legal); the list is local (no
+  worker round trip), Enter/Tab accepts, Ctrl+Space opens it explicitly, and the
+  on-screen keyboard opens it beside the input instead of over the keys.
 - **Variables and history** — snapshot variables with inline editing and search;
   every calculation becomes a searchable history card with copy and *Send to
   input*. Variables and history are persisted across launches.
@@ -69,10 +74,9 @@ result/plot ratio and keyboard collapsed state (P3).
 ### Editor and language
 
 - **VSCode-style input / IntelliSense.** Autocomplete for variables, functions and
-  constants; signature help; inline diagnostics; bracket matching. This needs a
-  stable expression language and a completion service over the existing backend
-  boundary; the Variables page's synchronous inline edit is a prerequisite to
-  move through the same path.
+  constants is implemented (local token/name data, no backend round trip);
+  bracket matching was already in place. Remaining: signature help and inline
+  diagnostics, which need call/argument metadata and span-carrying failures.
 - **Parser switches in Settings (implemented).** Calculation exposes the
   allowlisted syntax choices (`^` as power, implicit multiplication, implicit
   application, function exponentiation, split symbols, factorial notation).

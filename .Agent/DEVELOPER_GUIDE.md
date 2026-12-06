@@ -67,6 +67,11 @@ python/
   editing.py                    # What an editor key does (pure Python, zero Qt): one Edit per
                                 # key — pairs, skip-over, wrap, empty-pair Backspace, Tab/Shift+Tab,
                                 # Return indent. See Code editing.
+  completion.py                 # completion_at(text, caret, scope, policy) -> CompletionItem rows:
+                                # the name token under the caret, the prefix ranking and the
+                                # whole-token replacement range. It inserts the bare name, never a
+                                # call shape. Pure: the Store names and the static SymPy table are
+                                # already in the UI. See Code editing.
   indent_rainbow.py             # (start, length, level) for each line's leading whitespace, so
                                 # the highlighter can tint nesting depth. Zero Qt. See Code colouring.
   code_themes.py                # The colour families (a dark + a light member each), from VS Code's
@@ -238,6 +243,13 @@ qml/
                                 #     the press that opens it: one line per field, and the field's
                                 #     own Qt menu switched off with it — see the context-menu
                                 #     bullet under the trap list),
+                                #   CompletionPopup (the completion list: one Popup per code
+                                #     input, floating over the page rather than inside the
+                                #     110px box; it owns request/selection/acceptance while the
+                                #     TextArea keeps focus, the caret and the undo stack),
+                                #   SelectionBar (the selected-item accent bar shared by the
+                                #     History card and the completion list: caller-supplied
+                                #     height/y and its own enter animation, no Indicator -23),
                                 #   ExpanderRow (RinUI's SettingExpander with the fix that
                                 #     keeps its content's text cursors; a plain Expander
                                 #     would need the same one-liner),
@@ -1056,11 +1068,12 @@ transparent corner, not `srgba(255,255,255,1)`.
 - RinUI's `Indicator` (selected-item accent bar) lives in the `components/` dir, but the URI
   `RinUI.AdvancedComponents` **is not importable** (module URIs resolve by directory name here, so
   app code needs `import RinUI.components`; the root `RinUI` module does not export `Indicator`).
-  Its geometry is hardcoded for ~38px rows (`currentItemHeight - 23`, centered). The History page
-  therefore inlines its own bar for tall/variable cards (`height: card.height - 40`, 20px inset)
-  and uses `FocusIndicator` (root module) for the keyboard-focus ring. Reusing `Indicator` is
-  possible but re-derives the bar from RinUI's constant (a `height - 23` bar ≈ 11.5px inset), i.e.
-  it gives up the tuned 20px inset.
+  Its geometry is hardcoded for ~38px rows (`currentItemHeight - 23`, centered). The History card
+  and the completion list therefore share our `SelectionBar` for tall/variable cards and 26px rows
+  (`barHeight: card.height - 40`, 20px inset; the completion list uses `rowHeight * 0.4`). The
+  history card still uses `FocusIndicator` (root module) for the keyboard-focus ring. Reusing
+  `Indicator` would re-derive every bar from RinUI's constant (a `height - 23` bar ≈ 11.5px inset),
+  i.e. give up the tuned inset and the caller's height.
 - `Item.visualFocus` / `Item.focusReason` **do not exist on plain `Item`** in Qt 6 (they live on
   `Control`). `FocusIndicator.control` MUST therefore be a Control (`ItemDelegate`, `Button`, …),
   not a plain `Item` — otherwise its `visible` binding throws `ReferenceError` and falls back to
@@ -2209,8 +2222,61 @@ Positions are Python string indices, the same ones the lexer uses. QML text posi
 code units, so an astral character inside a string literal would offset the two; expressions are
 BMP in practice, and the lexer already shares this boundary.
 
-`tests/test_model.py` locks the pure decisions. The QML path is a launch check: type `(` in a Code
-box, Tab/Shift+Tab a selection, Backspace an empty pair, and undo each with one Ctrl+Z.
+**Completion reads the same token boundary.** `python/completion.py` is a pure function —
+`completion_at(text, caret, scope, policy)` — and `MainViewModel.completions(text, caret,
+allow_empty)` is its QML door. It uses `lexer.tokenize`, so `STRING` contents, numbers and attribute
+access are not name positions, and `split_symbols` does not split the token at the lexical layer.
+The whole name token is the replacement range, not just the prefix before the caret; a caret in
+`si|n` must not leave the old suffix behind. **Every candidate inserts its bare name**, never a
+call shape: the expression language also writes function application without parentheses
+(`sin^2 x`, `sin x`), so forcing `sin()` would make the list wrong for a legal spelling. The reader
+types `(` when they want a call. Variables come from the Store's **local mirror** (valid entries only),
+never a blocking `store.snapshot()`, and the static table is `names.EXPRESSION_CALLABLES` — the
+SymPy callables minus the parser's own refusals (`plot`, `sympify`, `print_*`), a filter shared with
+`Calculator` so completion cannot offer a name the parser rejects. An empty prefix is the explicit
+Ctrl+Space path; automatic triggers require a prefix and a focused, armed editor. `applyCompletion`
+is the same `QTextCursor.beginEditBlock` shape as `editCode`, so accepting is one undo step.
+
+`CompletionPopup` owns the popup and the key contract. It is a `Popup` (not a layout row) so eight
+rows can float over the page; its x/y are relative to the enclosing `CodeScrollArea` root or the
+bare `CodeArea`. The surface is opaque (`backgroundAcrylicColor`, not the translucent `cardColor`)
+with RinUI's `flyout` `Shadow` and border, its row selection copies `TableView` (`subtleTertiaryColor`
+plus `SelectionBar` and the `subtleSecondaryColor` fade), and opening replays TableView's
+`updateAnimation` (a small contentY shift plus fade). A keystroke refreshes the rows in place:
+the ListModel is updated row-by-row instead of reassigning `items` (which would reset `contentY`),
+and the selected label is preserved when still offered, so typing does not replay the drop-in or
+throw the list back to the top. `SelectionBar` is our own component, shared with
+the History card: the caller gives it `barHeight`/`barY` instead of borrowing `Indicator`'s
+`currentItemHeight - 23` geometry, and its `visible` toggle replays the same opacity/height/y enter
+animation. Here `barHeight` is `max(4, rowHeight * 0.4)` and `barY` defaults to centred. Holding
+Down/PageDown moves `contentY` with a `NumberAnimation` instead of `positionViewAtIndex`'s instant
+jump, so auto-repeat chases the selection smoothly. Each row carries a VSCode-like category icon:
+braces for a variable, a formula for a function, a number symbol for a constant. The editor keeps
+focus, so the list must never take it: `CodeScrollArea`/`CodeArea` call
+`completion.handleKey(event)` before their editing mechanics, and while the list is visible
+Up/Down/PageUp/PageDown move, Enter/Tab accept and Escape closes. The editor's own `textChanged`
+drives automatic requests (the on-screen keyboard uses `insert()` and therefore reaches the same
+path), while a `Qt.callLater` arming flag keeps page-construction text from opening a list.
+`onCursorPositionChanged` closes a list computed for a different caret; typing reopens it after the
+90ms debounce. `items` are `CompletionItem.to_dict()` rows (camelCase for QML). When the on-screen
+keyboard is the source, `CodeScrollArea.noteVirtualKeyboardInput()` (called by `InputPane` before
+inserting/backspacing) turns `besideInput` on: the list then sits outside the input box, to its
+right, rather than under the caret, so it cannot cover the keyboard; a physical key clears the flag.
+
+`tests/test_completion.py` locks the token boundary, ranking, bare-name insertion and the parser's
+refusals; `tests/test_model.py` locks the VM door and the one-undo-step acceptance; the QML path is
+a process test (request rows, move, accept one) plus a launch check: type `(`, Tab/Shift+Tab a
+selection, Backspace an empty pair, and undo each with one Ctrl+Z.
+
+**After a SymPy upgrade**, regenerate the static tables instead of editing them by hand:
+`uv run python scripts/update_sympy_names.py` writes `python/sympy_names.json` (version, constants,
+callables); `names.EXPRESSION_CALLABLES` filters that table with `UNSAFE_CALLS`. Run
+`tests.test_completion` and `tests.test_model`; `test_the_static_sympy_name_table_matches_the_runtime`
+fails if the JSON and the installed SymPy drift. If the upgrade adds a parse/compile/print/plot
+helper, add it to `UNSAFE_CALLS` in `names.py` in the same change — safety is app policy, not
+something the generator can infer. The UI reads only the JSON, so the completion path never imports
+SymPy. Future signature/documentation data belongs in the same generator (a separate JSON, loaded
+lazily) and must be held to the runtime by the same kind of test.
 
 ## Code colouring
 
@@ -3689,6 +3755,7 @@ files are also pytest-compatible if one is ever added). One command runs everyth
 
 ```bash
 uv run python -m tests                # every module
+uv run python -m tests.test_completion # token boundary, ranking, replacement range, refusals
 uv run python -m tests.test_model     # model + viewmodels
 uv run python -m tests.test_protocol  # worker DTOs, scope revisions, JSON round trips
 uv run python -m tests.test_store     # Store revisions, deltas, snapshot persistence
