@@ -176,6 +176,7 @@ Windows machine (the CI runner cannot complete this build) and published with:
 
 ```bash
 uv run python scripts/build_windows.py      # -> build/main.dist/symplify.exe
+uv run python scripts/build_windows.py --data-only  # QML/i18n/icon/docs refresh only
 uv run python scripts/release.py minor      # bump version (SemVer)
 uv run python scripts/release.py minor --publish   # bump, tag, build, package, publish
 ```

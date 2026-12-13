@@ -7,6 +7,7 @@ prunes the Qt modules the app never loads — Nuitka's PySide6 plugin bundles
 Run from the repository root::
 
     uv run python scripts/build_windows.py                # build + prune
+    uv run python scripts/build_windows.py --data-only    # refresh QML/i18n/icons/data only
     uv run python scripts/build_windows.py --prune-only   # re-prune an existing dist
 """
 
@@ -222,6 +223,24 @@ PRUNE_QML_DIRS = (
 )
 
 
+#: Files loaded at runtime from the distribution rather than compiled into it.
+#: `--data-only` refreshes these in seconds after a QML/i18n/icon/docs edit; it
+#: deliberately does not claim to handle a Python source change.
+_DATA_DIRS = ("qml", "i18n")
+_DATA_FILES = (
+    "icon/Symplify.svg",
+    "icon/Symplify.ico",
+    "icon/Symplify_mono_light.svg",
+    "icon/Symplify_mono_dark.svg",
+    "icon/Sigma_regular.svg",
+    "icon/Sigma_filled.svg",
+    "python/keyboard_config.yaml",
+    "python/sympy_docs.json",
+    "python/sympy_help.json",
+    "python/sympy_names.json",
+)
+
+
 #: One C compilation at a time, but only where the memory is short.
 #:
 #: `--low-memory` alone still runs several compilations at once, and the GitHub
@@ -341,8 +360,38 @@ def compile_translations() -> None:
         )
 
 
+def refresh_data() -> None:
+    """Copy the shipped non-Python data over an existing distribution.
+
+    QML, translations, icons and the generated SymPy JSON are loaded from the
+    tree beside the executable. A full Nuitka run recompiles/link the program
+    even when only those files changed; this path updates them in place and
+    then re-applies the same prune/style post-processing. Python changes still
+    require a normal build.
+    """
+    if not DIST.is_dir():
+        sys.exit(f"nothing to update: {DIST} does not exist; build first")
+    compile_translations()
+    for name in _DATA_DIRS:
+        source = ROOT / name
+        target = DIST / name
+        if target.exists():
+            shutil.rmtree(target)
+        shutil.copytree(source, target)
+    for relative in _DATA_FILES:
+        source = ROOT / relative
+        target = DIST / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+    print(f"Refreshed runtime data in {DIST}")
+    print(f"Pruned {prune_qt(DIST) / 1e6:.1f} MB of unused Qt modules")
+    _style_dlls(DIST)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-only", action="store_true",
+                        help="refresh QML/i18n/icons/runtime data without Nuitka")
     parser.add_argument("--prune-only", action="store_true",
                         help="re-prune an existing build/main.dist (no Nuitka run)")
     args = parser.parse_args()
@@ -353,6 +402,10 @@ def main() -> int:
         print(hint)
     else:
         print(f"Qt {'.'.join(str(p) for p in QT_VERIFIED)}: module lists verified.")
+
+    if args.data_only:
+        refresh_data()
+        return 0
 
     if args.prune_only:
         if not DIST.is_dir():

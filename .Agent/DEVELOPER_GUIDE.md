@@ -419,7 +419,8 @@ scripts/
   build_icon.py                 # Regenerates icon/Symplify.ico + both single-ink watermark SVGs +
                                 # icons-png/ from the SVG (Qt, so no external tool - see the
                                 # icon bullet under Building)
-  build_windows.py              # Nuitka standalone build
+  build_windows.py              # Nuitka standalone build; --data-only refreshes
+                                # QML/i18n/icons/docs without recompiling
   release.py                    # SemVer bump (pyproject + python/version.py), optional tag,
                                 # and the separable release stages: --package-only builds the
                                 # portable zip and setup executable; --publish-only uploads
@@ -3494,6 +3495,13 @@ The script is two steps: the Nuitka run, then `prune_qt`. Nuitka's PySide6 plugi
 module it can find, where the app loads 23 of them — QtWebEngineCore alone was 205 MB of the 513 MB
 dist. `--prune-only` re-runs just the second step against an existing `build/main.dist/` (no
 rebuild), which is how a wrong list gets corrected without a second compile.
+
+`--data-only` is the fast path for QML, translations, icons and the generated SymPy JSON: it
+copies those runtime files into the existing `build/main.dist/` and re-runs the prune/style stage,
+without Nuitka. Use it for UI iteration; a Python source change still needs a normal build (or
+`uv run python main.py` for a source smoke). Nuitka has no production incremental mode, but its
+inline `clcache` is real: a no-change warm build measured 1472 cache hits / 0 misses in about
+7m41s, and a data-only refresh was sub-second.
 
 **Both Qt lists are evidence-backed — keep them that way when you touch them:**
 
