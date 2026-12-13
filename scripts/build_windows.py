@@ -102,13 +102,17 @@ CMD = [
     # repository, but `update_translations.py` produces the `.qm` files the app
     # actually loads.
     "--include-data-dir=i18n=i18n",
-    # The three files the running app reads: the title-bar/window SVG, the
-    # embedded .ico (also used by the window), and the watermark. Include them
-    # by name: `icon/` also holds design references (the Python logo and the
-    # hand sketch), which must not ship.
+    # The icon files the running app reads: the title-bar/window SVG, the
+    # embedded .ico (also used by the window), the two pre-toned watermark
+    # monograms, and the iconfont-style Sigma variants kept for future UI use.
+    # Include them by name: `icon/` also holds design references (the Python
+    # logo and the hand sketch), which must not ship.
     "--include-data-files=icon/Symplify.svg=icon/Symplify.svg",
     "--include-data-files=icon/Symplify.ico=icon/Symplify.ico",
-    "--include-data-files=icon/Symplify_mono.svg=icon/Symplify_mono.svg",
+    "--include-data-files=icon/Symplify_mono_light.svg=icon/Symplify_mono_light.svg",
+    "--include-data-files=icon/Symplify_mono_dark.svg=icon/Symplify_mono_dark.svg",
+    "--include-data-files=icon/Sigma_regular.svg=icon/Sigma_regular.svg",
+    "--include-data-files=icon/Sigma_filled.svg=icon/Sigma_filled.svg",
     "main.py",
 ]
 

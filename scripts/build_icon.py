@@ -36,11 +36,13 @@ kind, size and offset.
 
 Output: ``icon/Symplify.ico`` (committed — Nuitka embeds it and `main.py` loads
 it), ``icons-png/`` (git-ignored; the same nine sizes as loose PNGs, for
-anything that wants a raster), and ``icon/Symplify_mono.svg`` (committed — the
-result pane's watermark draws it: the same master geometry with one solid
-neutral ink instead of the gradients and duplicate shade layers, derived here so
-the master stays the artwork's only source and the two variants cannot drift
-apart).
+anything that wants a raster), and the single-ink watermark pair
+``icon/Symplify_mono_light.svg`` / ``icon/Symplify_mono_dark.svg`` (committed —
+the result pane picks the one matching the UI side; each keeps one copy of the
+master's unique paths and fills them with that side's LaTeX text colour, so the
+icon and the rolled formula match and the app never recolours either at show
+time). The master stays the artwork's only source and the variants cannot drift
+apart.
 """
 
 import re
@@ -55,11 +57,17 @@ from PySide6.QtSvg import QSvgRenderer
 ROOT = Path(__file__).resolve().parents[1]
 SVG = ROOT / "icon" / "Symplify.svg"
 ICO = ROOT / "icon" / "Symplify.ico"
-WATERMARK_SVG = ROOT / "icon" / "Symplify_mono.svg"
-#: A placeholder only: the app re-tints the fill to the current theme ink when it
-#: shows the watermark (see `CalculatorViewModel`), so the file stays valid on its
-#: own without being a fixed colour on screen.
-WATERMARK_INK = "#8d8d8d"
+WATERMARK_LIGHT = ROOT / "icon" / "Symplify_mono_light.svg"
+WATERMARK_DARK = ROOT / "icon" / "Symplify_mono_dark.svg"
+#: The old one-ink placeholder is replaced by the two side-specific files.
+WATERMARK_LEGACY = ROOT / "icon" / "Symplify_mono.svg"
+#: The two monochrome files use the same solid ink as the LaTeX watermark on
+#: their side: RinUI's light `textColor` (#1b1b1b) and dark `textColor` (#ffffff).
+#: The app selects the file by theme and never substitutes a fill.
+WATERMARK_INKS = {
+    WATERMARK_LIGHT: "#1b1b1b",
+    WATERMARK_DARK: "#ffffff",
+}
 PNG_DIR = ROOT / "icons-png"
 
 #: What Windows asks for, small to large. 256 is stored as a 0 byte in the
@@ -164,16 +172,13 @@ def read_ico(path: Path) -> list[tuple[int, str, int, int]]:
     return entries
 
 
-def write_watermark_svg() -> None:
-    """Derive the watermark SVG from the master (see the module docstring).
+def write_watermark_svgs() -> None:
+    """Derive the light/dark single-ink watermarks from the master.
 
-    The master may paint the same geometry several times for its gradient and
-    shade layers — the current artwork uses three unique paths, each repeated
-    once for an overlay. Monochrome keeps one copy of each exact path, with one
-    solid fill and no gradients. The fill is a placeholder the app substitutes
-    with the theme ink at show time; it exists so the file is a complete SVG on
-    its own. If the master ever has no path geometry, this fails rather than
-    writing an empty watermark.
+    The geometry is the master's unique paths (duplicate gradient/shade overlays
+    collapse to one copy each). Both files are one solid ink — the same colour
+    the LaTeX watermark renders in on that side — so the icon and the rolled
+    formula match, and the app never recolours either at show time.
     """
     master = SVG.read_text(encoding="utf-8")
     shapes = re.findall(r'<path\b[^>]*\bd="([^"]+)"', master)
@@ -183,20 +188,23 @@ def write_watermark_svg() -> None:
             "The master SVG has no <path d=...> geometry; update the watermark "
             "derivation."
         )
-    paths = "\n".join(
-        f'  <path fill="{WATERMARK_INK}" d="{shape}"/>' for shape in unique
-    )
-    output = (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">\n'
-        "  <!-- Derived from icon/Symplify.svg by scripts/build_icon.py; the\n"
-        "       master is the only source of the artwork. -->\n"
-        f"{paths}\n"
-        "</svg>\n"
-    )
-    WATERMARK_SVG.write_text(output, encoding="utf-8")
-    print(f"watermark: {WATERMARK_SVG.relative_to(ROOT).as_posix()} "
-          f"({WATERMARK_SVG.stat().st_size} bytes)")
+    for target, ink in WATERMARK_INKS.items():
+        side = "dark" if target is WATERMARK_DARK else "light"
+        paths = "\n".join(f'  <path fill="{ink}" d="{shape}"/>' for shape in unique)
+        output = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            "<!-- Derived from icon/Symplify.svg by scripts/build_icon.py.\n"
+            "     One solid ink for the "
+            f"{side}-side LaTeX text colour ({ink}); the app selects\n"
+            "     the file by theme and never substitutes a fill. -->\n"
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">\n'
+            f"{paths}\n"
+            "</svg>\n"
+        )
+        target.write_text(output, encoding="utf-8")
+        print(f"watermark: {target.relative_to(ROOT).as_posix()} "
+              f"({target.stat().st_size} bytes)")
+    WATERMARK_LEGACY.unlink(missing_ok=True)
 
 
 def main() -> int:
@@ -205,7 +213,7 @@ def main() -> int:
 
     _app()
 
-    write_watermark_svg()
+    write_watermark_svgs()
     print(f"source   : {SVG.relative_to(ROOT).as_posix()}")
     master = render_master()
 

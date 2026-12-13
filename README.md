@@ -21,11 +21,21 @@
   the equation it solved. Unsupported or unevaluated forms are skipped.
 - **Code and Assign modes** — evaluate expressions, or write variables with
   `=`, `+=`, `-=`, `*=`, `/=`; the mode and inputs survive page switches.
-- **Autocomplete** — every expression input offers the Store's variables and
-  SymPy's constants/functions as you type, with VSCode-like category icons.
+- **Code intelligence** — every expression input offers the Store's variables
+  and SymPy's constants/functions as you type, with VSCode-like category icons.
   Names insert bare (`sin^2 x` and `sin x` stay legal); the list is local (no
-  worker round trip), Enter/Tab accepts, Ctrl+Space opens it explicitly, and the
-  on-screen keyboard opens it beside the input instead of over the keys.
+  worker round trip), Enter/Tab accepts, and Ctrl+Space asks explicitly; Esc
+  dismisses the current card without turning the feature off. Calculations
+  temporarily hide cards and diagnostic marks. The on-screen keyboard opens the
+  list beside the input. Inside an
+  explicit call (`integrate(x, ...)`) a read-only hint shows the signature and
+  bolds the active parameter. The selected completion row opens a floating,
+  selectable/copyable document with its signature and a generated summary, and
+  resting the pointer on a name shows the same documentation in a scrollable,
+  selectable card (with a stored variable's current value); moving onto the
+  card keeps it open so text can be copied. Diagnostic cards offer flat
+  **Fix** and **Fix all** buttons (plus `Ctrl+.`), such as inserting missing
+  `*` operators or replacing misspelled function names.
 - **Variables and history** — snapshot variables with inline editing and search;
   every calculation becomes a searchable history card with copy and *Send to
   input*. Variables and history are persisted across launches.
@@ -35,8 +45,10 @@
   picker; version, source form and native printer options are exposed per
   format. Printed output is never executed inside the app.
 - **On-screen keyboard** — seven YAML-configured tabs plus user copies in the
-  settings folder, an uppercase Shift layer, cursor keys and selection-aware
-  Backspace; mathematical glyphs are typeset through the LaTeX renderer and
+  settings folder, an uppercase Shift layer, cursor keys, a completion toggle
+  and selection-aware Backspace; brackets and quotes pair/skip like physical
+  typing, and Backspace deletes an empty pair or one indentation level.
+  Mathematical glyphs are typeset through the LaTeX renderer and
   insert plain SymPy syntax.
 - **Themes and typography** — light/dark/system themes follow the OS live, three
   configurable font stacks and a single hand-editable YAML settings file.
@@ -73,10 +85,15 @@ result/plot ratio and keyboard collapsed state (P3).
 
 ### Editor and language
 
-- **VSCode-style input / IntelliSense.** Autocomplete for variables, functions and
-  constants is implemented (local token/name data, no backend round trip);
-  bracket matching was already in place. Remaining: signature help and inline
-  diagnostics, which need call/argument metadata and span-carrying failures.
+- **VSCode-style input / IntelliSense.** Autocomplete, signature help and
+  hover docs are implemented (local token/name/signature/doc data, no backend
+  round trip); bracket matching was already in place. Lexical problems
+  (unterminated strings, disabled juxtaposition/`!`, unmatched brackets) are
+  wave-underlined locally, and a failed calculation marks the offending call or
+  attribute in red once the worker names it — the mark stops when the reader
+  edits that line, and pointing at it explains the failure. Quick Fix applies
+  the safe local edits; parser-generated offsets get best-effort syntax spans.
+  Remaining: variable definition/peek/rename and broader code actions.
 - **Parser switches in Settings (implemented).** Calculation exposes the
   allowlisted syntax choices (`^` as power, implicit multiplication, implicit
   application, function exponentiation, split symbols, factorial notation).
@@ -142,6 +159,14 @@ cd Symplify
 uv sync
 uv run python main.py
 ```
+
+On Linux/WSL the GPU plot path needs a compute-capable Qt RHI backend (Vulkan);
+with Qt Quick's default OpenGL the app automatically uses qmlmathplot's CPU
+fallback, so plots still draw. `SYMPLIFY_PLOT_RENDER_MODE=gpu|cpu` overrides the
+choice. In WSL, using the host GPU needs the user in the `render`/`video`
+groups (`sudo usermod -aG render,video "$USER"`, then restart WSL) and
+`QSG_RHI_BACKEND=vulkan`; if Vulkan is not available, the CPU fallback is the
+supported path.
 
 ## Build and release
 

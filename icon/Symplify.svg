@@ -10,38 +10,36 @@
 </g>
 <defs>
   <linearGradient id="grad_bot" x1="58" y1="228" x2="212" y2="154" gradientUnits="userSpaceOnUse">
-    <stop offset="0" stop-color="#5822A8"/><stop offset="0.30" stop-color="#8448E6"/>
-    <stop offset="0.65" stop-color="#9A56F4"/><stop offset="0.88" stop-color="#C86AF6"/>
-    <stop offset="1" stop-color="#EB8BF2"/>
+    <stop offset="0" stop-color="#306998"/><stop offset="0.35" stop-color="#5A9FD4"/>
+    <stop offset="0.72" stop-color="#FFD43B"/><stop offset="1" stop-color="#FFE873"/>
   </linearGradient>
   <linearGradient id="shad_bot_left" x1="81.7" y1="218.5" x2="124.0" y2="248.7" gradientUnits="userSpaceOnUse">
-    <stop offset="0" stop-color="#1A0548" stop-opacity="0.88"/>
-    <stop offset="0.34" stop-color="#2C0E68" stop-opacity="0.44"/>
-    <stop offset="0.76" stop-color="#30116E" stop-opacity="0.06"/>
-    <stop offset="1" stop-color="#30116E" stop-opacity="0"/>
+    <stop offset="0" stop-color="#0E2233" stop-opacity="0.88"/>
+    <stop offset="0.34" stop-color="#183854" stop-opacity="0.46"/>
+    <stop offset="0.76" stop-color="#224C70" stop-opacity="0.08"/>
+    <stop offset="1" stop-color="#224C70" stop-opacity="0"/>
   </linearGradient>
   <linearGradient id="grad_chevron" x1="68" y1="48" x2="52" y2="238" gradientUnits="userSpaceOnUse">
-    <stop offset="0" stop-color="#5A1C9E"/><stop offset="0.28" stop-color="#843EDC"/>
-    <stop offset="0.54" stop-color="#B457F4"/><stop offset="0.82" stop-color="#EA75F0"/>
-    <stop offset="1" stop-color="#FFBAC7"/>
+    <stop offset="0" stop-color="#306998"/><stop offset="0.28" stop-color="#356F9F"/>
+    <stop offset="0.54" stop-color="#3874A4"/><stop offset="0.82" stop-color="#4583B5"/>
+    <stop offset="1" stop-color="#5A9FD4"/>
   </linearGradient>
   <linearGradient id="shad_chev_top" x1="81.7" y1="37.5" x2="113.0" y2="81.5" gradientUnits="userSpaceOnUse">
-    <stop offset="0" stop-color="#1D064A" stop-opacity="0.88"/>
-    <stop offset="0.35" stop-color="#2D0F69" stop-opacity="0.44"/>
-    <stop offset="0.80" stop-color="#30116E" stop-opacity="0"/>
+    <stop offset="0" stop-color="#0E2233" stop-opacity="0.88"/>
+    <stop offset="0.35" stop-color="#183854" stop-opacity="0.46"/>
+    <stop offset="0.80" stop-color="#224C70" stop-opacity="0"/>
   </linearGradient>
   <radialGradient id="rad_chev_bl" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(95 -55 45 110 66 216)">
-    <stop offset="0.62" stop-color="#8B52F4" stop-opacity="0"/>
-    <stop offset="1" stop-color="#30116E" stop-opacity="0.24"/>
+    <stop offset="0.62" stop-color="#5A9FD4" stop-opacity="0"/>
+    <stop offset="1" stop-color="#1B3D5B" stop-opacity="0.26"/>
   </radialGradient>
   <linearGradient id="grad_top" x1="45" y1="16" x2="211" y2="96" gradientUnits="userSpaceOnUse">
-    <stop offset="0.02" stop-color="#FFBAC7"/><stop offset="0.22" stop-color="#F07DF0"/>
-    <stop offset="0.52" stop-color="#C859F7"/><stop offset="0.80" stop-color="#8B52F4"/>
-    <stop offset="1" stop-color="#654CE6"/>
+    <stop offset="0.02" stop-color="#FFE873"/><stop offset="0.30" stop-color="#FFD43B"/>
+    <stop offset="0.68" stop-color="#5A9FD4"/><stop offset="1" stop-color="#306998"/>
   </linearGradient>
   <radialGradient id="rad_top" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(154 56 -56 110 86 26)">
-    <stop offset="0.65" stop-color="#8B52F4" stop-opacity="0"/>
-    <stop offset="1" stop-color="#30116E" stop-opacity="0.28"/>
+    <stop offset="0.65" stop-color="#306998" stop-opacity="0"/>
+    <stop offset="1" stop-color="#16334C" stop-opacity="0.30"/>
   </radialGradient>
   <clipPath id="clip0_sigma"><rect width="256" height="256" fill="white"/></clipPath>
 </defs>

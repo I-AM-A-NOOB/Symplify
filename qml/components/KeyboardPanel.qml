@@ -84,11 +84,11 @@ Rectangle {
         spacing: 8
 
         // Toolbar: above the tab strip and separate from both it and the key
-        // grid. Shift is a real ToggleButton (accent when locked); the cursor,
-        // undo/redo and backspace buttons stay transparent. The separators mark
-        // the three groups — Shift | cursor + history | Backspace — and
-        // Backspace stays on the opposite end so it cannot be hit while
-        // reaching for an arrow.
+        // grid. Shift and the completion toggle are the mode switches (accent
+        // when on); the cursor, undo/redo and backspace buttons stay
+        // transparent. The separators mark the groups — Shift | cursor +
+        // history | completion | Backspace — and Backspace stays on the
+        // opposite end so it cannot be hit while reaching for an arrow.
         RowLayout {
             objectName: "keyboardToolbar"
 

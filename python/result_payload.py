@@ -88,6 +88,10 @@ def result_view(
         scope_revision=scope_revision,
         profile_id=profile_id,
         error_kind=result.kind.name,
+        error_code=result.code,
+        error_source=result.source,
+        error_start=result.start,
+        error_length=result.length,
         canonical_input=canonical_input,
     )
 

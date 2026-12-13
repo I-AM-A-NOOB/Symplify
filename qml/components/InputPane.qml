@@ -34,6 +34,14 @@ Item {
     //: or jumping in the destination field.
     property bool repeatGuard: false
 
+    //: One-shot: focus is forced again when the window first becomes active.
+    //: `Component.onCompleted` runs before the window is shown/activated (and
+    //: RinUI re-applies its native flags afterwards), so on a cold launch the
+    //: first keystrokes could otherwise go nowhere — breaking both bracket
+    //: pairing and completion until the reader clicked the editor.
+    property bool startupFocusDone: false
+    property int startupFocusTries: 0
+
     function consumeRepeat(event) {
         if (event.isAutoRepeat) {
             if (root.repeatGuard) {
@@ -46,10 +54,22 @@ Item {
         return false
     }
 
+    Connections {
+        target: Window.window
+
+        function onActiveChanged() {
+            if (Window.window && Window.window.active)
+                Qt.callLater(root.tryStartupFocus)
+        }
+    }
+
     Component.onCompleted: {
         // CodeScrollArea owns the highlighter, so Code and Variables expression
         // boxes cannot attach two highlighters to the same document.
         codeInput.forceActiveFocus()
+        // If the window is already active, the Connections signal has fired
+        // before this component existed; the retry timer covers that case too.
+        Qt.callLater(root.tryStartupFocus)
     }
 
     //: The focused text input *inside this pane*, if any.
@@ -121,6 +141,13 @@ Item {
         if (!target || !target.insert)
             return
         noteVirtualKeyboardTarget(target)
+        // The soft keyboard goes through the same pair/skip/wrap rules as a
+        // physical key. `editCode` answers False for a plain character (or a
+        // lone closer), where the fallback inserts it like before.
+        if (text.length === 1
+                && vm.editCode(target, target.selectionStart,
+                               target.selectionEnd, text))
+            return
         removeSelection(target)
         target.insert(target.cursorPosition, text)
     }
@@ -130,6 +157,11 @@ Item {
         if (!target)
             return
         noteVirtualKeyboardTarget(target)
+        // Empty-pair deletion and one-level indent removal are the same rules
+        // as the physical Backspace; a normal character falls through.
+        if (vm.editCode(target, target.selectionStart,
+                        target.selectionEnd, "backspace"))
+            return
         if (removeSelection(target))
             return
         if (target.cursorPosition > 0)
@@ -201,6 +233,44 @@ Item {
 
     function focusCode() {
         codeInput.forceActiveFocus()
+    }
+
+    //: The current mode's first editor, for the window's first activation.
+    function focusModeInput() {
+        if (calcVM.inputMode === 0)
+            focusCode()
+        else
+            focusAssignName()
+    }
+
+    //: Keep trying until the mode's editor really owns active focus. The native
+    //: window is recreated when RinUI removes FramelessWindowHint (and again on
+    //: activation), which can silently drop the focus set in onCompleted.
+    function tryStartupFocus() {
+        if (root.startupFocusDone)
+            return
+        if (!Window.window || !Window.window.visible)
+            return
+        const target = calcVM.inputMode === 0 ? codeInput : assignNameField
+        if (target.activeFocus) {
+            root.startupFocusDone = true
+            return
+        }
+        if (root.startupFocusTries >= 20) {
+            // Give up rather than steal focus from whatever the reader chose.
+            root.startupFocusDone = true
+            return
+        }
+        root.startupFocusTries += 1
+        if (Window.window.active)
+            root.focusModeInput()
+    }
+
+    Timer {
+        interval: 100
+        repeat: true
+        running: !root.startupFocusDone
+        onTriggered: root.tryStartupFocus()
     }
 
     function focusAssignName() {

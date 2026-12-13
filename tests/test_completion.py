@@ -41,8 +41,20 @@ def test_variables_are_offered_and_shadow_static_names():
         replace_start=0,
         replace_end=2,
         caret_offset=3,
+        documentation="Stored variable of type Integer.",
     )
     assert _labels(rows).count("sin") == 1
+
+
+def test_static_candidates_carry_docs_and_signatures():
+    rows = completion_at("sin", 3)
+    first = next(row for row in rows if row.label == "sin")
+    assert first.signature == "sin(arg)"
+    assert "sine function" in first.documentation
+
+    pi = next(row for row in completion_at("pi", 2) if row.label == "pi")
+    assert pi.signature == ""
+    assert "ratio" in pi.documentation or "constant" in pi.documentation
 
 
 def test_functions_insert_the_bare_name():

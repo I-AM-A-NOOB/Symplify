@@ -96,6 +96,15 @@ class ErrorKind(Enum):
     TIMEOUT = auto()
 
 
+#: Stable ids for the failure rules that can point at the user's own characters.
+#: They travel beside the span so the editor can classify a mark without reading
+#: the translated message; quick fixes and tests key off these.
+ERROR_UNKNOWN_FUNCTION = "unknown-function"
+ERROR_UNSAFE_CALL = "unsafe-call"
+ERROR_UNSAFE_ATTRIBUTE = "unsafe-attribute"
+ERROR_SYNTAX = "syntax"
+
+
 @dataclass(frozen=True)
 class Assignment:
     """A write to the variable store, as a request rather than a string.
@@ -924,7 +933,10 @@ class ResultView:
     :class:`PlotSpec` rows, and ``scope_revision`` says which Store revision the
     answer was computed against. ``error_kind`` is the ``ErrorKind`` member name
     (``"TIMEOUT"``, ``"INVALID_NAME"``, …) for a failure and empty for a success:
-    the UI's follow-up decisions must not re-derive it from the message.
+    the UI's follow-up decisions must not re-derive it from the message. A
+    failure that can point at the user's characters also carries
+    ``error_code``/``error_source``/``error_start``/``error_length`` (see the
+    field comments); a success and a message-only failure leave them empty.
     """
 
     request_id: int
@@ -939,6 +951,16 @@ class ResultView:
     scope_revision: int
     profile_id: str
     error_kind: str = ""
+    #: The failure's range in the user's text: ``error_source`` is the text the
+    #: offsets index (the editor that submitted it — an assignment's value
+    #: field, not its ``name op value`` request), and ``error_code`` names the
+    #: rule (``ERROR_UNKNOWN_FUNCTION``, …). Empty/-1/0 means the failure has no
+    #: usable position; the editor compares ``error_source`` with its own text,
+    #: so an edited line stops being marked.
+    error_code: str = ""
+    error_source: str = ""
+    error_start: int = -1
+    error_length: int = 0
     #: An assignment's string-only Store candidate. ``None`` for a read or a
     #: failure; the UI commits it and never touches the SymPy value.
     entry: StoreEntryCandidate | None = None
@@ -976,6 +998,23 @@ class ResultView:
         _profile(self.profile_id)
         if not isinstance(self.error_kind, str):
             raise ProtocolError("error_kind must be a string")
+        if not isinstance(self.error_code, str):
+            raise ProtocolError("error_code must be a string")
+        if not isinstance(self.error_source, str):
+            raise ProtocolError("error_source must be a string")
+        _as_int(self.error_start, "error_start")
+        _as_int(self.error_length, "error_length")
+        if self.error_length:
+            if not self.error_code:
+                raise ProtocolError("a failure span needs a rule code")
+            if not self.error_source:
+                raise ProtocolError("a failure span needs its source text")
+            if self.error_start < 0:
+                raise ProtocolError("error_start must not be negative")
+            if self.error_start + self.error_length > len(self.error_source):
+                raise ProtocolError("the failure span runs past its source text")
+        elif self.error_start != -1:
+            raise ProtocolError("error_start must be -1 without a span")
         if self.entry is not None and not isinstance(self.entry, StoreEntryCandidate):
             raise ProtocolError("entry must be a StoreEntryCandidate or None")
         if not isinstance(self.canonical_input, str):
@@ -998,6 +1037,10 @@ class ResultView:
             "scope_revision": self.scope_revision,
             "profile_id": self.profile_id,
             "error_kind": self.error_kind,
+            "error_code": self.error_code,
+            "error_source": self.error_source,
+            "error_start": self.error_start,
+            "error_length": self.error_length,
             "entry": None if self.entry is None else self.entry.to_dict(),
             "canonical_input": self.canonical_input,
             "srepr": self.srepr,
@@ -1022,6 +1065,10 @@ class ResultView:
             scope_revision=_revision(data, "scope_revision"),
             profile_id=_text(data, "profile_id", default="default", allow_empty=False),
             error_kind=_text(data, "error_kind", default=""),
+            error_code=_text(data, "error_code", default=""),
+            error_source=_text(data, "error_source", default=""),
+            error_start=_as_int(_field(data, "error_start", -1), "error_start"),
+            error_length=_as_int(_field(data, "error_length", 0), "error_length"),
             entry=None if entry is None else StoreEntryCandidate.from_dict(entry),
             canonical_input=_text(data, "canonical_input", default=""),
             srepr=_text(data, "srepr", default=""),

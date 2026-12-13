@@ -19,6 +19,7 @@ sys.path.insert(0, REPO_ROOT)
 
 from python.worker_protocol import (  # noqa: E402
     DEFAULT_TRANSFORMATIONS,
+    ERROR_UNKNOWN_FUNCTION,
     KNOWN_TRANSFORMATIONS,
     PRINT_FORMATS,
     CommitRequest,
@@ -171,6 +172,10 @@ def test_result_view_round_trips_with_variants_and_a_plot_program():
         scope_revision=4,
         profile_id="default",
         error_kind="SYNTAX",
+        error_code=ERROR_UNKNOWN_FUNCTION,
+        error_source="1 + foo(2)",
+        error_start=4,
+        error_length=3,
         entry=StoreEntryCandidate(
             name="x",
             srepr="Integer(1)",
@@ -181,7 +186,45 @@ def test_result_view_round_trips_with_variants_and_a_plot_program():
     )
     assert wire(failure) == failure
     assert wire(failure).error_kind == "SYNTAX"
+    assert (
+        wire(failure).error_code,
+        wire(failure).error_source,
+        wire(failure).error_start,
+        wire(failure).error_length,
+    ) == (ERROR_UNKNOWN_FUNCTION, "1 + foo(2)", 4, 3)
     assert wire(failure).entry.name == "x"
+
+
+def test_result_view_rejects_a_malformed_failure_span():
+    def failure(**changes):
+        fields = dict(
+            request_id=8,
+            expression="foo(2)",
+            text="",
+            latex="",
+            is_error=True,
+            error_message="unknown function 'foo'",
+            hint="",
+            variants=(),
+            plot=(),
+            scope_revision=0,
+            profile_id="default",
+            error_kind="UNKNOWN_NAME",
+            error_code=ERROR_UNKNOWN_FUNCTION,
+            error_source="foo(2)",
+            error_start=0,
+            error_length=3,
+        )
+        fields.update(changes)
+        return ResultView(**fields)
+
+    failure()  # the well-formed span is the control
+    assert_raises(ProtocolError, lambda: failure(error_length=0), "length without start")
+    assert_raises(ProtocolError, lambda: failure(error_code=""), "span without a code")
+    assert_raises(ProtocolError, lambda: failure(error_source=""), "span without text")
+    assert_raises(ProtocolError, lambda: failure(error_start=-1), "negative start")
+    assert_raises(ProtocolError, lambda: failure(error_start=4), "span past the text")
+    assert_raises(ProtocolError, lambda: failure(error_start=1, error_length=99), "past")
 
 
 def test_printing_dtos_and_registry_round_trip():

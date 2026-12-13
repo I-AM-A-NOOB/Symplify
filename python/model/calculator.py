@@ -28,6 +28,7 @@ from typing import Any
 
 import sympy
 from sympy.parsing.sympy_parser import (
+    TokenError,
     auto_number,
     auto_symbol,
     convert_xor,
@@ -42,8 +43,18 @@ from sympy.parsing.sympy_parser import (
     stringify_expr,
 )
 
+from ..diagnostics import diagnostics as lexical_diagnostics
+from ..lexer import TokenKind, tokenize
 from ..names import UNSAFE_CALLS as _UNSAFE_CALLS
-from ..worker_protocol import Assignment, ErrorKind, ParsePolicy
+from ..worker_protocol import (
+    ERROR_SYNTAX,
+    ERROR_UNKNOWN_FUNCTION,
+    ERROR_UNSAFE_ATTRIBUTE,
+    ERROR_UNSAFE_CALL,
+    Assignment,
+    ErrorKind,
+    ParsePolicy,
+)
 from .latex import render_latex, render_latex_definition
 from .plotting import Origin
 from .variable import is_sympy_name, sympy_callables, validate_name
@@ -112,7 +123,25 @@ _TRANSFORMATIONS = {
 
 
 class _UnsafeExpression(ValueError):
-    """The transformed expression is outside the calculator's safe grammar."""
+    """The transformed expression is outside the calculator's safe grammar.
+
+    ``token`` is the rejected name, when there is one, so the failure can point
+    at its spelling in the user's text (see ``_span_of``). ``attribute`` says
+    the name was read after a dot; ``code`` is the stable rule id that travels
+    with the span.
+    """
+
+    def __init__(
+        self,
+        message: str,
+        token: str = "",
+        attribute: bool = False,
+        code: str = "",
+    ):
+        super().__init__(message)
+        self.token = token
+        self.attribute = attribute
+        self.code = code
 
 
 class _SyntaxProblem(ValueError):
@@ -198,7 +227,11 @@ def _validate_safe_ast(node: ast.AST, allowed_names: set[str]) -> None:
         if isinstance(node.func, ast.Name):
             name = node.func.id
             if name.startswith("__") or name in _UNSAFE_CALLS or name not in allowed_names:
-                raise _UnsafeExpression(f"function '{name}' is not allowed")
+                raise _UnsafeExpression(
+                    f"function '{name}' is not allowed",
+                    token=name,
+                    code=ERROR_UNSAFE_CALL,
+                )
             allow_strings = name in _STRING_CALLS
         elif isinstance(node.func, ast.Attribute):
             # A method call, never a bare attribute read: the base is an
@@ -206,7 +239,12 @@ def _validate_safe_ast(node: ast.AST, allowed_names: set[str]) -> None:
             # no dunder can reach a class or a function's globals.
             name = node.func.attr
             if "__" in name or name not in _SAFE_METHODS:
-                raise _UnsafeExpression(f"method '{name}' is not allowed")
+                raise _UnsafeExpression(
+                    f"method '{name}' is not allowed",
+                    token=name,
+                    attribute=True,
+                    code=ERROR_UNSAFE_ATTRIBUTE,
+                )
             _validate_safe_ast(node.func.value, allowed_names)
         else:
             # `f(x^2\n(x, 0, 1))`: a newline stops implicit multiplication from
@@ -255,7 +293,12 @@ def _validate_safe_ast(node: ast.AST, allowed_names: set[str]) -> None:
                 _validate_safe_ast(part, allowed_names)
     elif isinstance(node, ast.Attribute):
         if "__" in node.attr or node.attr not in _SAFE_PROPERTIES:
-            raise _UnsafeExpression("attribute access is only allowed for a SymPy method call")
+            raise _UnsafeExpression(
+                "attribute access is only allowed for a SymPy method call",
+                token=node.attr,
+                attribute=True,
+                code=ERROR_UNSAFE_ATTRIBUTE,
+            )
         _validate_safe_ast(node.value, allowed_names)
     else:
         raise _UnsafeExpression(f"{type(node).__name__} is not supported")
@@ -370,12 +413,23 @@ class Failure:
         kind: Why it failed (see ``ErrorKind``).
         message: What went wrong, safe to show the user.
         hint: Optional "did you mean" style suggestion.
+        code: Stable id of the rule that failed, for a span-carrying failure
+            (see ``worker_protocol.ERROR_*``). Empty when there is none.
+        source: The text ``start``/``length`` index into — the editor's own
+            characters, which for an assignment is its value field, not the
+            ``name op value`` request. Empty when the failure has no range.
+        start: 0-based offset of the offending text in ``source``, or -1.
+        length: Length of the offending text, 0 without a range.
     """
 
     expression: str
     kind: ErrorKind
     message: str
     hint: str = ""
+    code: str = ""
+    source: str = ""
+    start: int = -1
+    length: int = 0
 
 
 #: Result of any request: exactly one of the two shapes.
@@ -395,6 +449,70 @@ ASSIGN_OPS = frozenset({"="}) | frozenset(AUGMENTED_OPS)
 
 #: ``name(`` — a call, as opposed to juxtaposition like ``2(x + 1)``.
 _CALL_RE = re.compile(r"(?<![\w.])([^\W\d]\w*)\s*\(")
+
+
+def _call_span(text: str, name: str) -> tuple[str, int, int]:
+    """Where ``name`` is *called* in ``text``, as ``(source, start, length)``.
+
+    The parser names what it rejected but gives no offset: it runs on generated
+    code whose positions do not map back to the user's characters. The rejected
+    name's first call spelling in the original text is the one the parser read
+    from it — unlike a bare spelling, which ``foo + foo(2)`` would find first.
+    ``("", -1, 0)`` when the name is not called in the text.
+    """
+    if not name:
+        return "", -1, 0
+    for match in _CALL_RE.finditer(text):
+        if match.group(1) == name:
+            return text, match.start(1), len(match.group(1))
+    return "", -1, 0
+
+
+def _syntax_span(
+    text: str,
+    variables: Mapping[str, Any],
+    policy: ParsePolicy,
+) -> tuple[str, int, int, str]:
+    """A best-effort editor range for a parser grammar failure.
+
+    SymPy reports offsets in generated Python, not in the user's text. A
+    lexical diagnostic is already an exact position when one exists; otherwise
+    the grammar usually fails at a trailing operator, an operator following an
+    operator, or the final token. This is deliberately conservative: a wrong
+    range is worse than a message-only failure.
+    """
+    for row in lexical_diagnostics(text, variables, policy):
+        return text, row.start, row.length, row.code
+    tokens = [
+        token for token in tokenize(text, variables, policy)
+        if token.kind is not TokenKind.SPACE
+    ]
+    if not tokens:
+        return "", -1, 0, ERROR_SYNTAX
+    for index in range(1, len(tokens)):
+        if tokens[index].kind is TokenKind.OPERATOR \
+                and tokens[index - 1].kind is TokenKind.OPERATOR:
+            token = tokens[index]
+            return text, token.start, token.length, ERROR_SYNTAX
+    if tokens[-1].kind is TokenKind.OPERATOR:
+        token = tokens[-1]
+        return text, token.start, token.length, ERROR_SYNTAX
+    token = tokens[-1]
+    return text, token.start, token.length, ERROR_SYNTAX
+
+
+def _attribute_span(text: str, name: str) -> tuple[str, int, int]:
+    """Where ``name`` is read after a dot in ``text``.
+
+    ``foo + x.nope()`` must point at the attribute, not at the free ``foo``.
+    """
+    if not name:
+        return "", -1, 0
+    match = re.search(rf"\.\s*({re.escape(name)})(?!\w)", text)
+    if match is None:
+        return "", -1, 0
+    return text, match.start(1), len(match.group(1))
+
 
 #: Calls whose result is a different function of x, so a plot can show what it
 #: was derived from (see ``python/model/plotting.py``).
@@ -524,11 +642,17 @@ class Calculator:
         variables = dict(scope) if scope else {}
         unknown = self.unknown_calls(expression, variables)
         if unknown:
+            name = unknown[0]
+            source, start, length = _call_span(expression, name)
             return Failure(
                 expression,
                 ErrorKind.UNKNOWN_NAME,
-                f"unknown function '{unknown[0]}'",
-                self._suggest(unknown[0]),
+                f"unknown function '{name}'",
+                self._suggest(name),
+                code=ERROR_UNKNOWN_FUNCTION if length else "",
+                source=source,
+                start=start,
+                length=length,
             )
         return self._parse(expression, variables)
 
@@ -577,7 +701,18 @@ class Calculator:
 
         parsed = self.evaluate(assignment.expression, variables)
         if isinstance(parsed, Failure):
-            return Failure(request, parsed.kind, parsed.message, parsed.hint)
+            # The span indexes the value field, not this `name op value`
+            # request: that is the editor showing the text that failed.
+            return Failure(
+                request,
+                parsed.kind,
+                parsed.message,
+                parsed.hint,
+                code=parsed.code,
+                source=parsed.source,
+                start=parsed.start,
+                length=parsed.length,
+            )
 
         if op == "=":
             value = parsed.value
@@ -622,11 +757,59 @@ class Calculator:
                 text, recorder.namespace(scope), self.transformations
             )
         except _SyntaxProblem as exc:
-            return Failure(expression, ErrorKind.SYNTAX, str(exc), exc.hint)
+            source, start, length, code = _syntax_span(
+                expression, scope, self.parse_policy
+            )
+            return Failure(
+                expression,
+                ErrorKind.SYNTAX,
+                str(exc),
+                exc.hint,
+                code=code if length else "",
+                source=source,
+                start=start,
+                length=length,
+            )
         except _UnsafeExpression as exc:
-            return Failure(expression, ErrorKind.SYNTAX, str(exc))
-        except SyntaxError as exc:
-            return Failure(expression, ErrorKind.SYNTAX, str(exc))
+            if exc.attribute:
+                source, start, length = _attribute_span(expression, exc.token)
+            else:
+                source, start, length = _call_span(expression, exc.token)
+            return Failure(
+                expression,
+                ErrorKind.SYNTAX,
+                str(exc),
+                code=exc.code if length else "",
+                source=source,
+                start=start,
+                length=length,
+            )
+        except (SyntaxError, TokenError) as exc:
+            source, start, length, code = _syntax_span(
+                expression, scope, self.parse_policy
+            )
+            return Failure(
+                expression,
+                ErrorKind.SYNTAX,
+                str(exc),
+                code=code if length else "",
+                source=source,
+                start=start,
+                length=length,
+            )
+        except IndexError:
+            source, start, length, code = _syntax_span(
+                expression, scope, self.parse_policy
+            )
+            return Failure(
+                expression,
+                ErrorKind.SYNTAX,
+                "unbalanced brackets",
+                code=code if length else "",
+                source=source,
+                start=start,
+                length=length,
+            )
         except Exception as exc:
             return Failure(
                 expression, ErrorKind.INTERNAL, f"{type(exc).__name__}: {exc}"

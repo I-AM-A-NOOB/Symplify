@@ -206,13 +206,31 @@ def _operator_at(text: str, start: int, factorial: bool = True) -> str | None:
     return None
 
 
-#: Tokens that can stand on the left of a juxtaposition.
-_NAME_KINDS = frozenset({
+#: Tokens that spell a name: what stands on the left of a juxtaposition, what
+#: completion replaces and what hover can describe.
+NAME_KINDS = frozenset({
     TokenKind.NAME,
     TokenKind.VARIABLE,
     TokenKind.CALLABLE,
     TokenKind.CONSTANT,
 })
+
+
+def name_token_at(
+    tokens: Sequence[Token], position: int, *, include_end: bool = False
+) -> Token | None:
+    """The name token at ``position``, or None.
+
+    Completion's caret sits *after* the last typed character, so it passes
+    ``include_end``; hover points at a character and leaves it off.
+    """
+    for token in tokens:
+        if token.kind not in NAME_KINDS:
+            continue
+        end = token.start + token.length
+        if token.start <= position < end or (include_end and position == end):
+            return token
+    return None
 
 
 def _is_paren(text: str, token: Token) -> bool:
@@ -241,13 +259,13 @@ def _is_juxtaposed(text: str, previous: Token, token: Token) -> bool:
     """
     if previous.kind is TokenKind.NUMBER:
         return (
-            token.kind in _NAME_KINDS
+            token.kind in NAME_KINDS
             or token.kind is TokenKind.NUMBER
             or _is_paren(text, token)
         )
     if _is_closing_bracket(text, previous):
         return (
-            token.kind in _NAME_KINDS
+            token.kind in NAME_KINDS
             or token.kind is TokenKind.NUMBER
             or _is_paren(text, token)
         )

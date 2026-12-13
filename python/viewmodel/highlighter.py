@@ -19,7 +19,7 @@ from typing import Any
 from PySide6.QtGui import QColor, QSyntaxHighlighter, QTextCharFormat, QTextDocument
 from PySide6.QtQuick import QQuickTextDocument
 
-from ..brackets import pair_at
+from ..brackets import ERROR_COLOR, pair_at
 from ..code_style import (
     Style,
     bracket_color_for_layer,
@@ -28,6 +28,7 @@ from ..code_style import (
     spans,
     string_ranges,
 )
+from ..diagnostics import Diagnostic, diagnostics
 from ..indent_rainbow import spans as indent_spans
 from ..worker_protocol import ParsePolicy
 
@@ -50,6 +51,15 @@ ScopeProvider = Callable[[], Mapping[str, Any]]
 #: What the highlighter asks for the live parser profile.
 PolicyProvider = Callable[[], ParsePolicy]
 
+#: What the highlighter asks for the worker's failure on the document's text.
+#: ``python/diagnostics.semantic_diagnostic`` is the rule; the provider supplies
+#: the current result and applies the "is this still the failing text" check.
+SemanticProvider = Callable[[str], Diagnostic | None]
+
+#: Whether diagnostic marks are currently allowed. Syntax colouring stays on;
+#: a running calculation hides the marks until it finishes.
+MarksProvider = Callable[[], bool]
+
 
 class CodeHighlighter(QSyntaxHighlighter):
     """Paints every span :func:`code_style.spans` reports."""
@@ -61,11 +71,15 @@ class CodeHighlighter(QSyntaxHighlighter):
         styles: Mapping[Style, str] | None = None,
         bracket_colors: Sequence[str] | None = None,
         policy_provider: PolicyProvider | None = None,
+        semantic_provider: SemanticProvider | None = None,
+        marks_provider: MarksProvider | None = None,
         indent_rainbow: bool = True,
     ):
         super().__init__(document)
         self._scope_provider = scope_provider
         self._policy_provider = policy_provider
+        self._semantic_provider = semantic_provider
+        self._marks_provider = marks_provider
         # Stored as given: `color_for` owns the fallbacks (None/empty -> the
         # default palette or the bracket rainbow), so there is one such rule.
         self._styles = styles
@@ -191,7 +205,50 @@ class CodeHighlighter(QSyntaxHighlighter):
                         (start, length, self._background_format(base))
                     )
 
+            # Syntax and indent formats are ordered by position, but diagnostics
+            # are appended after all of them. setFormat is last-write-wins even
+            # across a range that starts earlier, so sorting diagnostics back
+            # into text order let the syntax span at `x` overwrite the tail of
+            # the `2x` error.
             formatted.sort(key=lambda item: item[0])
+
+            marks_on = (
+                self._marks_provider is None
+                or self._marks_provider()
+            )
+
+            # Lexical diagnostics are painted last, over the whole range and in
+            # the language's error ink. A diagnostic can cover several syntax
+            # spans (`2x`), and splitting it by syntax colour made the two
+            # halves carry different squiggles and left `2` looking like a valid
+            # number. One range, one error colour.
+            if marks_on:
+                for diagnostic in diagnostics(text, scope, policy):
+                    formatted.append(
+                        (
+                            diagnostic.start,
+                            diagnostic.length,
+                            self._diagnostic_format(ERROR_COLOR),
+                        )
+                    )
+
+            # The worker's failure is painted last, as the language server's
+            # red squiggle: the underline alone, so the token keeps its syntax
+            # colour and the lexical split above is not needed. The provider
+            # only answers while the document still holds the failing text.
+            if marks_on:
+                semantic = (
+                    None
+                    if self._semantic_provider is None
+                    else self._semantic_provider(text)
+                )
+                if semantic is not None and semantic.length > 0:
+                    start = max(0, min(semantic.start, len(text)))
+                    length = min(semantic.length, len(text) - start)
+                    if length > 0:
+                        formatted.append(
+                            (start, length, self._semantic_format())
+                        )
             per_block: dict[int, list[BlockFormat]] = {}
             for start, length, fmt in formatted:
                 block = document.findBlock(start)
@@ -255,6 +312,42 @@ class CodeHighlighter(QSyntaxHighlighter):
             self._cache[key] = fmt
         return fmt
 
+    def _diagnostic_format(
+        self, color: str, background: QColor | None = None
+    ) -> QTextCharFormat:
+        """A syntax format plus a wave underline in the same ink."""
+        key = (
+            "diagnostic",
+            color,
+            background.name(QColor.NameFormat.HexArgb) if background else "",
+        )
+        fmt = self._cache.get(key)
+        if fmt is None:
+            fmt = QTextCharFormat()
+            fmt.setForeground(QColor(color))
+            fmt.setUnderlineStyle(QTextCharFormat.WaveUnderline)
+            fmt.setUnderlineColor(QColor(color))
+            if background is not None:
+                fmt.setBackground(background)
+            self._cache[key] = fmt
+        return fmt
+
+    def _semantic_format(self) -> QTextCharFormat:
+        """The worker's error: a red wave, with the syntax ink left alone.
+
+        A lexical diagnostic reuses the token's colour because it is about the
+        spelling of that token; a semantic failure is about the meaning of the
+        range, so it borrows VS Code's red squiggle and overrides no glyph.
+        """
+        key = ("semantic", ERROR_COLOR)
+        fmt = self._cache.get(key)
+        if fmt is None:
+            fmt = QTextCharFormat()
+            fmt.setUnderlineStyle(QTextCharFormat.WaveUnderline)
+            fmt.setUnderlineColor(QColor(ERROR_COLOR))
+            self._cache[key] = fmt
+        return fmt
+
     def _background_format(self, color: str) -> QTextCharFormat:
         """A fill with no foreground, for an indent level."""
         tint = self._tint(color, INDENT_ALPHA)
@@ -277,6 +370,8 @@ def attach(
     styles: Mapping[Style, str] | None = None,
     bracket_colors: Sequence[str] | None = None,
     policy_provider: PolicyProvider | None = None,
+    semantic_provider: SemanticProvider | None = None,
+    marks_provider: MarksProvider | None = None,
     indent_rainbow: bool = True,
 ) -> CodeHighlighter:
     """Code colouring for a QML text item's ``textDocument`` property.
@@ -297,6 +392,8 @@ def attach(
         styles,
         bracket_colors,
         policy_provider,
+        semantic_provider,
+        marks_provider,
         indent_rainbow,
     )
     highlighter.setParent(document)

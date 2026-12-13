@@ -163,8 +163,7 @@ def main() -> int:
     # problem because it reads the window's icon live; the button re-reads only
     # when the icon changes, which is exactly what this does.
     window.root_window.setIcon(icon)
-    window_icon.apply_to_window_class(window.root_window,
-                                      ROOT / "icon" / "Symplify.ico")
+    window_icon.apply_to_window_class(window.root_window, ROOT / "icon" / "Symplify.ico")
 
     return app.exec()
 

@@ -14,6 +14,7 @@ back in an expression.
 
 import json
 import keyword
+from collections.abc import Collection
 from pathlib import Path
 
 #: SymPy names the UI lexer may colour. Generated from the installed SymPy by
@@ -38,15 +39,20 @@ UNSAFE_CALLS = frozenset({
 _REFUSED_PREFIXES = ("print_", "pprint_")
 
 
-def is_expression_callable(name: str) -> bool:
+def is_expression_callable(
+    name: str, callables: Collection[str] | None = None
+) -> bool:
     """True when the parser resolves ``name`` as a callable.
 
     The filter mirrors the two rules in ``Calculator._parser_globals``. A name
     added to ``UNSAFE_CALLS`` therefore disappears from completion in the same
-    edit that makes the parser reject it.
+    edit that makes the parser reject it. ``callables`` lets the generator ask
+    about the *runtime* namespace before the regenerated JSON is reloaded; at
+    runtime the static table is used.
     """
+    table = SYMPY_CALLABLES if callables is None else callables
     return (
-        name in SYMPY_CALLABLES
+        name in table
         and name not in UNSAFE_CALLS
         and not name.startswith(_REFUSED_PREFIXES)
     )

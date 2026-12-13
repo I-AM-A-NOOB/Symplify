@@ -1,12 +1,13 @@
 import QtQuick
 import QtQuick.Controls.Basic as QQC2
 import QtQuick.Layouts
+import QtQuick.Window
 import RinUI
 
 //: The completion list for a code editor.
 //:
-//: It is a `Popup` and not an extra row in the page: the list floats over the
-//: page and never takes part in its layout. `editor` is the inner `TextArea`;
+//: It is a window-overlay `Item`, not an extra row in the page: the list floats
+//: over the page and never takes part in its layout. `editor` is the inner `TextArea`;
 //: this item owns the request, the selection and the acceptance, while the
 //: editor keeps focus and therefore keeps the caret and the undo stack.
 //:
@@ -20,16 +21,14 @@ import RinUI
 //: `besideInput` on before inserting. The list then sits to the right of the
 //: input box — outside it — instead of under the caret, so it can never cover
 //: the keyboard. Physical typing turns it off again.
-QQC2.Popup {
+OverlayPanel {
     id: root
 
     objectName: "completionPopup"
+    z: 1002
 
     //: The `TextArea` to complete. The page's inner editor, not its wrapper.
     property var editor: null
-    //: Off while a caller wants plain typing (currently unused, but a page may
-    //: pin it once a Settings switch exists).
-    property bool completionsEnabled: true
     //: Place the list outside the input's right edge (on-screen keyboard mode).
     property bool besideInput: false
 
@@ -42,6 +41,14 @@ QQC2.Popup {
     property bool suppress: false
     //: False until the editor has been focused after construction.
     property bool armed: false
+    //: True from a real text change until the caret move that follows it. A
+    //: caret move outside that window is navigation: it must cancel a pending
+    //: auto-open, not let the debounce raise a list the reader never asked for.
+    property bool textEditInProgress: false
+    //: The last text content, not the last `textChanged`. Qt emits `textChanged`
+    //: for the highlighter's format updates and for selection/caret changes as
+    //: well, so the signal alone cannot mean "the reader typed".
+    property string lastText: ""
     //: The caret/text the current list was computed for. A caret move with the
     //: text unchanged closes it; text changing means typing and leaves the list
     //: open while the debounce refreshes its rows.
@@ -59,22 +66,34 @@ QQC2.Popup {
     //: Indicator is ~15px in a ~38px row (≈0.4); the same proportion keeps this
     //: list's 26px rows from getting a 3px stub.
     readonly property real selectionBarRatio: 0.4
-
-    width: 280
-    height: visibleRows * rowHeight + topPadding + bottomPadding
-    padding: 4
-    closePolicy: QQC2.Popup.NoAutoClose
-    focus: false
-    modal: false
-    dim: false
-
+    readonly property int listWidth: 272
+    readonly property int docsWidth: 340
+    readonly property int dividerWidth: 1
+    //: The row under the selection, and whether its floating document is open.
+    readonly property var currentItem:
+        items.length > 0 && currentIndex >= 0 && currentIndex < items.length
+            ? items[currentIndex] : null
+    readonly property bool hasDocs:
+        currentItem !== null && (currentItem.documentation || "") !== ""
+    //: True while the floating document owns focus. Automatic triggers must
+    //: leave both the list and the document alone then: the reader is
+    //: selecting/copying, and a pending debounce may still be in flight from
+    //: the last keystroke (moving focus here is not "left the input").
+    readonly property bool docsFocused: docsPane.textFocused
+    //: True while the pointer is over the list or the document. A drag lives
+    //: here even if focus has not landed in the document yet, so automatic
+    //: triggers must not pull the popup out from under the pointer.
+    readonly property bool pointerInside: contentHover.hovered
+    width: 8 + listWidth + (hasDocs ? dividerWidth + docsWidth : 0)
+    height: visibleRows * rowHeight + 8
     //: Opaque flyout surface, with the same shadow RinUI's Menu/Popup uses.
     //: `cardColor` is translucent (alpha 0.05 in the dark theme); a completion
     //: list over text needs a solid surface, so this is the acrylic colour the
     //: menus use but without their transparency.
-    background: Rectangle {
+    Rectangle {
         id: popupBackground
 
+        anchors.fill: parent
         color: Theme.currentTheme.colors.backgroundAcrylicColor
         border.color: Theme.currentTheme.colors.flyoutBorderColor
         border.width: Theme.currentTheme.appearance.borderWidth
@@ -87,14 +106,25 @@ QQC2.Popup {
         }
     }
 
-    contentItem: ListView {
-        id: list
-        objectName: "completionList"
+    Item {
+        id: contentRow
 
-        implicitHeight: root.visibleRows * root.rowHeight
-        clip: true
+        anchors.fill: parent
+        anchors.margins: 4
+
+        ListView {
+            id: list
+            objectName: "completionList"
+
+            x: 0
+            width: root.listWidth
+            height: contentRow.height
+            clip: true
         //: Keep TableView's overscroll/bounce at the ends; StopAtBounds made the
-        //: list feel dead when a flick or wheel reached the first/last row.
+        //: list feel dead when a flick or wheel reached the first/last row. This
+        //: is also Qt's default flag (measured 3 on a plain ListView), which is
+        //: what RinUI's ListView leaves it at; spelling it out keeps the two
+        //: from drifting.
         boundsBehavior: Flickable.DragAndOvershootBounds
         model: rowsModel
         currentIndex: root.currentIndex
@@ -218,41 +248,117 @@ QQC2.Popup {
 
             onClicked: root.accept(index)
         }
+        }
+
+        Rectangle {
+            visible: root.hasDocs
+            x: root.listWidth
+            width: root.hasDocs ? root.dividerWidth : 0
+            height: contentRow.height
+            color: Theme.currentTheme.colors.cardBorderColor
+        }
+
+        CompletionDocsPane {
+            id: docsPane
+
+            objectName: "completionDocsPane"
+            visible: root.hasDocs
+            x: root.listWidth + root.dividerWidth
+            width: root.hasDocs ? root.docsWidth : 0
+            height: contentRow.height
+            item: root.currentItem || ({})
+            //: The reader's focus can be in the document after a drag; the list
+            //: keys must still work from there, and the document must not also
+            //: handle them.
+            onKeyPressed: (event) => {
+                if (root.handleKey(event))
+                    event.accepted = true
+            }
+        }
+
+        //: Passive: it only tells the popup whether the pointer is over its
+        //: content, so a drag that has not moved focus yet still counts as the
+        //: reader interacting with the list instead of as an abandoned input.
+        HoverHandler { id: contentHover }
     }
 
     //: Act only after the page's own construction/focus pass. A text binding
     //: set during `Component.onCompleted` is not a user edit.
     Component.onCompleted: Qt.callLater(function() {
-        root.armed = root.editor !== null && root.editor.activeFocus
+        root.armed = root.editor ? root.editor.activeFocus : false
     })
+
+    //: A page replaced while a refresh is pending must not fire its timer at a
+    //: half-destroyed popup (the QML method table is already gone then).
+    Component.onDestruction: {
+        debounce.stop()
+        root.editor = null
+    }
 
     Timer {
         id: debounce
         interval: 90
         repeat: false
-        onTriggered: root.request(false)
+        onTriggered: if (typeof root.request === "function") root.request(false)
     }
 
     Connections {
         target: root.editor
 
         function onTextChanged() {
+            const text = root.editor ? root.editor.text : ""
             if (root.suppress) {
                 root.suppress = false
+                root.lastText = text
                 return
             }
+            // Formatting (the highlighter/bracket match) and selection changes
+            // also emit `textChanged`; only a different string is an edit.
+            if (text === root.lastText)
+                return
+            root.lastText = text
+            root.textEditInProgress = true
+            Qt.callLater(function() { root.textEditInProgress = false })
+            // The reader is in the document: this is not an edit of the input
+            // (an IME commit can arrive on focus-out), and pulling the popup
+            // away mid-selection is the flicker this guard exists to stop.
+            if (root.docsFocused || docsPane.selecting)
+                return
             if (!root.armed || !root.editor
                     || !root.editor.activeFocus || root.editor.readOnly
                     || root.editor.selectionStart !== root.editor.selectionEnd) {
+                // A pointer resting inside the popup is still interaction with
+                // the list, not the input being abandoned (a drag may not have
+                // moved focus yet). Keep refreshing while the editor itself is
+                // focused; only an unfocused editor is protected here.
+                if (root.pointerInside && !root.editor.activeFocus)
+                    return
                 root.close()
                 return
             }
             debounce.restart()
         }
 
+        //: The caret rectangle changes after the edit's layout pass, which is
+        //: later than `textChanged`; following it keeps the list under the
+        //: caret while the reader types at a line end, after a newline, or
+        //: while the editor scrolls.
+        function onCursorRectangleChanged() {
+            if (root.visible && root.editor && root.editor.activeFocus)
+                Qt.callLater(function() {
+                    if (root.visible && typeof root.updatePosition === "function")
+                        root.updatePosition()
+                })
+        }
+
         function onCursorPositionChanged() {
-            if (!root.visible)
+            if (!root.visible || !root.editor.activeFocus) {
+                // A caret move that is not the tail of an edit is navigation:
+                // drop the pending auto-open instead of surfacing a list.
+                if (!root.textEditInProgress)
+                    debounce.stop()
                 return
+            }
             // Typing changes the text first and moves the caret with it; that
             // must not close/reopen the list on every character. A caret move
             // with the same text (click, arrows) is a navigation and closes it.
@@ -268,29 +374,59 @@ QQC2.Popup {
         }
 
         function onActiveFocusChanged() {
-            if (!root.editor.activeFocus) {
-                root.close()
-                root.armed = false
-                root.besideInput = false
-            } else {
+            //: Losing focus to the document must not close the list; the
+            //: window-level catcher closes on a press outside the card.
+            if (root.editor && root.editor.activeFocus)
                 root.armed = true
-            }
         }
     }
 
+    property var outsideCatcher: null
+
+    Component {
+        id: outsideCatcherComponent
+
+        MouseArea {
+            anchors.fill: parent
+            z: root.z - 1
+            acceptedButtons: Qt.AllButtons
+            onClicked: root.close()
+        }
+    }
+
+    function open() {
+        beginOpen()
+        const win = root.Window.window
+        if (win && win.contentItem && !outsideCatcher)
+            outsideCatcher = outsideCatcherComponent.createObject(
+                win.contentItem)
+        updatePosition()
+    }
+
+    function close() {
+        beginClose()
+    }
+
     onOpened: {
-        root.updatePosition()
+        updatePosition()
         list.updateAnimation.restart()
     }
     onClosed: {
+        debounce.stop()
         items = []
         rowsModel.clear()
         currentIndex = 0
         requestedCaret = -1
         requestedText = ""
+        if (outsideCatcher) {
+            outsideCatcher.destroy()
+            outsideCatcher = null
+        }
     }
+
     onItemsChanged: Qt.callLater(root.updatePosition)
     onHeightChanged: Qt.callLater(root.updatePosition)
+    onWidthChanged: Qt.callLater(root.updatePosition)
     onBesideInputChanged: Qt.callLater(root.updatePosition)
 
     //: The VSCode-like category marks: braces for a variable, a formula for a
@@ -314,10 +450,18 @@ QQC2.Popup {
     //: Ask for a list at the current caret. `force` is the Ctrl+Space path:
     //: an empty prefix then offers the whole vocabulary instead of closing.
     function request(force) {
-        if (!completionsEnabled || !editor || editor.readOnly) {
+        if (calculationsBusy || !editor || editor.readOnly) {
             close()
             return
         }
+        // A debounce from the last keystroke can still be in flight when the
+        // pointer reaches the document. Focus being in the document (or the
+        // pointer being over the popup) is not the reader leaving the input:
+        // dropping the automatic refresh (instead of closing) is what keeps
+        // selecting the text from flickering the popup.
+        if (!force && !editor.activeFocus
+                && (root.docsFocused || root.pointerInside || docsPane.selecting))
+            return
         // Ctrl+Space is explicit (and the only way to list an empty prefix);
         // automatic triggers still require the editor to own the focus.
         if (!force && !editor.activeFocus) {
@@ -411,6 +555,10 @@ QQC2.Popup {
         close()
         vm.applyCompletion(editor, item.replaceStart, item.replaceEnd,
                            item.insertText, item.caretOffset)
+        // Accepting from the document (or a row click) must leave the reader
+        // back in the editor, not in a hidden TextEdit.
+        if (editor && !editor.activeFocus)
+            editor.forceActiveFocus()
         // A candidate that happens to equal the token may not emit textChanged;
         // release the suppression on the next turn either way.
         Qt.callLater(function() { root.suppress = false })
@@ -424,8 +572,11 @@ QQC2.Popup {
         besideInput = false
         if (event.key === Qt.Key_Space
                 && (event.modifiers & Qt.ControlModifier)) {
-            if (editor && !editor.readOnly)
+            if (editor && !editor.readOnly) {
+                // Ctrl+Space is the explicit request: it also turns a disabled
+                // completion back on, then lists the prefix under the caret.
                 request(true)
+            }
             return true
         }
         if (!visible)
@@ -459,6 +610,8 @@ QQC2.Popup {
         }
         if (event.key === Qt.Key_Escape) {
             close()
+            if (editor && !editor.activeFocus)
+                editor.forceActiveFocus()
             return true
         }
         return false
@@ -467,23 +620,52 @@ QQC2.Popup {
     //: Under the caret by default; to the right of the input box (outside it)
     //: in on-screen-keyboard mode. `parent` is what x/y are relative to: the
     //: CodeScrollArea root or the bare CodeArea itself.
+    //: The window's content rectangle in `parent` coordinates. x/y are relative
+    //: to the parent, but the popup may be wider than the input box (it grows
+    //: by the documentation pane); clamping to the box pinned it at x=0 and it
+    //: never followed the caret. The window is the real viewport.
+    function viewport() {
+        //: `Window.window` is an attached property on Items only; the popup is
+        //: a QObject, so ask the item it is anchored to (or its content item).
+        const anchor = parent
+        const win = anchor ? anchor.Window.window : null
+        const content = win ? win.contentItem : null
+        if (!content)
+            return { x: 0, y: 0, width: parent.width, height: parent.height }
+        const origin = content.mapToItem(parent, 0, 0)
+        return {
+            x: origin.x,
+            y: origin.y,
+            width: content.width,
+            height: content.height
+        }
+    }
+
     function updatePosition() {
         if (!visible || !editor || !parent)
             return
+        const area = viewport()
         if (besideInput) {
             const origin = editor.mapToItem(parent, 0, 0)
-            root.x = parent.width + 6
-            root.y = Math.max(0, origin.y)
+            const home = homeParent || parent
+            const beside = home.mapToItem(parent, home.width, 0).x + 6
+            root.x = Math.max(area.x, Math.min(beside,
+                                               area.x + area.width - width))
+            root.y = Math.max(area.y, origin.y)
             return
         }
         const rect = editor.cursorRectangle
         const point = editor.mapToItem(parent, rect.x, rect.y)
         const gap = 2
         const caretBottom = point.y + Math.max(rect.height, 14)
+        const minX = area.x
+        const maxX = Math.max(minX, area.x + area.width - width)
+        const minY = area.y
+        const maxY = Math.max(minY, area.y + area.height - height)
         let y = caretBottom + gap
-        if (y + height > parent.height && point.y - height - gap >= 0)
+        if (y + height > maxY && point.y - height - gap >= minY)
             y = point.y - height - gap
-        root.x = Math.max(0, Math.min(parent.width - width, point.x))
-        root.y = y
+        root.x = Math.max(minX, Math.min(maxX, point.x))
+        root.y = Math.max(minY, Math.min(maxY, y))
     }
 }

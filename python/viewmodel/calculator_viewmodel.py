@@ -6,7 +6,6 @@ The widgets app's eager plot-data computation (``create_plot_data`` /
 """
 
 import random
-import re
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
@@ -14,8 +13,10 @@ from PySide6.QtCore import Property, QCoreApplication, QObject, QTimer, Signal, 
 from qmlmathplot import Curve, Plot
 from qmlmathplot.protocol import Program
 
+from ..diagnostics import Diagnostic, semantic_diagnostic
 from ..latex_render import LatexStyle, svg_data_url
 from ..names import reserved_name_kind
+from ..plot_render import render_mode
 from ..worker_protocol import (
     PRINT_FORMATS,
     Assignment,
@@ -60,10 +61,6 @@ WATERMARK_POOL = (
 #: stands in for.
 WATERMARK_SIZE = 48
 
-#: The derived monogram ships one solid fill; the pane tints it to the same ink
-#: the formulas use, so both watermark kinds are one colour on screen.
-_WATERMARK_FILL = re.compile(r'fill="[^"]*"', re.IGNORECASE)
-
 
 class CalculatorViewModel(QObject):
     """Connects the Calculator model to the QML calculator page.
@@ -106,7 +103,8 @@ class CalculatorViewModel(QObject):
         parent: QObject | None = None,
         backend: QObject | None = None,
         latex_service: LatexRenderService | None = None,
-        icon_svg: str = "",
+        icon_svg_light: str = "",
+        icon_svg_dark: str = "",
         scope_source: Callable[[], Any] | None = None,
     ):
         """Initialize the calculator viewmodel.
@@ -119,9 +117,12 @@ class CalculatorViewModel(QObject):
                 backend with a timeout.
             latex_service: Renderer shared with History. None creates one; with
                 no QCoreApplication it renders inline.
-            icon_svg: The monogram SVG markup the icon watermark draws, tinted to
-                the theme ink at show time (``icon/Symplify_mono.svg``). Empty
-                means the pane simply has no icon artwork.
+            icon_svg_light: The single-ink monogram for the light UI side
+                (``icon/Symplify_mono_light.svg``), filled with the light
+                theme's text colour. Empty means no icon artwork.
+            icon_svg_dark: The same geometry in the dark theme's text colour
+                (``icon/Symplify_mono_dark.svg``). The viewmodel chooses one by
+                the plot/UI side; it never substitutes a fill.
         """
         super().__init__(parent)
         self._variable_manager = variable_manager
@@ -144,6 +145,10 @@ class CalculatorViewModel(QObject):
         self._result_srepr = ""
         self._is_error = False
         self._error_message = ""
+        #: The displayed outcome, so an attached editor can ask whether its text
+        #: is the one that failed and get the failure's span (see
+        #: `error_diagnostic`). ``None`` after `clear_result`.
+        self._last_result: ResultView | None = None
         self._latex_svg_url = ""
         self._latex_width = 0
         self._latex_height = 0
@@ -208,15 +213,21 @@ class CalculatorViewModel(QObject):
         self._latex_jobs.rendered.connect(self._on_latex_rendered)
         self._latex_jobs.failed.connect(self._on_latex_failed)
         self._latex_jobs.tooLong.connect(self._on_latex_too_long)
-        #: Source markup, not a URL: the fill is the theme's ink, so the artwork
-        #: is built per theme rather than shipped pre-tinted.
-        self._icon_svg = icon_svg
+        #: Source markup, not a URL: each file carries its side's solid ink,
+        #: so the app selects one by theme instead of recolouring it.
+        self._icon_svg_light = icon_svg_light
+        self._icon_svg_dark = icon_svg_dark
+        self._dark = False
         self._latex_service.warning.connect(self._on_latex_warning)
         # The plot is state that has to survive a page switch — RinUI rebuilds
         # pages on every navigation — so it lives here, and the page injects it
         # into its `PlotView`. The curves are its children and outlive the page
         # with it.
         self._plot = Plot(parent=self)
+        #: The GPU path is compute shaders; Qt Quick's default OpenGL (and WSL's
+        #: window backend) cannot create them, so the QPainter fallback is chosen
+        #: there. An explicit environment override wins (see plot_render.py).
+        self._plot.renderMode = render_mode()
         # qmlmathplot 0.7.2 defaults to 4x MSAA, but keep the memory/quality
         # choice explicit: a future default change must not silently enlarge the
         # plot's largest render target.
@@ -442,18 +453,16 @@ class CalculatorViewModel(QObject):
         )
 
     def _show_icon_watermark(self) -> None:
-        """Hand QML the monogram tinted to the formulas' own ink.
+        """Hand QML the monogram for the current UI side.
 
-        The committed SVG carries one placeholder fill (see
-        ``scripts/build_icon.py``); substituting it is what makes the icon and
-        the random kind the same colour on every theme, without a layer effect
-        (a HiDPI-unsafe ``ColorOverlay`` was what the file exists to avoid).
+        The two committed SVGs are one solid ink each (see
+        ``scripts/build_icon.py``): light mode picks the file filled with the
+        light theme's text colour, dark mode the dark theme's. That ink is also
+        what the LaTeX watermark renders in. Selecting the file is the whole
+        contract; no fill is substituted here, so a theme change swaps artwork
+        by URL.
         """
-        markup = self._icon_svg
-        if markup:
-            markup = _WATERMARK_FILL.sub(
-                lambda match: f'fill="{self._latex_style.color}"', markup, count=1
-            )
+        markup = self._icon_svg_dark if self._dark else self._icon_svg_light
         url = svg_data_url(markup) if markup else ""
         if (url, 0, 0) == (
             self._watermark_svg_url,
@@ -702,8 +711,15 @@ class CalculatorViewModel(QObject):
         Called by the window on start-up and after every theme switch (RinUI
         rebuilds the theme object on one, so a binding would not survive). The
         style sheet owns the plot's colours; this sets the name and nothing else.
+        The same side also selects which single-ink watermark file is current,
+        so an open empty pane swaps its monogram with the theme.
         """
-        theme = PLOT_THEMES[bool(dark)]
+        dark = bool(dark)
+        if dark != self._dark:
+            self._dark = dark
+            if self._watermark_kind == "icon":
+                self._show_icon_watermark()
+        theme = PLOT_THEMES[dark]
         if theme == self._plot.theme:
             return
         self._plot.theme = theme
@@ -1019,6 +1035,7 @@ class CalculatorViewModel(QObject):
         self._result_srepr = ""
         self._is_error = False
         self._error_message = ""
+        self._last_result = None
         self._print_busy = False
         self._print_request_id = None
         self._print_source = ""
@@ -1033,6 +1050,7 @@ class CalculatorViewModel(QObject):
         """Apply a request's outcome, then schedule its plot separately."""
         # A new outcome invalidates every render from the previous one, even if
         # it is still in the renderer's queue.
+        self._last_result = result
         self._latex_jobs.reset()
         self._clear_variants()
         if result.is_error:
@@ -1089,6 +1107,17 @@ class CalculatorViewModel(QObject):
             self._log.add_warning(f"Plot failed: {type(exc).__name__}: {exc}", "Calculator")
             specs = ()
         self._set_plot(specs)
+
+    def error_diagnostic(self, text: str) -> Diagnostic | None:
+        """The current failure as a mark on ``text``, or ``None``.
+
+        The highlighter asks this for each attached editor: a failure is shown
+        only on the editor that still holds the text it was computed from, so
+        the mark cannot follow an edited line or another field.
+        """
+        if self._last_result is None:
+            return None
+        return semantic_diagnostic(self._last_result, text)
 
     @staticmethod
     def _format_failure(failure: ResultView) -> str:
@@ -1213,6 +1242,10 @@ class CalculatorViewModel(QObject):
             scope_revision=0,
             profile_id="default",
             error_kind=result.kind.name,
+            error_code=result.code,
+            error_source=result.source,
+            error_start=result.start,
+            error_length=result.length,
         )
 
     @Slot(int)

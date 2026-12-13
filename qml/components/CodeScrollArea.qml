@@ -26,6 +26,9 @@ Item {
     property bool editingMechanics: true
     //: Set by a caller while it wants events from a just-finished jump ignored.
     property bool autoRepeatBlocked: false
+    //: True only while the component is being destroyed: the hints' methods
+    //: are gone then, so their callers must stop signalling into them.
+    property bool tearingDown: false
     signal submitRequested()
     signal emptyBackspacePressed(bool autoRepeat)
     signal nonAutoRepeatPressed()
@@ -45,6 +48,8 @@ Item {
     //: instead of under the caret where it would cover the keyboard.
     function noteVirtualKeyboardInput() {
         completion.besideInput = true
+        completion.armed = true
+        signatureHint.besideInput = true
     }
 
     //: What this key would edit, or "" to leave it to the control. A character
@@ -85,7 +90,6 @@ Item {
 
     QQC2.ScrollView {
         id: area
-
         anchors.fill: parent
         implicitWidth: 200
         implicitHeight: root.implicitHeight
@@ -125,15 +129,39 @@ Item {
             //: Backspace (the text control owns the event); the editor's own
             //: handler sees it before the text control consumes it.
             Keys.onPressed: (event) => {
+                if (root.tearingDown)
+                    return
+                //: A key is a user edit, not a page binding: arm the popup here
+                //: rather than trusting the one-shot startup `Qt.callLater`.
+                //: On a cold (recompiled) first launch that callback can run
+                //: before focus lands, leaving automatic completion disabled.
+                if (!root.readOnly)
+                    completion.armed = true
                 if (event.isAutoRepeat && root.autoRepeatBlocked) {
                     event.accepted = true
                     return
                 }
                 if (!event.isAutoRepeat)
                     root.nonAutoRepeatPressed()
+                // A physical key is not the on-screen keyboard: place both
+                // hints under the caret again.
+                signatureHint.besideInput = false
+                if (typeof hoverHint.dismiss === "function")
+                    hoverHint.dismiss()
+                // Ctrl+. is the keyboard door to the first local quick fix.
+                if (event.key === Qt.Key_Period
+                        && (event.modifiers & Qt.ControlModifier)
+                        && vm.applyQuickFixAt(input)) {
+                    event.accepted = true
+                    return
+                }
                 // The list owns Up/Down/Enter/Tab/Escape while it is open, and
                 // Ctrl+Space opens it; only then do the editing mechanics run.
                 if (completion.handleKey(event)) {
+                    event.accepted = true
+                    return
+                }
+                if (signatureHint.handleKey(event)) {
                     event.accepted = true
                     return
                 }
@@ -154,6 +182,25 @@ Item {
                     root.emptyBackspacePressed(event.isAutoRepeat)
                 }
             }
+
+            //: The documentation card follows the pointer. The handler is
+            //: passive, so selection, the context menu and the caret keep
+            //: working; `point.position` is in this editor's coordinates.
+            HoverHandler {
+                id: hover
+
+                onHoveredChanged: {
+                    if (hovered) {
+                        if (typeof hoverHint.notePointer === "function")
+                            hoverHint.notePointer(point.position)
+                    } else if (typeof hoverHint.leaveEditor === "function") {
+                        hoverHint.leaveEditor()
+                    }
+                }
+                onPointChanged: if (hovered
+                                    && typeof hoverHint.notePointer === "function")
+                                    hoverHint.notePointer(point.position)
+            }
         }
     }
 
@@ -170,6 +217,23 @@ Item {
         editor: input
     }
 
+    SignaturePopup {
+        id: signatureHint
+        editor: input
+        blocked: completion.visible || hoverHint.pending || hoverHint.visible
+    }
+
+    HoverPopup {
+        id: hoverHint
+        editor: input
+        blocked: completion.visible
+        onCardPending: {
+            completion.close()
+            signatureHint.close()
+        }
+    }
+
+
     //: The active bracket pair follows the caret, and clears when this editor
     //: loses focus — two panes must not both claim to be the active one.
     Connections {
@@ -182,6 +246,11 @@ Item {
         function onActiveFocusChanged() {
             vm.refreshBracketMatch(input)
         }
+    }
+
+    Component.onDestruction: {
+        root.tearingDown = true
+        hover.enabled = false
     }
 
     Component.onCompleted: {

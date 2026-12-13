@@ -7,25 +7,33 @@ just saves remembering them.
 
 from . import (
     test_completion,
+    test_diagnostics,
+    test_hover,
     test_model,
+    test_plot_render,
     test_printing,
     test_process,
     test_protocol,
     test_scope,
     test_settings,
+    test_signatures,
     test_store,
     test_syntax,
 )
 
 MODULES = (
     test_completion,
+    test_diagnostics,
+    test_hover,
     test_model,
+    test_plot_render,
     test_printing,
     test_protocol,
     test_store,
     test_scope,
     test_settings,
     test_process,
+    test_signatures,
     test_syntax,
 )
 

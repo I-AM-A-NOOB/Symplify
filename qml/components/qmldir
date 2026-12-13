@@ -24,6 +24,7 @@ CodeInputLook 1.0 CodeInputLook.qml
 # highlighter on the area's document — so the calculator's Assign row and the Variables
 # editors cannot drift apart. Each page keeps its own keys.
 CodeArea 1.0 CodeArea.qml
+OverlayPanel 1.0 OverlayPanel.qml
 CodeScrollArea 1.0 CodeScrollArea.qml
 CodeField 1.0 CodeField.qml
 # CodeContextMenu is the app's context menu for a text input, and the press that opens
@@ -33,9 +34,15 @@ CodeContextMenu 1.0 CodeContextMenu.qml
 # CompletionPopup is the list a code input opens for variables, constants and
 # functions (see Code editing).
 CompletionPopup 1.0 CompletionPopup.qml
+# CompletionDocsPane is the floating document inside the completion popup.
+CompletionDocsPane 1.0 CompletionDocsPane.qml
 # SelectionBar is the selected-item accent bar shared by the History card and
 # the completion list (no RinUI Indicator -23 geometry).
 SelectionBar 1.0 SelectionBar.qml
+# SignaturePopup is the read-only function signature hint above a code input.
+SignaturePopup 1.0 SignaturePopup.qml
+# HoverPopup is the read-only documentation card for the name under the pointer.
+HoverPopup 1.0 HoverPopup.qml
 # CommandBar is a row of `Action`s that folds what does not fit into an overflow menu
 # (see the toolbar bullet under Rendering).
 CommandBar 1.0 CommandBar.qml

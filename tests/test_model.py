@@ -24,10 +24,16 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import warnings
 
 from PySide6.QtCore import QObject, Signal, Slot
-from PySide6.QtGui import QTextDocument
+from PySide6.QtGui import QColor, QTextCharFormat, QTextDocument
 from sympy import Integer, Integral, Matrix, Rational, Symbol, cos, factorial, sin
 
-from python.brackets import DEFAULT_COLORS, pair_at, parse_colors, spans
+from python.brackets import (
+    DEFAULT_COLORS,
+    ERROR_COLOR,
+    pair_at,
+    parse_colors,
+    spans,
+)
 from python.code_style import (
     DEFAULT_STYLES,
     CodeSpan,
@@ -62,6 +68,7 @@ from python.model.plotting import plot_series, plot_variables
 from python.model.variable import VariableManager, is_sympy_name, validate_name
 from python.model.variants import variants
 from python.parse_options import default_options, policy_from_options
+from python.result_payload import result_view
 from python.settings import DEFAULTS, SettingsStore
 from python.store_worker import VariableStore
 from python.viewmodel.history_viewmodel import HistoryModel, HistoryWindowModel
@@ -75,6 +82,9 @@ from python.viewmodel.search import (
 )
 from python.viewmodel.variables_viewmodel import VariablesModel
 from python.worker_protocol import (
+    ERROR_SYNTAX,
+    ERROR_UNKNOWN_FUNCTION,
+    ERROR_UNSAFE_ATTRIBUTE,
     CommitRequest,
     ResultView,
     ScopeDelta,
@@ -396,6 +406,24 @@ def test_simplification_leaves_lists_alone_and_keeps_provenance():
 
 def test_syntax_error():
     assert bad("x +", ErrorKind.SYNTAX).expression == "x +"
+
+
+def test_syntax_failures_carry_the_offending_text():
+    trailing = bad("x +", ErrorKind.SYNTAX)
+    assert (trailing.source, trailing.start, trailing.length) == ("x +", 2, 1)
+    assert trailing.code == ERROR_SYNTAX
+
+    doubled = bad("2 + * 3", ErrorKind.SYNTAX)
+    assert (doubled.start, doubled.length) == (4, 1)
+    assert doubled.code == ERROR_SYNTAX
+
+    unclosed = bad("sin(", ErrorKind.SYNTAX)
+    assert (unclosed.start, unclosed.length) == (3, 1)
+    assert unclosed.code == "unclosed-bracket"
+
+    unmatched = bad("x)", ErrorKind.SYNTAX)
+    assert (unmatched.start, unmatched.length) == (1, 1)
+    assert unmatched.code == "unmatched-bracket"
 
 
 def test_empty_input():
@@ -726,20 +754,27 @@ def test_every_qml_viewmodel_reference_exists():
 
 def test_the_watermark_setting_round_trips_and_reaches_the_calculator():
     """``resultWatermark`` is a writable setting that re-rolls the calculator's
-    empty pane. The icon is the monogram tinted to the formulas' own ink; the
-    random kind typesets at one fixed size, whatever the result size is set to;
-    the pool validates and falls back."""
+    empty pane. The icon is the single-ink light/dark monogram selected by UI
+    side, using the same text colours as the LaTeX watermark (never recoloured
+    in Python); the random kind typesets at one fixed size, whatever the result
+    size is set to; the pool validates and falls back."""
     store = SettingsStore(temp_dir() / "config.yaml")
     store.load()
     vm = MainViewModel(store)
     assert vm.settings.resultWatermark == "icon"
 
-    # The icon draws the monogram markup in the current ink (the placeholder
-    # fill is substituted), and a theme switch really recolours it.
+    # The icon files carry the LaTeX text ink themselves: the app chooses light
+    # or dark artwork and must not substitute the LaTeX colour any more.
     icon_url = vm.calculator.watermarkSvgUrl
     assert icon_url.startswith("data:image/svg+xml")
     vm.set_latex_color("#ff0000")
-    assert "%23ff0000" in vm.calculator.watermarkSvgUrl
+    assert vm.calculator.watermarkSvgUrl == icon_url
+    vm.calculator.setPlotTheme(True)
+    dark_url = vm.calculator.watermarkSvgUrl
+    assert dark_url.startswith("data:image/svg+xml")
+    assert dark_url != icon_url
+    vm.calculator.setPlotTheme(False)
+    assert vm.calculator.watermarkSvgUrl == icon_url
 
     # The settings write reaches the calculator through the shared `changed`
     # signal, so the switch happens in the write itself, and the random pick's
@@ -764,6 +799,23 @@ def test_the_watermark_setting_round_trips_and_reaches_the_calculator():
         DEFAULTS["workspace"]["result_watermark_pool"])
     vm.settings.resultWatermark = "nonsense"
     assert vm.settings.resultWatermark == "icon"
+
+
+def test_the_watermark_assets_are_one_solid_ink_per_ui_side():
+    """The icon and the LaTeX watermark use the same solid theme ink."""
+    import re
+
+    icon_dir = Path(__file__).resolve().parents[1] / "icon"
+    light = (icon_dir / "Symplify_mono_light.svg").read_text(encoding="utf-8")
+    dark = (icon_dir / "Symplify_mono_dark.svg").read_text(encoding="utf-8")
+    assert light != dark
+    for markup, ink in ((light, "1b1b1b"), (dark, "ffffff")):
+        # One copy of each unique path, all filled with the side's text ink.
+        assert "Gradient" not in markup
+        assert markup.count("<path ") == 3
+        colours = set(re.findall(r"#([0-9a-fA-F]{6})", markup))
+        assert colours == {ink}
+        assert "#8d8d8d" not in markup  # the old placeholder
 
 
 def test_a_failure_is_not_an_empty_pane_for_the_watermark():
@@ -977,6 +1029,30 @@ def test_apply_completion_is_one_undo_step():
     assert editor.doc.toPlainText() == "si"
 
 
+def test_signature_help_comes_from_the_static_table():
+    vm = new_vm()
+    info = vm.signatureHelp("sin(0", 5)
+    assert info["name"] == "sin"
+    assert info["activeParameter"] == 0
+    assert "arg" in info["html"]
+
+    assert vm.signatureHelp("sin^2 x", 7) == {}
+    assert vm.signatureHelp("foo(1)", 6) == {}
+
+
+def test_hover_comes_from_the_static_tables():
+    vm = new_vm()
+    info = vm.hover("sin(0)", 1)
+    assert info["name"] == "sin"
+    assert info["kind"] == "function"
+    assert info["signature"] == "sin(arg)"
+    assert "sine function" in info["documentation"]
+
+    # The pointer is on an argument, and then on an unknown name.
+    assert vm.hover("sin(0)", 4) == {}
+    assert vm.hover("foo(1)", 1) == {}
+
+
 def test_print_draft_is_a_session_property():
     vm = new_vm()
     changes = []
@@ -1027,6 +1103,41 @@ def test_the_static_sympy_name_table_matches_the_runtime():
     assert set(SYMPY_CONSTANTS) == {"pi", "E", "I", "oo", "zoo", "nan",
                                     "GoldenRatio", "EulerGamma", "Catalan"}
     assert set(SYMPY_CALLABLES) == set(sympy_callables())
+
+
+def test_the_static_signature_table_matches_the_runtime():
+    import sympy
+
+    from python.names import EXPRESSION_CALLABLES
+    from python.signatures import (
+        SIGNATURES,
+        SYMPY_HELP_VERSION,
+        generated_signatures,
+    )
+
+    assert SYMPY_HELP_VERSION == sympy.__version__
+    expected = generated_signatures(
+        {name: getattr(sympy, name) for name in EXPRESSION_CALLABLES}
+    )
+    actual = {name: spec.to_dict() for name, spec in SIGNATURES.items()}
+    assert actual == expected
+
+
+def test_the_static_doc_table_matches_the_runtime():
+    import inspect
+
+    import sympy
+
+    from python.names import EXPRESSION_CALLABLES, SYMPY_CONSTANTS
+    from python.symbol_docs import DOCS, SYMPY_DOCS_VERSION, summarize
+
+    assert SYMPY_DOCS_VERSION == sympy.__version__
+    expected = {}
+    for name in sorted(set(SYMPY_CONSTANTS) | set(EXPRESSION_CALLABLES)):
+        text = summarize(inspect.getdoc(getattr(sympy, name)) or "")
+        if text:
+            expected[name] = text
+    assert DOCS == expected
 
 
 def test_scope_for_sends_deltas_and_falls_back_to_snapshot():
@@ -2638,6 +2749,187 @@ def test_attaching_the_colouring_paints_the_named_family():
     assert "#d33682" in colors, colors          # the digit
 
 
+def test_lexical_diagnostics_are_wave_underlined():
+    """A lexical error is a wave underline, not just a foreground colour.
+
+    The formats are read off the QTextDocument the highlighter actually paints;
+    the pure rules are covered by tests.test_diagnostics. The two cases here
+    exercise different producers: an invalid juxtaposition token and an
+    unmatched bracket.
+    """
+    store = SettingsStore(temp_dir() / "config.yaml")
+    store.load()
+    store.set("parser.implicit_multiplication", False)
+    vm = MainViewModel(store)
+
+    target = StubTextDocument("2x")
+    vm.attachCodeHighlighting(target, True)
+    ranges = target.doc.firstBlock().layout().formats()
+    waves = [
+        entry for entry in ranges
+        if entry.format.underlineStyle() == QTextCharFormat.WaveUnderline
+    ]
+    assert [(entry.start, entry.length) for entry in waves] == [(0, 2)], [
+        (entry.start, entry.length) for entry in ranges
+    ]  # one diagnostic covers both operands
+    assert all(
+        entry.format.foreground().color().name() == QColor(ERROR_COLOR).name()
+        and entry.format.underlineColor().name() == QColor(ERROR_COLOR).name()
+        for entry in waves
+    )
+
+    store = SettingsStore(temp_dir() / "config.yaml")
+    store.load()
+    vm = MainViewModel(store)
+    target = StubTextDocument("a)b")
+    vm.attachCodeHighlighting(target, True)
+    ranges = target.doc.firstBlock().layout().formats()
+    assert any(
+        entry.start == 1
+        and entry.length == 1
+        and entry.format.underlineStyle() == QTextCharFormat.WaveUnderline
+        for entry in ranges
+    ), [(entry.start, entry.length) for entry in ranges]
+
+
+def test_a_failure_points_at_the_text_that_failed():
+    """Semantic failures carry the user's own characters, not just a message.
+
+    The parser reports names, never offsets, so the model finds the spelling it
+    read: the call rather than an earlier bare name, the attribute after its
+    dot, and the value field (not the `name op value` request) for an
+    assignment.
+    """
+    calculator = Calculator()
+
+    unknown = calculator.evaluate("1 + foo(2)")
+    assert isinstance(unknown, Failure)
+    assert (
+        unknown.kind, unknown.code, unknown.source,
+        unknown.start, unknown.length,
+    ) == (
+        ErrorKind.UNKNOWN_NAME, ERROR_UNKNOWN_FUNCTION, "1 + foo(2)", 4, 3,
+    )
+
+    # `foo` is also a free symbol here; the span is the call, not the first
+    # spelling of the name.
+    repeated = calculator.evaluate("foo + foo(2)")
+    assert (repeated.start, repeated.length) == (6, 3)
+
+    # A rejected method points at the name after its dot.
+    attribute = calculator.evaluate("foo + x.nope()")
+    assert isinstance(attribute, Failure)
+    assert (attribute.code, attribute.start, attribute.length) == (
+        ERROR_UNSAFE_ATTRIBUTE, 8, 4,
+    )
+
+    # Leading whitespace is part of the editor's text, so offsets include it.
+    padded = calculator.evaluate("   foo(2)")
+    assert (padded.source, padded.start) == ("   foo(2)", 3)
+
+    assigned = calculator.assign(Assignment("y", "=", "1 + foo(2)"))
+    assert isinstance(assigned, Failure)
+    assert assigned.expression == "y = 1 + foo(2)"
+    assert (assigned.source, assigned.start, assigned.length) == (
+        "1 + foo(2)", 4, 3,
+    )
+
+    view = result_view(assigned, 3)
+    assert (
+        view.error_code, view.error_source, view.error_start, view.error_length,
+    ) == (ERROR_UNKNOWN_FUNCTION, "1 + foo(2)", 4, 3)
+
+
+def test_diagnostic_marks_hide_during_a_calculation():
+    """A running calculation removes the squiggles until it finishes."""
+    store = SettingsStore(temp_dir() / "config.yaml")
+    store.load()
+    store.set("parser.implicit_multiplication", False)
+    vm = MainViewModel(store)
+    target = StubTextDocument("2x")
+    vm.attachCodeHighlighting(target, True)
+
+    def waves():
+        return [
+            (entry.start, entry.length)
+            for entry in target.doc.firstBlock().layout().formats()
+            if entry.format.underlineStyle() == QTextCharFormat.WaveUnderline
+        ]
+
+    assert waves() == [(0, 2)]
+    vm.calculator._set_backend_state(True, "calculating")
+    assert waves() == []
+    vm.calculator._set_backend_state(False, "ready")
+    assert waves() == [(0, 2)]
+
+
+def test_a_failed_call_is_wave_underlined_until_the_text_changes():
+    """The worker's failure reaches the editor as a red wave, and stops short of
+    an edited line or a replaced result."""
+    store = SettingsStore(temp_dir() / "config.yaml")
+    store.load()
+    vm = MainViewModel(store)
+    target = StubTextDocument("foo(2)")
+    vm.attachCodeHighlighting(target, True)
+
+    def marks():
+        return [
+            (entry.start, entry.length)
+            for entry in target.doc.firstBlock().layout().formats()
+            if entry.format.underlineStyle() == QTextCharFormat.WaveUnderline
+            and entry.format.underlineColor().name() == QColor(ERROR_COLOR).name()
+        ]
+
+    vm.calculator.calculate("foo(2)")
+    assert "unknown function" in vm.calculator.errorMessage
+    assert marks() == [(0, 3)]
+
+    target.doc.setPlainText("foo(3)")
+    assert marks() == []        # the reader edited the text the span described
+
+    target.doc.setPlainText("foo(2)")
+    vm.calculator.calculate("1 + 1")
+    assert marks() == []        # a success replaced the failure
+
+
+def test_hover_text_explains_semantic_and_lexical_diagnostics():
+    """The pointer card prefers the mark's message over a name's documentation."""
+    store = SettingsStore(temp_dir() / "config.yaml")
+    store.load()
+    vm = MainViewModel(store)
+    vm.calculator.calculate("foo(2)")
+    semantic = vm.hover("foo(2)", 0)
+    assert semantic["kind"] == "diagnostic", semantic
+    assert semantic["severity"] == "error", semantic
+    assert semantic["code"] == ERROR_UNKNOWN_FUNCTION, semantic
+    assert "unknown function" in semantic["message"], semantic
+    # The `(` after the span is not part of the mark.
+    assert vm.hover("foo(2)", 3) == {}
+    # A healthy name still gets its documentation when no diagnostic covers it.
+    function = vm.hover("sin(0)", 1)
+    assert function["kind"] == "function", function
+    assert function["name"] == "sin", function
+
+    store = SettingsStore(temp_dir() / "config.yaml")
+    store.load()
+    store.set("parser.implicit_multiplication", False)
+    lexical = MainViewModel(store).hover("2x", 1)
+    assert lexical["kind"] == "diagnostic", lexical
+    assert lexical["code"] == "implicit-multiplication", lexical
+    assert "'*'" in lexical["message"], lexical
+
+
+def test_hover_text_shows_a_variable_display_value():
+    store = SettingsStore(temp_dir() / "config.yaml")
+    store.load()
+    vm = MainViewModel(store, initial_variables={"answer": 42})
+    card = vm.hover("answer + 1", 0)
+    assert card["kind"] == "variable", card
+    assert card["name"] == "answer", card
+    assert "Stored variable of type" in card["documentation"], card
+    assert card["value"] == "42", card
+
+
 def test_a_live_theme_change_recolours_attached_highlighters():
     """Switching the theme from Settings navigates away and rebuilds the page;
     an OS scheme change does not. The attached highlighter must be recoloured
@@ -3273,6 +3565,22 @@ def test_the_plot_style_follows_the_ui_side():
     vm.calculator.setPlotTheme(False)
     assert vm.calculator.plot.theme == "default"
     assert vm.calculator.plot.background.name() == "#ffffff"
+
+
+def test_the_plot_renderer_can_be_forced_from_the_environment():
+    """The GPU path is compute-only; a software RHI needs the CPU fallback."""
+    from python.plot_render import ENV_OVERRIDE
+
+    previous = os.environ.get(ENV_OVERRIDE)
+    os.environ[ENV_OVERRIDE] = "cpu"
+    try:
+        vm = new_vm()
+        assert vm.calculator.plot.renderMode == "cpu"
+    finally:
+        if previous is None:
+            os.environ.pop(ENV_OVERRIDE, None)
+        else:
+            os.environ[ENV_OVERRIDE] = previous
 
 
 def test_a_theme_switch_recolours_what_is_already_drawn():

@@ -1,0 +1,7003 @@
+{
+  "sympy_version": "1.14.0",
+  "signatures": {
+    "Abs": {
+      "display": "Abs(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "AccumBounds": {
+      "display": "AccumBounds(min, max)",
+      "params": [
+        "min",
+        "max"
+      ],
+      "variadic": -1
+    },
+    "Add": {
+      "display": "Add(*args, evaluate=None, _sympify=True)",
+      "params": [
+        "*args",
+        "evaluate=None",
+        "_sympify=True"
+      ],
+      "variadic": 0
+    },
+    "Adjoint": {
+      "display": "Adjoint(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "AlgebraicField": {
+      "display": "AlgebraicField(dom, *ext, alias=None)",
+      "params": [
+        "dom",
+        "*ext",
+        "alias=None"
+      ],
+      "variadic": 1
+    },
+    "AlgebraicNumber": {
+      "display": "AlgebraicNumber(expr, coeffs=None, alias=None, **args)",
+      "params": [
+        "expr",
+        "coeffs=None",
+        "alias=None",
+        "**args"
+      ],
+      "variadic": -1
+    },
+    "And": {
+      "display": "And(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "AppliedPredicate": {
+      "display": "AppliedPredicate(predicate, *args)",
+      "params": [
+        "predicate",
+        "*args"
+      ],
+      "variadic": 1
+    },
+    "Array": {
+      "display": "Array(iterable, shape=None, **kwargs)",
+      "params": [
+        "iterable",
+        "shape=None",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "AssumptionsContext": {
+      "display": "AssumptionsContext(iterable)",
+      "params": [
+        "iterable"
+      ],
+      "variadic": -1
+    },
+    "Atom": {
+      "display": "Atom(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "AtomicExpr": {
+      "display": "AtomicExpr(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "Basic": {
+      "display": "Basic(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "BlockDiagMatrix": {
+      "display": "BlockDiagMatrix(*mats)",
+      "params": [
+        "*mats"
+      ],
+      "variadic": 0
+    },
+    "BlockMatrix": {
+      "display": "BlockMatrix(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "CC": {
+      "display": "CC(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "CRootOf": {
+      "display": "CRootOf(f, x, index=None, radicals=False, expand=True)",
+      "params": [
+        "f",
+        "x",
+        "index=None",
+        "radicals=False",
+        "expand=True"
+      ],
+      "variadic": -1
+    },
+    "Chi": {
+      "display": "Chi(z)",
+      "params": [
+        "z"
+      ],
+      "variadic": -1
+    },
+    "Ci": {
+      "display": "Ci(z)",
+      "params": [
+        "z"
+      ],
+      "variadic": -1
+    },
+    "Circle": {
+      "display": "Circle(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "Complement": {
+      "display": "Complement(a, b, evaluate=True)",
+      "params": [
+        "a",
+        "b",
+        "evaluate=True"
+      ],
+      "variadic": -1
+    },
+    "ComplexField": {
+      "display": "ComplexField(prec=None, dps=None, tol=None)",
+      "params": [
+        "prec=None",
+        "dps=None",
+        "tol=None"
+      ],
+      "variadic": -1
+    },
+    "ComplexRegion": {
+      "display": "ComplexRegion(sets, polar=False)",
+      "params": [
+        "sets",
+        "polar=False"
+      ],
+      "variadic": -1
+    },
+    "ComplexRootOf": {
+      "display": "ComplexRootOf(f, x, index=None, radicals=False, expand=True)",
+      "params": [
+        "f",
+        "x",
+        "index=None",
+        "radicals=False",
+        "expand=True"
+      ],
+      "variadic": -1
+    },
+    "ComputationFailed": {
+      "display": "ComputationFailed(func, nargs, exc)",
+      "params": [
+        "func",
+        "nargs",
+        "exc"
+      ],
+      "variadic": -1
+    },
+    "ConditionSet": {
+      "display": "ConditionSet(sym, condition, base_set)",
+      "params": [
+        "sym",
+        "condition",
+        "base_set"
+      ],
+      "variadic": -1
+    },
+    "Contains": {
+      "display": "Contains(x, s, evaluate=None)",
+      "params": [
+        "x",
+        "s",
+        "evaluate=None"
+      ],
+      "variadic": -1
+    },
+    "CosineTransform": {
+      "display": "CosineTransform(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "Curve": {
+      "display": "Curve(function, limits)",
+      "params": [
+        "function",
+        "limits"
+      ],
+      "variadic": -1
+    },
+    "DeferredVector": {
+      "display": "DeferredVector(name, **assumptions)",
+      "params": [
+        "name",
+        "**assumptions"
+      ],
+      "variadic": -1
+    },
+    "DenseNDimArray": {
+      "display": "DenseNDimArray(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "Derivative": {
+      "display": "Derivative(expr, *variables, **kwargs)",
+      "params": [
+        "expr",
+        "*variables",
+        "**kwargs"
+      ],
+      "variadic": 1
+    },
+    "Determinant": {
+      "display": "Determinant(mat)",
+      "params": [
+        "mat"
+      ],
+      "variadic": -1
+    },
+    "DiagMatrix": {
+      "display": "DiagMatrix(vector)",
+      "params": [
+        "vector"
+      ],
+      "variadic": -1
+    },
+    "DiagonalMatrix": {
+      "display": "DiagonalMatrix(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "DiagonalOf": {
+      "display": "DiagonalOf(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "Dict": {
+      "display": "Dict(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "DiracDelta": {
+      "display": "DiracDelta(arg, k)",
+      "params": [
+        "arg",
+        "k"
+      ],
+      "variadic": -1
+    },
+    "DisjointUnion": {
+      "display": "DisjointUnion(*sets)",
+      "params": [
+        "*sets"
+      ],
+      "variadic": 0
+    },
+    "Domain": {
+      "display": "Domain()",
+      "params": [],
+      "variadic": -1
+    },
+    "DotProduct": {
+      "display": "DotProduct(arg1, arg2)",
+      "params": [
+        "arg1",
+        "arg2"
+      ],
+      "variadic": -1
+    },
+    "Dummy": {
+      "display": "Dummy(name=None, dummy_index=None, **assumptions)",
+      "params": [
+        "name=None",
+        "dummy_index=None",
+        "**assumptions"
+      ],
+      "variadic": -1
+    },
+    "E1": {
+      "display": "E1(z)",
+      "params": [
+        "z"
+      ],
+      "variadic": -1
+    },
+    "EPath": {
+      "display": "EPath(path)",
+      "params": [
+        "path"
+      ],
+      "variadic": -1
+    },
+    "EX": {
+      "display": "EX(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "EXRAW": {
+      "display": "EXRAW(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "Ei": {
+      "display": "Ei(z)",
+      "params": [
+        "z"
+      ],
+      "variadic": -1
+    },
+    "Eijk": {
+      "display": "Eijk(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "Ellipse": {
+      "display": "Ellipse(center=None, hradius=None, vradius=None, eccentricity=None, **kwargs)",
+      "params": [
+        "center=None",
+        "hradius=None",
+        "vradius=None",
+        "eccentricity=None",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "Eq": {
+      "display": "Eq(lhs, rhs, **options)",
+      "params": [
+        "lhs",
+        "rhs",
+        "**options"
+      ],
+      "variadic": -1
+    },
+    "Equality": {
+      "display": "Equality(lhs, rhs, **options)",
+      "params": [
+        "lhs",
+        "rhs",
+        "**options"
+      ],
+      "variadic": -1
+    },
+    "Equivalent": {
+      "display": "Equivalent(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "ExactQuotientFailed": {
+      "display": "ExactQuotientFailed(f, g, dom=None)",
+      "params": [
+        "f",
+        "g",
+        "dom=None"
+      ],
+      "variadic": -1
+    },
+    "Expr": {
+      "display": "Expr(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "ExpressionDomain": {
+      "display": "ExpressionDomain()",
+      "params": [],
+      "variadic": -1
+    },
+    "FF": {
+      "display": "FF(mod, symmetric=True)",
+      "params": [
+        "mod",
+        "symmetric=True"
+      ],
+      "variadic": -1
+    },
+    "FF_gmpy": {
+      "display": "FF_gmpy(mod, symmetric=True)",
+      "params": [
+        "mod",
+        "symmetric=True"
+      ],
+      "variadic": -1
+    },
+    "FF_python": {
+      "display": "FF_python(mod, symmetric=True)",
+      "params": [
+        "mod",
+        "symmetric=True"
+      ],
+      "variadic": -1
+    },
+    "FallingFactorial": {
+      "display": "FallingFactorial(x, k)",
+      "params": [
+        "x",
+        "k"
+      ],
+      "variadic": -1
+    },
+    "FiniteField": {
+      "display": "FiniteField(mod, symmetric=True)",
+      "params": [
+        "mod",
+        "symmetric=True"
+      ],
+      "variadic": -1
+    },
+    "FiniteSet": {
+      "display": "FiniteSet(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "Float": {
+      "display": "Float(num, dps=None, precision=None)",
+      "params": [
+        "num",
+        "dps=None",
+        "precision=None"
+      ],
+      "variadic": -1
+    },
+    "FourierTransform": {
+      "display": "FourierTransform(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "FractionField": {
+      "display": "FractionField(domain_or_field, symbols=None, order=None)",
+      "params": [
+        "domain_or_field",
+        "symbols=None",
+        "order=None"
+      ],
+      "variadic": -1
+    },
+    "Function": {
+      "display": "Function(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "FunctionMatrix": {
+      "display": "FunctionMatrix(rows, cols, lamda)",
+      "params": [
+        "rows",
+        "cols",
+        "lamda"
+      ],
+      "variadic": -1
+    },
+    "GF": {
+      "display": "GF(mod, symmetric=True)",
+      "params": [
+        "mod",
+        "symmetric=True"
+      ],
+      "variadic": -1
+    },
+    "GMPYFiniteField": {
+      "display": "GMPYFiniteField(mod, symmetric=True)",
+      "params": [
+        "mod",
+        "symmetric=True"
+      ],
+      "variadic": -1
+    },
+    "GMPYIntegerRing": {
+      "display": "GMPYIntegerRing()",
+      "params": [],
+      "variadic": -1
+    },
+    "GMPYRationalField": {
+      "display": "GMPYRationalField()",
+      "params": [],
+      "variadic": -1
+    },
+    "Ge": {
+      "display": "Ge(lhs, rhs, **options)",
+      "params": [
+        "lhs",
+        "rhs",
+        "**options"
+      ],
+      "variadic": -1
+    },
+    "GramSchmidt": {
+      "display": "GramSchmidt(vlist, orthonormal=False)",
+      "params": [
+        "vlist",
+        "orthonormal=False"
+      ],
+      "variadic": -1
+    },
+    "GreaterThan": {
+      "display": "GreaterThan(lhs, rhs, **options)",
+      "params": [
+        "lhs",
+        "rhs",
+        "**options"
+      ],
+      "variadic": -1
+    },
+    "GroebnerBasis": {
+      "display": "GroebnerBasis(F, *gens, **args)",
+      "params": [
+        "F",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "Gt": {
+      "display": "Gt(lhs, rhs, **options)",
+      "params": [
+        "lhs",
+        "rhs",
+        "**options"
+      ],
+      "variadic": -1
+    },
+    "HadamardPower": {
+      "display": "HadamardPower(base, exp)",
+      "params": [
+        "base",
+        "exp"
+      ],
+      "variadic": -1
+    },
+    "HadamardProduct": {
+      "display": "HadamardProduct(*args, evaluate=False, check=None)",
+      "params": [
+        "*args",
+        "evaluate=False",
+        "check=None"
+      ],
+      "variadic": 0
+    },
+    "HankelTransform": {
+      "display": "HankelTransform(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "Heaviside": {
+      "display": "Heaviside(arg, H0)",
+      "params": [
+        "arg",
+        "H0"
+      ],
+      "variadic": -1
+    },
+    "ITE": {
+      "display": "ITE(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "Id": {
+      "display": "Id(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "Identity": {
+      "display": "Identity(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "Idx": {
+      "display": "Idx(label, range=None, **kw_args)",
+      "params": [
+        "label",
+        "range=None",
+        "**kw_args"
+      ],
+      "variadic": -1
+    },
+    "ImageSet": {
+      "display": "ImageSet(flambda, *sets)",
+      "params": [
+        "flambda",
+        "*sets"
+      ],
+      "variadic": 1
+    },
+    "ImmutableDenseMatrix": {
+      "display": "ImmutableDenseMatrix(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "ImmutableDenseNDimArray": {
+      "display": "ImmutableDenseNDimArray(iterable, shape=None, **kwargs)",
+      "params": [
+        "iterable",
+        "shape=None",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "ImmutableMatrix": {
+      "display": "ImmutableMatrix(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "ImmutableSparseMatrix": {
+      "display": "ImmutableSparseMatrix(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "ImmutableSparseNDimArray": {
+      "display": "ImmutableSparseNDimArray(iterable=None, shape=None, **kwargs)",
+      "params": [
+        "iterable=None",
+        "shape=None",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "Implies": {
+      "display": "Implies(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "Indexed": {
+      "display": "Indexed(base, *args, **kw_args)",
+      "params": [
+        "base",
+        "*args",
+        "**kw_args"
+      ],
+      "variadic": 1
+    },
+    "IndexedBase": {
+      "display": "IndexedBase(label, shape=None, offset, strides=None, **kw_args)",
+      "params": [
+        "label",
+        "shape=None",
+        "offset",
+        "strides=None",
+        "**kw_args"
+      ],
+      "variadic": -1
+    },
+    "Integer": {
+      "display": "Integer(i)",
+      "params": [
+        "i"
+      ],
+      "variadic": -1
+    },
+    "IntegerRing": {
+      "display": "IntegerRing()",
+      "params": [],
+      "variadic": -1
+    },
+    "Integral": {
+      "display": "Integral(function, *symbols, **assumptions)",
+      "params": [
+        "function",
+        "*symbols",
+        "**assumptions"
+      ],
+      "variadic": 1
+    },
+    "Intersection": {
+      "display": "Intersection(*args, evaluate=None)",
+      "params": [
+        "*args",
+        "evaluate=None"
+      ],
+      "variadic": 0
+    },
+    "Interval": {
+      "display": "Interval(start, end, left_open=False, right_open=False)",
+      "params": [
+        "start",
+        "end",
+        "left_open=False",
+        "right_open=False"
+      ],
+      "variadic": -1
+    },
+    "Inverse": {
+      "display": "Inverse(mat, exp)",
+      "params": [
+        "mat",
+        "exp"
+      ],
+      "variadic": -1
+    },
+    "InverseCosineTransform": {
+      "display": "InverseCosineTransform(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "InverseFourierTransform": {
+      "display": "InverseFourierTransform(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "InverseHankelTransform": {
+      "display": "InverseHankelTransform(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "InverseLaplaceTransform": {
+      "display": "InverseLaplaceTransform(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "InverseMellinTransform": {
+      "display": "InverseMellinTransform(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "InverseSineTransform": {
+      "display": "InverseSineTransform(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "KroneckerDelta": {
+      "display": "KroneckerDelta(i, j, delta_range=None)",
+      "params": [
+        "i",
+        "j",
+        "delta_range=None"
+      ],
+      "variadic": -1
+    },
+    "KroneckerProduct": {
+      "display": "KroneckerProduct(*args, check=True)",
+      "params": [
+        "*args",
+        "check=True"
+      ],
+      "variadic": 0
+    },
+    "LC": {
+      "display": "LC(f, *gens, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "LM": {
+      "display": "LM(f, *gens, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "LT": {
+      "display": "LT(f, *gens, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "Lambda": {
+      "display": "Lambda(signature, expr)",
+      "params": [
+        "signature",
+        "expr"
+      ],
+      "variadic": -1
+    },
+    "LambertW": {
+      "display": "LambertW(x, k=None)",
+      "params": [
+        "x",
+        "k=None"
+      ],
+      "variadic": -1
+    },
+    "LaplaceTransform": {
+      "display": "LaplaceTransform(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "Le": {
+      "display": "Le(lhs, rhs, **options)",
+      "params": [
+        "lhs",
+        "rhs",
+        "**options"
+      ],
+      "variadic": -1
+    },
+    "LessThan": {
+      "display": "LessThan(lhs, rhs, **options)",
+      "params": [
+        "lhs",
+        "rhs",
+        "**options"
+      ],
+      "variadic": -1
+    },
+    "LeviCivita": {
+      "display": "LeviCivita(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "Li": {
+      "display": "Li(z)",
+      "params": [
+        "z"
+      ],
+      "variadic": -1
+    },
+    "Limit": {
+      "display": "Limit(e, z, z0, dir='+')",
+      "params": [
+        "e",
+        "z",
+        "z0",
+        "dir='+'"
+      ],
+      "variadic": -1
+    },
+    "Line": {
+      "display": "Line(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "Line2D": {
+      "display": "Line2D(p1, pt=None, slope=None, **kwargs)",
+      "params": [
+        "p1",
+        "pt=None",
+        "slope=None",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "Line3D": {
+      "display": "Line3D(p1, pt=None, direction_ratio, **kwargs)",
+      "params": [
+        "p1",
+        "pt=None",
+        "direction_ratio",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "Lt": {
+      "display": "Lt(lhs, rhs, **options)",
+      "params": [
+        "lhs",
+        "rhs",
+        "**options"
+      ],
+      "variadic": -1
+    },
+    "MatAdd": {
+      "display": "MatAdd(*args, evaluate=False, check=None, _sympify=True)",
+      "params": [
+        "*args",
+        "evaluate=False",
+        "check=None",
+        "_sympify=True"
+      ],
+      "variadic": 0
+    },
+    "MatMul": {
+      "display": "MatMul(*args, evaluate=False, check=None, _sympify=True)",
+      "params": [
+        "*args",
+        "evaluate=False",
+        "check=None",
+        "_sympify=True"
+      ],
+      "variadic": 0
+    },
+    "MatPow": {
+      "display": "MatPow(base, exp, evaluate=False, **options)",
+      "params": [
+        "base",
+        "exp",
+        "evaluate=False",
+        "**options"
+      ],
+      "variadic": -1
+    },
+    "Matrix": {
+      "display": "Matrix(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "MatrixBase": {
+      "display": "MatrixBase()",
+      "params": [],
+      "variadic": -1
+    },
+    "MatrixExpr": {
+      "display": "MatrixExpr(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "MatrixPermute": {
+      "display": "MatrixPermute(mat, perm, axis)",
+      "params": [
+        "mat",
+        "perm",
+        "axis"
+      ],
+      "variadic": -1
+    },
+    "MatrixSlice": {
+      "display": "MatrixSlice(parent, rowslice, colslice)",
+      "params": [
+        "parent",
+        "rowslice",
+        "colslice"
+      ],
+      "variadic": -1
+    },
+    "MatrixSymbol": {
+      "display": "MatrixSymbol(name, n, m)",
+      "params": [
+        "name",
+        "n",
+        "m"
+      ],
+      "variadic": -1
+    },
+    "Max": {
+      "display": "Max(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "MellinTransform": {
+      "display": "MellinTransform(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "Min": {
+      "display": "Min(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "Mod": {
+      "display": "Mod(p, q)",
+      "params": [
+        "p",
+        "q"
+      ],
+      "variadic": -1
+    },
+    "Monomial": {
+      "display": "Monomial(monom, gens=None)",
+      "params": [
+        "monom",
+        "gens=None"
+      ],
+      "variadic": -1
+    },
+    "Mul": {
+      "display": "Mul(*args, evaluate=None, _sympify=True)",
+      "params": [
+        "*args",
+        "evaluate=None",
+        "_sympify=True"
+      ],
+      "variadic": 0
+    },
+    "MutableDenseMatrix": {
+      "display": "MutableDenseMatrix(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "MutableDenseNDimArray": {
+      "display": "MutableDenseNDimArray(iterable=None, shape=None, **kwargs)",
+      "params": [
+        "iterable=None",
+        "shape=None",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "MutableMatrix": {
+      "display": "MutableMatrix(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "MutableSparseMatrix": {
+      "display": "MutableSparseMatrix(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "MutableSparseNDimArray": {
+      "display": "MutableSparseNDimArray(iterable=None, shape=None, **kwargs)",
+      "params": [
+        "iterable=None",
+        "shape=None",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "N": {
+      "display": "N(x, n=15, **options)",
+      "params": [
+        "x",
+        "n=15",
+        "**options"
+      ],
+      "variadic": -1
+    },
+    "NDimArray": {
+      "display": "NDimArray(iterable, shape=None, **kwargs)",
+      "params": [
+        "iterable",
+        "shape=None",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "Nand": {
+      "display": "Nand(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "Ne": {
+      "display": "Ne(lhs, rhs, **options)",
+      "params": [
+        "lhs",
+        "rhs",
+        "**options"
+      ],
+      "variadic": -1
+    },
+    "Nor": {
+      "display": "Nor(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "Not": {
+      "display": "Not(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "Number": {
+      "display": "Number(*obj)",
+      "params": [
+        "*obj"
+      ],
+      "variadic": 0
+    },
+    "NumberSymbol": {
+      "display": "NumberSymbol()",
+      "params": [],
+      "variadic": -1
+    },
+    "O": {
+      "display": "O(expr, *args, **kwargs)",
+      "params": [
+        "expr",
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 1
+    },
+    "OmegaPower": {
+      "display": "OmegaPower(a, b)",
+      "params": [
+        "a",
+        "b"
+      ],
+      "variadic": -1
+    },
+    "OneMatrix": {
+      "display": "OneMatrix(m, n, evaluate=False)",
+      "params": [
+        "m",
+        "n",
+        "evaluate=False"
+      ],
+      "variadic": -1
+    },
+    "OperationNotSupported": {
+      "display": "OperationNotSupported(poly, func)",
+      "params": [
+        "poly",
+        "func"
+      ],
+      "variadic": -1
+    },
+    "Options": {
+      "display": "Options(gens, args, flags=None, strict=False)",
+      "params": [
+        "gens",
+        "args",
+        "flags=None",
+        "strict=False"
+      ],
+      "variadic": -1
+    },
+    "Or": {
+      "display": "Or(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "Order": {
+      "display": "Order(expr, *args, **kwargs)",
+      "params": [
+        "expr",
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 1
+    },
+    "Ordinal": {
+      "display": "Ordinal(*terms)",
+      "params": [
+        "*terms"
+      ],
+      "variadic": 0
+    },
+    "POSform": {
+      "display": "POSform(variables, minterms, dontcares=None)",
+      "params": [
+        "variables",
+        "minterms",
+        "dontcares=None"
+      ],
+      "variadic": -1
+    },
+    "Parabola": {
+      "display": "Parabola(focus=None, directrix=None, **kwargs)",
+      "params": [
+        "focus=None",
+        "directrix=None",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "Permanent": {
+      "display": "Permanent(mat)",
+      "params": [
+        "mat"
+      ],
+      "variadic": -1
+    },
+    "PermutationMatrix": {
+      "display": "PermutationMatrix(perm)",
+      "params": [
+        "perm"
+      ],
+      "variadic": -1
+    },
+    "Piecewise": {
+      "display": "Piecewise(*_args)",
+      "params": [
+        "*_args"
+      ],
+      "variadic": 0
+    },
+    "Plane": {
+      "display": "Plane(p1, a=None, b=None, **kwargs)",
+      "params": [
+        "p1",
+        "a=None",
+        "b=None",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "Point": {
+      "display": "Point(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "Point2D": {
+      "display": "Point2D(*args, _nocheck=False, **kwargs)",
+      "params": [
+        "*args",
+        "_nocheck=False",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "Point3D": {
+      "display": "Point3D(*args, _nocheck=False, **kwargs)",
+      "params": [
+        "*args",
+        "_nocheck=False",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "PolificationFailed": {
+      "display": "PolificationFailed(opt, origs, exprs, seq=False)",
+      "params": [
+        "opt",
+        "origs",
+        "exprs",
+        "seq=False"
+      ],
+      "variadic": -1
+    },
+    "Poly": {
+      "display": "Poly(rep, *gens, **args)",
+      "params": [
+        "rep",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "Polygon": {
+      "display": "Polygon(*args, n=0, **kwargs)",
+      "params": [
+        "*args",
+        "n=0",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "PolynomialDivisionFailed": {
+      "display": "PolynomialDivisionFailed(f, g, domain)",
+      "params": [
+        "f",
+        "g",
+        "domain"
+      ],
+      "variadic": -1
+    },
+    "PolynomialRing": {
+      "display": "PolynomialRing(domain_or_ring, symbols=None, order=None)",
+      "params": [
+        "domain_or_ring",
+        "symbols=None",
+        "order=None"
+      ],
+      "variadic": -1
+    },
+    "Pow": {
+      "display": "Pow(b, e, evaluate=None)",
+      "params": [
+        "b",
+        "e",
+        "evaluate=None"
+      ],
+      "variadic": -1
+    },
+    "PowerSet": {
+      "display": "PowerSet(arg, evaluate=None)",
+      "params": [
+        "arg",
+        "evaluate=None"
+      ],
+      "variadic": -1
+    },
+    "Predicate": {
+      "display": "Predicate(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "Product": {
+      "display": "Product(function, *symbols, **assumptions)",
+      "params": [
+        "function",
+        "*symbols",
+        "**assumptions"
+      ],
+      "variadic": 1
+    },
+    "ProductSet": {
+      "display": "ProductSet(*sets, **assumptions)",
+      "params": [
+        "*sets",
+        "**assumptions"
+      ],
+      "variadic": 0
+    },
+    "PurePoly": {
+      "display": "PurePoly(rep, *gens, **args)",
+      "params": [
+        "rep",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "PythonFiniteField": {
+      "display": "PythonFiniteField(mod, symmetric=True)",
+      "params": [
+        "mod",
+        "symmetric=True"
+      ],
+      "variadic": -1
+    },
+    "PythonIntegerRing": {
+      "display": "PythonIntegerRing()",
+      "params": [],
+      "variadic": -1
+    },
+    "PythonRational": {
+      "display": "PythonRational(numerator, denominator=None)",
+      "params": [
+        "numerator",
+        "denominator=None"
+      ],
+      "variadic": -1
+    },
+    "QQ": {
+      "display": "QQ(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "QQ_I": {
+      "display": "QQ_I(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "QQ_gmpy": {
+      "display": "QQ_gmpy()",
+      "params": [],
+      "variadic": -1
+    },
+    "QQ_python": {
+      "display": "QQ_python()",
+      "params": [],
+      "variadic": -1
+    },
+    "Quaternion": {
+      "display": "Quaternion(a=0, b=0, c=0, d=0, real_field=True, norm=None)",
+      "params": [
+        "a=0",
+        "b=0",
+        "c=0",
+        "d=0",
+        "real_field=True",
+        "norm=None"
+      ],
+      "variadic": -1
+    },
+    "RR": {
+      "display": "RR(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "Range": {
+      "display": "Range(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "Rational": {
+      "display": "Rational(p, q=None, gcd=None)",
+      "params": [
+        "p",
+        "q=None",
+        "gcd=None"
+      ],
+      "variadic": -1
+    },
+    "RationalField": {
+      "display": "RationalField()",
+      "params": [],
+      "variadic": -1
+    },
+    "Ray": {
+      "display": "Ray(p1, p2=None, **kwargs)",
+      "params": [
+        "p1",
+        "p2=None",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "Ray2D": {
+      "display": "Ray2D(p1, pt=None, angle=None, **kwargs)",
+      "params": [
+        "p1",
+        "pt=None",
+        "angle=None",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "Ray3D": {
+      "display": "Ray3D(p1, pt=None, direction_ratio, **kwargs)",
+      "params": [
+        "p1",
+        "pt=None",
+        "direction_ratio",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "RealField": {
+      "display": "RealField(prec=None, dps=None, tol=None)",
+      "params": [
+        "prec=None",
+        "dps=None",
+        "tol=None"
+      ],
+      "variadic": -1
+    },
+    "RealNumber": {
+      "display": "RealNumber(num, dps=None, precision=None)",
+      "params": [
+        "num",
+        "dps=None",
+        "precision=None"
+      ],
+      "variadic": -1
+    },
+    "RegularPolygon": {
+      "display": "RegularPolygon(c, r, n, rot=0, **kwargs)",
+      "params": [
+        "c",
+        "r",
+        "n",
+        "rot=0",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "Rel": {
+      "display": "Rel(lhs, rhs, rop=None, **assumptions)",
+      "params": [
+        "lhs",
+        "rhs",
+        "rop=None",
+        "**assumptions"
+      ],
+      "variadic": -1
+    },
+    "Rem": {
+      "display": "Rem(p, q)",
+      "params": [
+        "p",
+        "q"
+      ],
+      "variadic": -1
+    },
+    "RisingFactorial": {
+      "display": "RisingFactorial(x, k)",
+      "params": [
+        "x",
+        "k"
+      ],
+      "variadic": -1
+    },
+    "RootOf": {
+      "display": "RootOf(f, x, index=None, radicals=True, expand=True)",
+      "params": [
+        "f",
+        "x",
+        "index=None",
+        "radicals=True",
+        "expand=True"
+      ],
+      "variadic": -1
+    },
+    "RootSum": {
+      "display": "RootSum(expr, func=None, x=None, auto=True, quadratic=False)",
+      "params": [
+        "expr",
+        "func=None",
+        "x=None",
+        "auto=True",
+        "quadratic=False"
+      ],
+      "variadic": -1
+    },
+    "SOPform": {
+      "display": "SOPform(variables, minterms, dontcares=None)",
+      "params": [
+        "variables",
+        "minterms",
+        "dontcares=None"
+      ],
+      "variadic": -1
+    },
+    "Segment": {
+      "display": "Segment(p1, p2, **kwargs)",
+      "params": [
+        "p1",
+        "p2",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "Segment2D": {
+      "display": "Segment2D(p1, p2, **kwargs)",
+      "params": [
+        "p1",
+        "p2",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "Segment3D": {
+      "display": "Segment3D(p1, p2, **kwargs)",
+      "params": [
+        "p1",
+        "p2",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "SeqAdd": {
+      "display": "SeqAdd(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "SeqFormula": {
+      "display": "SeqFormula(formula, limits=None)",
+      "params": [
+        "formula",
+        "limits=None"
+      ],
+      "variadic": -1
+    },
+    "SeqMul": {
+      "display": "SeqMul(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "SeqPer": {
+      "display": "SeqPer(periodical, limits=None)",
+      "params": [
+        "periodical",
+        "limits=None"
+      ],
+      "variadic": -1
+    },
+    "Set": {
+      "display": "Set(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "Shi": {
+      "display": "Shi(z)",
+      "params": [
+        "z"
+      ],
+      "variadic": -1
+    },
+    "Si": {
+      "display": "Si(z)",
+      "params": [
+        "z"
+      ],
+      "variadic": -1
+    },
+    "Sieve": {
+      "display": "Sieve(sieve_interval=1000000)",
+      "params": [
+        "sieve_interval=1000000"
+      ],
+      "variadic": -1
+    },
+    "SineTransform": {
+      "display": "SineTransform(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "SingularityFunction": {
+      "display": "SingularityFunction(variable, offset, exponent)",
+      "params": [
+        "variable",
+        "offset",
+        "exponent"
+      ],
+      "variadic": -1
+    },
+    "SparseMatrix": {
+      "display": "SparseMatrix(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "SparseNDimArray": {
+      "display": "SparseNDimArray(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "StrPrinter": {
+      "display": "StrPrinter(settings=None)",
+      "params": [
+        "settings=None"
+      ],
+      "variadic": -1
+    },
+    "StrictGreaterThan": {
+      "display": "StrictGreaterThan(lhs, rhs, **options)",
+      "params": [
+        "lhs",
+        "rhs",
+        "**options"
+      ],
+      "variadic": -1
+    },
+    "StrictLessThan": {
+      "display": "StrictLessThan(lhs, rhs, **options)",
+      "params": [
+        "lhs",
+        "rhs",
+        "**options"
+      ],
+      "variadic": -1
+    },
+    "Subs": {
+      "display": "Subs(expr, variables, point, **assumptions)",
+      "params": [
+        "expr",
+        "variables",
+        "point",
+        "**assumptions"
+      ],
+      "variadic": -1
+    },
+    "Sum": {
+      "display": "Sum(function, *symbols, **assumptions)",
+      "params": [
+        "function",
+        "*symbols",
+        "**assumptions"
+      ],
+      "variadic": 1
+    },
+    "Symbol": {
+      "display": "Symbol(name, **assumptions)",
+      "params": [
+        "name",
+        "**assumptions"
+      ],
+      "variadic": -1
+    },
+    "SymmetricDifference": {
+      "display": "SymmetricDifference(a, b, evaluate=True)",
+      "params": [
+        "a",
+        "b",
+        "evaluate=True"
+      ],
+      "variadic": -1
+    },
+    "SympifyError": {
+      "display": "SympifyError(expr, base_exc=None)",
+      "params": [
+        "expr",
+        "base_exc=None"
+      ],
+      "variadic": -1
+    },
+    "TableForm": {
+      "display": "TableForm(data, **kwarg)",
+      "params": [
+        "data",
+        "**kwarg"
+      ],
+      "variadic": -1
+    },
+    "Trace": {
+      "display": "Trace(mat)",
+      "params": [
+        "mat"
+      ],
+      "variadic": -1
+    },
+    "Transpose": {
+      "display": "Transpose(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "Triangle": {
+      "display": "Triangle(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "Tuple": {
+      "display": "Tuple(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "Unequality": {
+      "display": "Unequality(lhs, rhs, **options)",
+      "params": [
+        "lhs",
+        "rhs",
+        "**options"
+      ],
+      "variadic": -1
+    },
+    "UnevaluatedExpr": {
+      "display": "UnevaluatedExpr(arg, **kwargs)",
+      "params": [
+        "arg",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "Union": {
+      "display": "Union(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "Wild": {
+      "display": "Wild(name, exclude, properties, **assumptions)",
+      "params": [
+        "name",
+        "exclude",
+        "properties",
+        "**assumptions"
+      ],
+      "variadic": -1
+    },
+    "WildFunction": {
+      "display": "WildFunction(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "Xor": {
+      "display": "Xor(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "Ynm": {
+      "display": "Ynm(n, m, theta, phi)",
+      "params": [
+        "n",
+        "m",
+        "theta",
+        "phi"
+      ],
+      "variadic": -1
+    },
+    "Ynm_c": {
+      "display": "Ynm_c(n, m, theta, phi)",
+      "params": [
+        "n",
+        "m",
+        "theta",
+        "phi"
+      ],
+      "variadic": -1
+    },
+    "ZZ": {
+      "display": "ZZ(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "ZZ_I": {
+      "display": "ZZ_I(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "ZZ_gmpy": {
+      "display": "ZZ_gmpy()",
+      "params": [],
+      "variadic": -1
+    },
+    "ZZ_python": {
+      "display": "ZZ_python()",
+      "params": [],
+      "variadic": -1
+    },
+    "ZeroMatrix": {
+      "display": "ZeroMatrix(m, n)",
+      "params": [
+        "m",
+        "n"
+      ],
+      "variadic": -1
+    },
+    "Znm": {
+      "display": "Znm(n, m, theta, phi)",
+      "params": [
+        "n",
+        "m",
+        "theta",
+        "phi"
+      ],
+      "variadic": -1
+    },
+    "abundance": {
+      "display": "abundance(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "acos": {
+      "display": "acos(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "acosh": {
+      "display": "acosh(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "acot": {
+      "display": "acot(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "acoth": {
+      "display": "acoth(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "acsc": {
+      "display": "acsc(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "acsch": {
+      "display": "acsch(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "adjoint": {
+      "display": "adjoint(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "airyai": {
+      "display": "airyai(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "airyaiprime": {
+      "display": "airyaiprime(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "airybi": {
+      "display": "airybi(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "airybiprime": {
+      "display": "airybiprime(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "all_roots": {
+      "display": "all_roots(f, multiple=True, radicals=True, extension=False)",
+      "params": [
+        "f",
+        "multiple=True",
+        "radicals=True",
+        "extension=False"
+      ],
+      "variadic": -1
+    },
+    "andre": {
+      "display": "andre(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "apart": {
+      "display": "apart(f, x=None, full=False, **options)",
+      "params": [
+        "f",
+        "x=None",
+        "full=False",
+        "**options"
+      ],
+      "variadic": -1
+    },
+    "apart_list": {
+      "display": "apart_list(f, x=None, dummies=None, **options)",
+      "params": [
+        "f",
+        "x=None",
+        "dummies=None",
+        "**options"
+      ],
+      "variadic": -1
+    },
+    "appellf1": {
+      "display": "appellf1(a, b1, b2, c, x, y)",
+      "params": [
+        "a",
+        "b1",
+        "b2",
+        "c",
+        "x",
+        "y"
+      ],
+      "variadic": -1
+    },
+    "apply_finite_diff": {
+      "display": "apply_finite_diff(order, x_list, y_list, x0)",
+      "params": [
+        "order",
+        "x_list",
+        "y_list",
+        "x0"
+      ],
+      "variadic": -1
+    },
+    "approximants": {
+      "display": "approximants(l, X, simplify=False)",
+      "params": [
+        "l",
+        "X",
+        "simplify=False"
+      ],
+      "variadic": -1
+    },
+    "are_similar": {
+      "display": "are_similar(e1, e2)",
+      "params": [
+        "e1",
+        "e2"
+      ],
+      "variadic": -1
+    },
+    "arg": {
+      "display": "arg(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "arity": {
+      "display": "arity(cls)",
+      "params": [
+        "cls"
+      ],
+      "variadic": -1
+    },
+    "asec": {
+      "display": "asec(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "asech": {
+      "display": "asech(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "asin": {
+      "display": "asin(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "asinh": {
+      "display": "asinh(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "ask": {
+      "display": "ask(proposition, assumptions=True, context)",
+      "params": [
+        "proposition",
+        "assumptions=True",
+        "context"
+      ],
+      "variadic": -1
+    },
+    "assemble_partfrac_list": {
+      "display": "assemble_partfrac_list(partial_list)",
+      "params": [
+        "partial_list"
+      ],
+      "variadic": -1
+    },
+    "assoc_laguerre": {
+      "display": "assoc_laguerre(n, alpha, x)",
+      "params": [
+        "n",
+        "alpha",
+        "x"
+      ],
+      "variadic": -1
+    },
+    "assoc_legendre": {
+      "display": "assoc_legendre(n, m, x)",
+      "params": [
+        "n",
+        "m",
+        "x"
+      ],
+      "variadic": -1
+    },
+    "assuming": {
+      "display": "assuming(*assumptions)",
+      "params": [
+        "*assumptions"
+      ],
+      "variadic": 0
+    },
+    "atan": {
+      "display": "atan(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "atan2": {
+      "display": "atan2(y, x)",
+      "params": [
+        "y",
+        "x"
+      ],
+      "variadic": -1
+    },
+    "atanh": {
+      "display": "atanh(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "banded": {
+      "display": "banded(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "bell": {
+      "display": "bell(n, k_sym=None, symbols=None)",
+      "params": [
+        "n",
+        "k_sym=None",
+        "symbols=None"
+      ],
+      "variadic": -1
+    },
+    "bernoulli": {
+      "display": "bernoulli(n, x=None)",
+      "params": [
+        "n",
+        "x=None"
+      ],
+      "variadic": -1
+    },
+    "besseli": {
+      "display": "besseli(nu, z)",
+      "params": [
+        "nu",
+        "z"
+      ],
+      "variadic": -1
+    },
+    "besselj": {
+      "display": "besselj(nu, z)",
+      "params": [
+        "nu",
+        "z"
+      ],
+      "variadic": -1
+    },
+    "besselk": {
+      "display": "besselk(nu, z)",
+      "params": [
+        "nu",
+        "z"
+      ],
+      "variadic": -1
+    },
+    "besselsimp": {
+      "display": "besselsimp(expr)",
+      "params": [
+        "expr"
+      ],
+      "variadic": -1
+    },
+    "bessely": {
+      "display": "bessely(nu, z)",
+      "params": [
+        "nu",
+        "z"
+      ],
+      "variadic": -1
+    },
+    "beta": {
+      "display": "beta(x, y=None)",
+      "params": [
+        "x",
+        "y=None"
+      ],
+      "variadic": -1
+    },
+    "betainc": {
+      "display": "betainc(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "betainc_regularized": {
+      "display": "betainc_regularized(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "binomial": {
+      "display": "binomial(n, k)",
+      "params": [
+        "n",
+        "k"
+      ],
+      "variadic": -1
+    },
+    "binomial_coefficients": {
+      "display": "binomial_coefficients(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "binomial_coefficients_list": {
+      "display": "binomial_coefficients_list(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "block_collapse": {
+      "display": "block_collapse(expr)",
+      "params": [
+        "expr"
+      ],
+      "variadic": -1
+    },
+    "blockcut": {
+      "display": "blockcut(expr, rowsizes, colsizes)",
+      "params": [
+        "expr",
+        "rowsizes",
+        "colsizes"
+      ],
+      "variadic": -1
+    },
+    "bool_map": {
+      "display": "bool_map(bool1, bool2)",
+      "params": [
+        "bool1",
+        "bool2"
+      ],
+      "variadic": -1
+    },
+    "bottom_up": {
+      "display": "bottom_up(rv, F, atoms=False, nonbasic=False)",
+      "params": [
+        "rv",
+        "F",
+        "atoms=False",
+        "nonbasic=False"
+      ],
+      "variadic": -1
+    },
+    "bspline_basis": {
+      "display": "bspline_basis(d, knots, n, x)",
+      "params": [
+        "d",
+        "knots",
+        "n",
+        "x"
+      ],
+      "variadic": -1
+    },
+    "bspline_basis_set": {
+      "display": "bspline_basis_set(d, knots, x)",
+      "params": [
+        "d",
+        "knots",
+        "x"
+      ],
+      "variadic": -1
+    },
+    "cacheit": {
+      "display": "cacheit(func)",
+      "params": [
+        "func"
+      ],
+      "variadic": -1
+    },
+    "cancel": {
+      "display": "cancel(f, *gens, _signsimp=True, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "_signsimp=True",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "capture": {
+      "display": "capture(func)",
+      "params": [
+        "func"
+      ],
+      "variadic": -1
+    },
+    "carmichael": {
+      "display": "carmichael(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "cartes": {
+      "display": "cartes(*iterables, repeat=1)",
+      "params": [
+        "*iterables",
+        "repeat=1"
+      ],
+      "variadic": 0
+    },
+    "casoratian": {
+      "display": "casoratian(seqs, n, zero=True)",
+      "params": [
+        "seqs",
+        "n",
+        "zero=True"
+      ],
+      "variadic": -1
+    },
+    "catalan": {
+      "display": "catalan(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "cbrt": {
+      "display": "cbrt(arg, evaluate=None)",
+      "params": [
+        "arg",
+        "evaluate=None"
+      ],
+      "variadic": -1
+    },
+    "ccode": {
+      "display": "ccode(expr, assign_to=None, standard='c99', **settings)",
+      "params": [
+        "expr",
+        "assign_to=None",
+        "standard='c99'",
+        "**settings"
+      ],
+      "variadic": -1
+    },
+    "ceiling": {
+      "display": "ceiling(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "centroid": {
+      "display": "centroid(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "chebyshevt": {
+      "display": "chebyshevt(n, x)",
+      "params": [
+        "n",
+        "x"
+      ],
+      "variadic": -1
+    },
+    "chebyshevt_poly": {
+      "display": "chebyshevt_poly(n, x=None, polys=False)",
+      "params": [
+        "n",
+        "x=None",
+        "polys=False"
+      ],
+      "variadic": -1
+    },
+    "chebyshevt_root": {
+      "display": "chebyshevt_root(n, k)",
+      "params": [
+        "n",
+        "k"
+      ],
+      "variadic": -1
+    },
+    "chebyshevu": {
+      "display": "chebyshevu(n, x)",
+      "params": [
+        "n",
+        "x"
+      ],
+      "variadic": -1
+    },
+    "chebyshevu_poly": {
+      "display": "chebyshevu_poly(n, x=None, polys=False)",
+      "params": [
+        "n",
+        "x=None",
+        "polys=False"
+      ],
+      "variadic": -1
+    },
+    "chebyshevu_root": {
+      "display": "chebyshevu_root(n, k)",
+      "params": [
+        "n",
+        "k"
+      ],
+      "variadic": -1
+    },
+    "check_assumptions": {
+      "display": "check_assumptions(expr, against=None, **assume)",
+      "params": [
+        "expr",
+        "against=None",
+        "**assume"
+      ],
+      "variadic": -1
+    },
+    "checkodesol": {
+      "display": "checkodesol(ode, sol, func=None, order='auto', solve_for_func=True)",
+      "params": [
+        "ode",
+        "sol",
+        "func=None",
+        "order='auto'",
+        "solve_for_func=True"
+      ],
+      "variadic": -1
+    },
+    "checkpdesol": {
+      "display": "checkpdesol(pde, sol, func=None, solve_for_func=True)",
+      "params": [
+        "pde",
+        "sol",
+        "func=None",
+        "solve_for_func=True"
+      ],
+      "variadic": -1
+    },
+    "checksol": {
+      "display": "checksol(f, symbol, sol=None, **flags)",
+      "params": [
+        "f",
+        "symbol",
+        "sol=None",
+        "**flags"
+      ],
+      "variadic": -1
+    },
+    "classify_ode": {
+      "display": "classify_ode(eq, func=None, dict=False, ics=None, prep=True, xi=None, eta=None, n=None, **kwargs)",
+      "params": [
+        "eq",
+        "func=None",
+        "dict=False",
+        "ics=None",
+        "prep=True",
+        "xi=None",
+        "eta=None",
+        "n=None",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "classify_pde": {
+      "display": "classify_pde(eq, func=None, dict=False, prep=True, **kwargs)",
+      "params": [
+        "eq",
+        "func=None",
+        "dict=False",
+        "prep=True",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "closest_points": {
+      "display": "closest_points(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "cofactors": {
+      "display": "cofactors(f, g, *gens, **args)",
+      "params": [
+        "f",
+        "g",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "collect": {
+      "display": "collect(expr, syms, func=None, evaluate=None, exact=False, distribute_order_term=True)",
+      "params": [
+        "expr",
+        "syms",
+        "func=None",
+        "evaluate=None",
+        "exact=False",
+        "distribute_order_term=True"
+      ],
+      "variadic": -1
+    },
+    "collect_const": {
+      "display": "collect_const(expr, *vars, Numbers=True)",
+      "params": [
+        "expr",
+        "*vars",
+        "Numbers=True"
+      ],
+      "variadic": 1
+    },
+    "combsimp": {
+      "display": "combsimp(expr)",
+      "params": [
+        "expr"
+      ],
+      "variadic": -1
+    },
+    "comp": {
+      "display": "comp(z1, z2, tol=None)",
+      "params": [
+        "z1",
+        "z2",
+        "tol=None"
+      ],
+      "variadic": -1
+    },
+    "compose": {
+      "display": "compose(f, g, *gens, **args)",
+      "params": [
+        "f",
+        "g",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "composite": {
+      "display": "composite(nth)",
+      "params": [
+        "nth"
+      ],
+      "variadic": -1
+    },
+    "compositepi": {
+      "display": "compositepi(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "conjugate": {
+      "display": "conjugate(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "construct_domain": {
+      "display": "construct_domain(obj, **args)",
+      "params": [
+        "obj",
+        "**args"
+      ],
+      "variadic": -1
+    },
+    "content": {
+      "display": "content(f, *gens, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "continued_fraction": {
+      "display": "continued_fraction(a)",
+      "params": [
+        "a"
+      ],
+      "variadic": -1
+    },
+    "continued_fraction_convergents": {
+      "display": "continued_fraction_convergents(cf)",
+      "params": [
+        "cf"
+      ],
+      "variadic": -1
+    },
+    "continued_fraction_iterator": {
+      "display": "continued_fraction_iterator(x)",
+      "params": [
+        "x"
+      ],
+      "variadic": -1
+    },
+    "continued_fraction_periodic": {
+      "display": "continued_fraction_periodic(p, q, d=0, s=1)",
+      "params": [
+        "p",
+        "q",
+        "d=0",
+        "s=1"
+      ],
+      "variadic": -1
+    },
+    "continued_fraction_reduce": {
+      "display": "continued_fraction_reduce(cf)",
+      "params": [
+        "cf"
+      ],
+      "variadic": -1
+    },
+    "convex_hull": {
+      "display": "convex_hull(*args, polygon=True)",
+      "params": [
+        "*args",
+        "polygon=True"
+      ],
+      "variadic": 0
+    },
+    "convolution": {
+      "display": "convolution(a, b, cycle=0, dps=None, prime=None, dyadic=None, subset=None)",
+      "params": [
+        "a",
+        "b",
+        "cycle=0",
+        "dps=None",
+        "prime=None",
+        "dyadic=None",
+        "subset=None"
+      ],
+      "variadic": -1
+    },
+    "cos": {
+      "display": "cos(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "cosh": {
+      "display": "cosh(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "cosine_transform": {
+      "display": "cosine_transform(f, x, k, **hints)",
+      "params": [
+        "f",
+        "x",
+        "k",
+        "**hints"
+      ],
+      "variadic": -1
+    },
+    "cot": {
+      "display": "cot(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "coth": {
+      "display": "coth(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "count_ops": {
+      "display": "count_ops(expr, visual=False)",
+      "params": [
+        "expr",
+        "visual=False"
+      ],
+      "variadic": -1
+    },
+    "count_roots": {
+      "display": "count_roots(f, inf=None, sup=None)",
+      "params": [
+        "f",
+        "inf=None",
+        "sup=None"
+      ],
+      "variadic": -1
+    },
+    "covering_product": {
+      "display": "covering_product(a, b)",
+      "params": [
+        "a",
+        "b"
+      ],
+      "variadic": -1
+    },
+    "csc": {
+      "display": "csc(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "csch": {
+      "display": "csch(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "cse": {
+      "display": "cse(exprs, symbols=None, optimizations=None, postprocess=None, order='canonical', ignore, list=True)",
+      "params": [
+        "exprs",
+        "symbols=None",
+        "optimizations=None",
+        "postprocess=None",
+        "order='canonical'",
+        "ignore",
+        "list=True"
+      ],
+      "variadic": -1
+    },
+    "cxxcode": {
+      "display": "cxxcode(expr, assign_to=None, standard='c++11', **settings)",
+      "params": [
+        "expr",
+        "assign_to=None",
+        "standard='c++11'",
+        "**settings"
+      ],
+      "variadic": -1
+    },
+    "cycle_length": {
+      "display": "cycle_length(f, x0, nmax=None, values=False)",
+      "params": [
+        "f",
+        "x0",
+        "nmax=None",
+        "values=False"
+      ],
+      "variadic": -1
+    },
+    "cyclotomic_poly": {
+      "display": "cyclotomic_poly(n, x=None, polys=False)",
+      "params": [
+        "n",
+        "x=None",
+        "polys=False"
+      ],
+      "variadic": -1
+    },
+    "decompogen": {
+      "display": "decompogen(f, symbol)",
+      "params": [
+        "f",
+        "symbol"
+      ],
+      "variadic": -1
+    },
+    "decompose": {
+      "display": "decompose(f, *gens, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "default_sort_key": {
+      "display": "default_sort_key(item, order=None)",
+      "params": [
+        "item",
+        "order=None"
+      ],
+      "variadic": -1
+    },
+    "deg": {
+      "display": "deg(r)",
+      "params": [
+        "r"
+      ],
+      "variadic": -1
+    },
+    "degree": {
+      "display": "degree(f, gen=0)",
+      "params": [
+        "f",
+        "gen=0"
+      ],
+      "variadic": -1
+    },
+    "degree_list": {
+      "display": "degree_list(f, *gens, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "denom": {
+      "display": "denom(expr, exact=False)",
+      "params": [
+        "expr",
+        "exact=False"
+      ],
+      "variadic": -1
+    },
+    "derive_by_array": {
+      "display": "derive_by_array(expr, dx)",
+      "params": [
+        "expr",
+        "dx"
+      ],
+      "variadic": -1
+    },
+    "det": {
+      "display": "det(matexpr)",
+      "params": [
+        "matexpr"
+      ],
+      "variadic": -1
+    },
+    "det_quick": {
+      "display": "det_quick(M, method=None)",
+      "params": [
+        "M",
+        "method=None"
+      ],
+      "variadic": -1
+    },
+    "diag": {
+      "display": "diag(*values, strict=True, unpack=False, **kwargs)",
+      "params": [
+        "*values",
+        "strict=True",
+        "unpack=False",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "diagonalize_vector": {
+      "display": "diagonalize_vector(vector)",
+      "params": [
+        "vector"
+      ],
+      "variadic": -1
+    },
+    "dict_merge": {
+      "display": "dict_merge(*dicts)",
+      "params": [
+        "*dicts"
+      ],
+      "variadic": 0
+    },
+    "diff": {
+      "display": "diff(f, *symbols, **kwargs)",
+      "params": [
+        "f",
+        "*symbols",
+        "**kwargs"
+      ],
+      "variadic": 1
+    },
+    "difference_delta": {
+      "display": "difference_delta(expr, n=None, step=1)",
+      "params": [
+        "expr",
+        "n=None",
+        "step=1"
+      ],
+      "variadic": -1
+    },
+    "differentiate_finite": {
+      "display": "differentiate_finite(expr, *symbols, points=1, x0=None, wrt=None, evaluate=False)",
+      "params": [
+        "expr",
+        "*symbols",
+        "points=1",
+        "x0=None",
+        "wrt=None",
+        "evaluate=False"
+      ],
+      "variadic": 1
+    },
+    "digamma": {
+      "display": "digamma(z)",
+      "params": [
+        "z"
+      ],
+      "variadic": -1
+    },
+    "diophantine": {
+      "display": "diophantine(eq, param, syms=None, permute=False)",
+      "params": [
+        "eq",
+        "param",
+        "syms=None",
+        "permute=False"
+      ],
+      "variadic": -1
+    },
+    "dirichlet_eta": {
+      "display": "dirichlet_eta(s, a=None)",
+      "params": [
+        "s",
+        "a=None"
+      ],
+      "variadic": -1
+    },
+    "discrete_log": {
+      "display": "discrete_log(n, a, b, order=None, prime_order=None)",
+      "params": [
+        "n",
+        "a",
+        "b",
+        "order=None",
+        "prime_order=None"
+      ],
+      "variadic": -1
+    },
+    "discriminant": {
+      "display": "discriminant(f, *gens, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "div": {
+      "display": "div(f, g, *gens, **args)",
+      "params": [
+        "f",
+        "g",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "divisor_count": {
+      "display": "divisor_count(n, modulus=1, proper=False)",
+      "params": [
+        "n",
+        "modulus=1",
+        "proper=False"
+      ],
+      "variadic": -1
+    },
+    "divisor_sigma": {
+      "display": "divisor_sigma(n, k)",
+      "params": [
+        "n",
+        "k"
+      ],
+      "variadic": -1
+    },
+    "divisors": {
+      "display": "divisors(n, generator=False, proper=False)",
+      "params": [
+        "n",
+        "generator=False",
+        "proper=False"
+      ],
+      "variadic": -1
+    },
+    "doctest": {
+      "display": "doctest(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "dotprint": {
+      "display": "dotprint(expr, styles, atom, maxdepth=None, repeat=True, labelfunc, **kwargs)",
+      "params": [
+        "expr",
+        "styles",
+        "atom",
+        "maxdepth=None",
+        "repeat=True",
+        "labelfunc",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "dsolve": {
+      "display": "dsolve(eq, func=None, hint='default', simplify=True, ics=None, xi=None, eta=None, x0=0, n=6, **kwargs)",
+      "params": [
+        "eq",
+        "func=None",
+        "hint='default'",
+        "simplify=True",
+        "ics=None",
+        "xi=None",
+        "eta=None",
+        "x0=0",
+        "n=6",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "egyptian_fraction": {
+      "display": "egyptian_fraction(r, algorithm='Greedy')",
+      "params": [
+        "r",
+        "algorithm='Greedy'"
+      ],
+      "variadic": -1
+    },
+    "elliptic_e": {
+      "display": "elliptic_e(m, z=None)",
+      "params": [
+        "m",
+        "z=None"
+      ],
+      "variadic": -1
+    },
+    "elliptic_f": {
+      "display": "elliptic_f(z, m)",
+      "params": [
+        "z",
+        "m"
+      ],
+      "variadic": -1
+    },
+    "elliptic_k": {
+      "display": "elliptic_k(m)",
+      "params": [
+        "m"
+      ],
+      "variadic": -1
+    },
+    "elliptic_pi": {
+      "display": "elliptic_pi(n, m, z=None)",
+      "params": [
+        "n",
+        "m",
+        "z=None"
+      ],
+      "variadic": -1
+    },
+    "epath": {
+      "display": "epath(path, expr=None, func=None, args=None, kwargs=None)",
+      "params": [
+        "path",
+        "expr=None",
+        "func=None",
+        "args=None",
+        "kwargs=None"
+      ],
+      "variadic": -1
+    },
+    "erf": {
+      "display": "erf(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "erf2": {
+      "display": "erf2(x, y)",
+      "params": [
+        "x",
+        "y"
+      ],
+      "variadic": -1
+    },
+    "erf2inv": {
+      "display": "erf2inv(x, y)",
+      "params": [
+        "x",
+        "y"
+      ],
+      "variadic": -1
+    },
+    "erfc": {
+      "display": "erfc(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "erfcinv": {
+      "display": "erfcinv(z)",
+      "params": [
+        "z"
+      ],
+      "variadic": -1
+    },
+    "erfi": {
+      "display": "erfi(z)",
+      "params": [
+        "z"
+      ],
+      "variadic": -1
+    },
+    "erfinv": {
+      "display": "erfinv(z)",
+      "params": [
+        "z"
+      ],
+      "variadic": -1
+    },
+    "euler": {
+      "display": "euler(n, x=None)",
+      "params": [
+        "n",
+        "x=None"
+      ],
+      "variadic": -1
+    },
+    "euler_equations": {
+      "display": "euler_equations(L, funcs, vars)",
+      "params": [
+        "L",
+        "funcs",
+        "vars"
+      ],
+      "variadic": -1
+    },
+    "exp": {
+      "display": "exp(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "exp_polar": {
+      "display": "exp_polar(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "expand": {
+      "display": "expand(e, deep=True, modulus=None, power_base=True, power_exp=True, mul=True, log=True, multinomial=True, basic=True, **hints)",
+      "params": [
+        "e",
+        "deep=True",
+        "modulus=None",
+        "power_base=True",
+        "power_exp=True",
+        "mul=True",
+        "log=True",
+        "multinomial=True",
+        "basic=True",
+        "**hints"
+      ],
+      "variadic": -1
+    },
+    "expand_complex": {
+      "display": "expand_complex(expr, deep=True)",
+      "params": [
+        "expr",
+        "deep=True"
+      ],
+      "variadic": -1
+    },
+    "expand_func": {
+      "display": "expand_func(expr, deep=True)",
+      "params": [
+        "expr",
+        "deep=True"
+      ],
+      "variadic": -1
+    },
+    "expand_log": {
+      "display": "expand_log(expr, deep=True, force=False, factor=False)",
+      "params": [
+        "expr",
+        "deep=True",
+        "force=False",
+        "factor=False"
+      ],
+      "variadic": -1
+    },
+    "expand_mul": {
+      "display": "expand_mul(expr, deep=True)",
+      "params": [
+        "expr",
+        "deep=True"
+      ],
+      "variadic": -1
+    },
+    "expand_multinomial": {
+      "display": "expand_multinomial(expr, deep=True)",
+      "params": [
+        "expr",
+        "deep=True"
+      ],
+      "variadic": -1
+    },
+    "expand_power_base": {
+      "display": "expand_power_base(expr, deep=True, force=False)",
+      "params": [
+        "expr",
+        "deep=True",
+        "force=False"
+      ],
+      "variadic": -1
+    },
+    "expand_power_exp": {
+      "display": "expand_power_exp(expr, deep=True)",
+      "params": [
+        "expr",
+        "deep=True"
+      ],
+      "variadic": -1
+    },
+    "expand_trig": {
+      "display": "expand_trig(expr, deep=True)",
+      "params": [
+        "expr",
+        "deep=True"
+      ],
+      "variadic": -1
+    },
+    "expint": {
+      "display": "expint(nu, z)",
+      "params": [
+        "nu",
+        "z"
+      ],
+      "variadic": -1
+    },
+    "exptrigsimp": {
+      "display": "exptrigsimp(expr)",
+      "params": [
+        "expr"
+      ],
+      "variadic": -1
+    },
+    "exquo": {
+      "display": "exquo(f, g, *gens, **args)",
+      "params": [
+        "f",
+        "g",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "eye": {
+      "display": "eye(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "factor": {
+      "display": "factor(f, *gens, deep=False, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "deep=False",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "factor_list": {
+      "display": "factor_list(f, *gens, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "factor_nc": {
+      "display": "factor_nc(expr)",
+      "params": [
+        "expr"
+      ],
+      "variadic": -1
+    },
+    "factor_system": {
+      "display": "factor_system(eqs, gens, **kwargs)",
+      "params": [
+        "eqs",
+        "gens",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "factor_terms": {
+      "display": "factor_terms(expr, radical=False, clear=False, fraction=False, sign=True)",
+      "params": [
+        "expr",
+        "radical=False",
+        "clear=False",
+        "fraction=False",
+        "sign=True"
+      ],
+      "variadic": -1
+    },
+    "factorial": {
+      "display": "factorial(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "factorial2": {
+      "display": "factorial2(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "factorint": {
+      "display": "factorint(n, limit=None, use_trial=True, use_rho=True, use_pm1=True, use_ecm=True, verbose=False, visual=None, multiple=False)",
+      "params": [
+        "n",
+        "limit=None",
+        "use_trial=True",
+        "use_rho=True",
+        "use_pm1=True",
+        "use_ecm=True",
+        "verbose=False",
+        "visual=None",
+        "multiple=False"
+      ],
+      "variadic": -1
+    },
+    "factorrat": {
+      "display": "factorrat(rat, limit=None, use_trial=True, use_rho=True, use_pm1=True, verbose=False, visual=None, multiple=False)",
+      "params": [
+        "rat",
+        "limit=None",
+        "use_trial=True",
+        "use_rho=True",
+        "use_pm1=True",
+        "verbose=False",
+        "visual=None",
+        "multiple=False"
+      ],
+      "variadic": -1
+    },
+    "failing_assumptions": {
+      "display": "failing_assumptions(expr, **assumptions)",
+      "params": [
+        "expr",
+        "**assumptions"
+      ],
+      "variadic": -1
+    },
+    "farthest_points": {
+      "display": "farthest_points(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "fcode": {
+      "display": "fcode(expr, assign_to=None, **settings)",
+      "params": [
+        "expr",
+        "assign_to=None",
+        "**settings"
+      ],
+      "variadic": -1
+    },
+    "ff": {
+      "display": "ff(x, k)",
+      "params": [
+        "x",
+        "k"
+      ],
+      "variadic": -1
+    },
+    "fft": {
+      "display": "fft(seq, dps=None)",
+      "params": [
+        "seq",
+        "dps=None"
+      ],
+      "variadic": -1
+    },
+    "fibonacci": {
+      "display": "fibonacci(n, sym=None)",
+      "params": [
+        "n",
+        "sym=None"
+      ],
+      "variadic": -1
+    },
+    "field": {
+      "display": "field(symbols, domain, order)",
+      "params": [
+        "symbols",
+        "domain",
+        "order"
+      ],
+      "variadic": -1
+    },
+    "field_isomorphism": {
+      "display": "field_isomorphism(a, b, fast=True)",
+      "params": [
+        "a",
+        "b",
+        "fast=True"
+      ],
+      "variadic": -1
+    },
+    "filldedent": {
+      "display": "filldedent(s, w=70, **kwargs)",
+      "params": [
+        "s",
+        "w=70",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "finite_diff_weights": {
+      "display": "finite_diff_weights(order, x_list, x0)",
+      "params": [
+        "order",
+        "x_list",
+        "x0"
+      ],
+      "variadic": -1
+    },
+    "flatten": {
+      "display": "flatten(iterable, levels=None, cls=None)",
+      "params": [
+        "iterable",
+        "levels=None",
+        "cls=None"
+      ],
+      "variadic": -1
+    },
+    "floor": {
+      "display": "floor(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "fourier_series": {
+      "display": "fourier_series(f, limits=None, finite=True)",
+      "params": [
+        "f",
+        "limits=None",
+        "finite=True"
+      ],
+      "variadic": -1
+    },
+    "fourier_transform": {
+      "display": "fourier_transform(f, x, k, **hints)",
+      "params": [
+        "f",
+        "x",
+        "k",
+        "**hints"
+      ],
+      "variadic": -1
+    },
+    "fps": {
+      "display": "fps(f, x=None, x0=0, dir=1, hyper=True, order=4, rational=True, full=False)",
+      "params": [
+        "f",
+        "x=None",
+        "x0=0",
+        "dir=1",
+        "hyper=True",
+        "order=4",
+        "rational=True",
+        "full=False"
+      ],
+      "variadic": -1
+    },
+    "frac": {
+      "display": "frac(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "fraction": {
+      "display": "fraction(expr, exact=False)",
+      "params": [
+        "expr",
+        "exact=False"
+      ],
+      "variadic": -1
+    },
+    "fresnelc": {
+      "display": "fresnelc(z)",
+      "params": [
+        "z"
+      ],
+      "variadic": -1
+    },
+    "fresnels": {
+      "display": "fresnels(z)",
+      "params": [
+        "z"
+      ],
+      "variadic": -1
+    },
+    "fu": {
+      "display": "fu(rv, measure)",
+      "params": [
+        "rv",
+        "measure"
+      ],
+      "variadic": -1
+    },
+    "fwht": {
+      "display": "fwht(seq)",
+      "params": [
+        "seq"
+      ],
+      "variadic": -1
+    },
+    "galois_group": {
+      "display": "galois_group(f, *gens, by_name=False, max_tries=30, randomize=False, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "by_name=False",
+        "max_tries=30",
+        "randomize=False",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "gamma": {
+      "display": "gamma(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "gammasimp": {
+      "display": "gammasimp(expr)",
+      "params": [
+        "expr"
+      ],
+      "variadic": -1
+    },
+    "gcd": {
+      "display": "gcd(f, g=None, *gens, **args)",
+      "params": [
+        "f",
+        "g=None",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "gcd_list": {
+      "display": "gcd_list(seq, *gens, **args)",
+      "params": [
+        "seq",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "gcd_terms": {
+      "display": "gcd_terms(terms, isprimitive=False, clear=True, fraction=True)",
+      "params": [
+        "terms",
+        "isprimitive=False",
+        "clear=True",
+        "fraction=True"
+      ],
+      "variadic": -1
+    },
+    "gcdex": {
+      "display": "gcdex(f, g, *gens, **args)",
+      "params": [
+        "f",
+        "g",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "gegenbauer": {
+      "display": "gegenbauer(n, a, x)",
+      "params": [
+        "n",
+        "a",
+        "x"
+      ],
+      "variadic": -1
+    },
+    "genocchi": {
+      "display": "genocchi(n, x=None)",
+      "params": [
+        "n",
+        "x=None"
+      ],
+      "variadic": -1
+    },
+    "get_contraction_structure": {
+      "display": "get_contraction_structure(expr)",
+      "params": [
+        "expr"
+      ],
+      "variadic": -1
+    },
+    "get_indices": {
+      "display": "get_indices(expr)",
+      "params": [
+        "expr"
+      ],
+      "variadic": -1
+    },
+    "gff": {
+      "display": "gff(f, *gens, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "gff_list": {
+      "display": "gff_list(f, *gens, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "glsl_code": {
+      "display": "glsl_code(expr, assign_to=None, **settings)",
+      "params": [
+        "expr",
+        "assign_to=None",
+        "**settings"
+      ],
+      "variadic": -1
+    },
+    "grevlex": {
+      "display": "grevlex(monomial)",
+      "params": [
+        "monomial"
+      ],
+      "variadic": -1
+    },
+    "grlex": {
+      "display": "grlex(monomial)",
+      "params": [
+        "monomial"
+      ],
+      "variadic": -1
+    },
+    "groebner": {
+      "display": "groebner(F, *gens, **args)",
+      "params": [
+        "F",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "ground_roots": {
+      "display": "ground_roots(f, *gens, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "group": {
+      "display": "group(seq, multiple=True)",
+      "params": [
+        "seq",
+        "multiple=True"
+      ],
+      "variadic": -1
+    },
+    "gruntz": {
+      "display": "gruntz(e, z, z0, dir='+')",
+      "params": [
+        "e",
+        "z",
+        "z0",
+        "dir='+'"
+      ],
+      "variadic": -1
+    },
+    "hadamard_product": {
+      "display": "hadamard_product(*matrices)",
+      "params": [
+        "*matrices"
+      ],
+      "variadic": 0
+    },
+    "half_gcdex": {
+      "display": "half_gcdex(f, g, *gens, **args)",
+      "params": [
+        "f",
+        "g",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "hankel1": {
+      "display": "hankel1(nu, z)",
+      "params": [
+        "nu",
+        "z"
+      ],
+      "variadic": -1
+    },
+    "hankel2": {
+      "display": "hankel2(nu, z)",
+      "params": [
+        "nu",
+        "z"
+      ],
+      "variadic": -1
+    },
+    "hankel_transform": {
+      "display": "hankel_transform(f, r, k, nu, **hints)",
+      "params": [
+        "f",
+        "r",
+        "k",
+        "nu",
+        "**hints"
+      ],
+      "variadic": -1
+    },
+    "harmonic": {
+      "display": "harmonic(n, m=None)",
+      "params": [
+        "n",
+        "m=None"
+      ],
+      "variadic": -1
+    },
+    "has_dups": {
+      "display": "has_dups(seq)",
+      "params": [
+        "seq"
+      ],
+      "variadic": -1
+    },
+    "has_variety": {
+      "display": "has_variety(seq)",
+      "params": [
+        "seq"
+      ],
+      "variadic": -1
+    },
+    "hermite": {
+      "display": "hermite(n, x)",
+      "params": [
+        "n",
+        "x"
+      ],
+      "variadic": -1
+    },
+    "hermite_poly": {
+      "display": "hermite_poly(n, x=None, polys=False)",
+      "params": [
+        "n",
+        "x=None",
+        "polys=False"
+      ],
+      "variadic": -1
+    },
+    "hermite_prob": {
+      "display": "hermite_prob(n, x)",
+      "params": [
+        "n",
+        "x"
+      ],
+      "variadic": -1
+    },
+    "hermite_prob_poly": {
+      "display": "hermite_prob_poly(n, x=None, polys=False)",
+      "params": [
+        "n",
+        "x=None",
+        "polys=False"
+      ],
+      "variadic": -1
+    },
+    "hessian": {
+      "display": "hessian(f, varlist, constraints)",
+      "params": [
+        "f",
+        "varlist",
+        "constraints"
+      ],
+      "variadic": -1
+    },
+    "hn1": {
+      "display": "hn1(nu, z)",
+      "params": [
+        "nu",
+        "z"
+      ],
+      "variadic": -1
+    },
+    "hn2": {
+      "display": "hn2(nu, z)",
+      "params": [
+        "nu",
+        "z"
+      ],
+      "variadic": -1
+    },
+    "homogeneous_order": {
+      "display": "homogeneous_order(eq, *symbols)",
+      "params": [
+        "eq",
+        "*symbols"
+      ],
+      "variadic": 1
+    },
+    "horner": {
+      "display": "horner(f, *gens, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "hyper": {
+      "display": "hyper(ap, bq, z)",
+      "params": [
+        "ap",
+        "bq",
+        "z"
+      ],
+      "variadic": -1
+    },
+    "hyperexpand": {
+      "display": "hyperexpand(f, allow_hyper=False, rewrite='default', place=None)",
+      "params": [
+        "f",
+        "allow_hyper=False",
+        "rewrite='default'",
+        "place=None"
+      ],
+      "variadic": -1
+    },
+    "hypersimilar": {
+      "display": "hypersimilar(f, g, k)",
+      "params": [
+        "f",
+        "g",
+        "k"
+      ],
+      "variadic": -1
+    },
+    "hypersimp": {
+      "display": "hypersimp(f, k)",
+      "params": [
+        "f",
+        "k"
+      ],
+      "variadic": -1
+    },
+    "idiff": {
+      "display": "idiff(eq, y, x, n=1)",
+      "params": [
+        "eq",
+        "y",
+        "x",
+        "n=1"
+      ],
+      "variadic": -1
+    },
+    "ifft": {
+      "display": "ifft(seq, dps=None)",
+      "params": [
+        "seq",
+        "dps=None"
+      ],
+      "variadic": -1
+    },
+    "ifwht": {
+      "display": "ifwht(seq)",
+      "params": [
+        "seq"
+      ],
+      "variadic": -1
+    },
+    "igcd": {
+      "display": "igcd(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "igrevlex": {
+      "display": "igrevlex(monomial)",
+      "params": [
+        "monomial"
+      ],
+      "variadic": -1
+    },
+    "igrlex": {
+      "display": "igrlex(monomial)",
+      "params": [
+        "monomial"
+      ],
+      "variadic": -1
+    },
+    "ilcm": {
+      "display": "ilcm(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "ilex": {
+      "display": "ilex(monomial)",
+      "params": [
+        "monomial"
+      ],
+      "variadic": -1
+    },
+    "im": {
+      "display": "im(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "imageset": {
+      "display": "imageset(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "integer_log": {
+      "display": "integer_log(n, b)",
+      "params": [
+        "n",
+        "b"
+      ],
+      "variadic": -1
+    },
+    "integer_nthroot": {
+      "display": "integer_nthroot(y, n)",
+      "params": [
+        "y",
+        "n"
+      ],
+      "variadic": -1
+    },
+    "integrate": {
+      "display": "integrate(f, *symbols, **assumptions)",
+      "params": [
+        "f",
+        "*symbols",
+        "**assumptions"
+      ],
+      "variadic": 1
+    },
+    "interactive_traversal": {
+      "display": "interactive_traversal(expr)",
+      "params": [
+        "expr"
+      ],
+      "variadic": -1
+    },
+    "interpolate": {
+      "display": "interpolate(data, x)",
+      "params": [
+        "data",
+        "x"
+      ],
+      "variadic": -1
+    },
+    "interpolating_poly": {
+      "display": "interpolating_poly(n, x, X='x', Y='y')",
+      "params": [
+        "n",
+        "x",
+        "X='x'",
+        "Y='y'"
+      ],
+      "variadic": -1
+    },
+    "interpolating_spline": {
+      "display": "interpolating_spline(d, x, X, Y)",
+      "params": [
+        "d",
+        "x",
+        "X",
+        "Y"
+      ],
+      "variadic": -1
+    },
+    "intersecting_product": {
+      "display": "intersecting_product(a, b)",
+      "params": [
+        "a",
+        "b"
+      ],
+      "variadic": -1
+    },
+    "intersection": {
+      "display": "intersection(*entities, pairwise=False, **kwargs)",
+      "params": [
+        "*entities",
+        "pairwise=False",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "intervals": {
+      "display": "intervals(F, all=False, eps=None, inf=None, sup=None, strict=False, fast=False, sqf=False)",
+      "params": [
+        "F",
+        "all=False",
+        "eps=None",
+        "inf=None",
+        "sup=None",
+        "strict=False",
+        "fast=False",
+        "sqf=False"
+      ],
+      "variadic": -1
+    },
+    "intt": {
+      "display": "intt(seq, prime)",
+      "params": [
+        "seq",
+        "prime"
+      ],
+      "variadic": -1
+    },
+    "inv_quick": {
+      "display": "inv_quick(M)",
+      "params": [
+        "M"
+      ],
+      "variadic": -1
+    },
+    "inverse_cosine_transform": {
+      "display": "inverse_cosine_transform(F, k, x, **hints)",
+      "params": [
+        "F",
+        "k",
+        "x",
+        "**hints"
+      ],
+      "variadic": -1
+    },
+    "inverse_fourier_transform": {
+      "display": "inverse_fourier_transform(F, k, x, **hints)",
+      "params": [
+        "F",
+        "k",
+        "x",
+        "**hints"
+      ],
+      "variadic": -1
+    },
+    "inverse_hankel_transform": {
+      "display": "inverse_hankel_transform(F, k, r, nu, **hints)",
+      "params": [
+        "F",
+        "k",
+        "r",
+        "nu",
+        "**hints"
+      ],
+      "variadic": -1
+    },
+    "inverse_laplace_transform": {
+      "display": "inverse_laplace_transform(F, s, t, plane=None, **hints)",
+      "params": [
+        "F",
+        "s",
+        "t",
+        "plane=None",
+        "**hints"
+      ],
+      "variadic": -1
+    },
+    "inverse_mellin_transform": {
+      "display": "inverse_mellin_transform(F, s, x, strip, **hints)",
+      "params": [
+        "F",
+        "s",
+        "x",
+        "strip",
+        "**hints"
+      ],
+      "variadic": -1
+    },
+    "inverse_mobius_transform": {
+      "display": "inverse_mobius_transform(seq, subset=True)",
+      "params": [
+        "seq",
+        "subset=True"
+      ],
+      "variadic": -1
+    },
+    "inverse_sine_transform": {
+      "display": "inverse_sine_transform(F, k, x, **hints)",
+      "params": [
+        "F",
+        "k",
+        "x",
+        "**hints"
+      ],
+      "variadic": -1
+    },
+    "invert": {
+      "display": "invert(f, g, *gens, **args)",
+      "params": [
+        "f",
+        "g",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "is_abundant": {
+      "display": "is_abundant(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "is_amicable": {
+      "display": "is_amicable(m, n)",
+      "params": [
+        "m",
+        "n"
+      ],
+      "variadic": -1
+    },
+    "is_carmichael": {
+      "display": "is_carmichael(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "is_convex": {
+      "display": "is_convex(f, *syms, domain)",
+      "params": [
+        "f",
+        "*syms",
+        "domain"
+      ],
+      "variadic": 1
+    },
+    "is_decreasing": {
+      "display": "is_decreasing(expression, interval, symbol=None)",
+      "params": [
+        "expression",
+        "interval",
+        "symbol=None"
+      ],
+      "variadic": -1
+    },
+    "is_deficient": {
+      "display": "is_deficient(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "is_increasing": {
+      "display": "is_increasing(expression, interval, symbol=None)",
+      "params": [
+        "expression",
+        "interval",
+        "symbol=None"
+      ],
+      "variadic": -1
+    },
+    "is_mersenne_prime": {
+      "display": "is_mersenne_prime(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "is_monotonic": {
+      "display": "is_monotonic(expression, interval, symbol=None)",
+      "params": [
+        "expression",
+        "interval",
+        "symbol=None"
+      ],
+      "variadic": -1
+    },
+    "is_nthpow_residue": {
+      "display": "is_nthpow_residue(a, n, m)",
+      "params": [
+        "a",
+        "n",
+        "m"
+      ],
+      "variadic": -1
+    },
+    "is_perfect": {
+      "display": "is_perfect(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "is_primitive_root": {
+      "display": "is_primitive_root(a, p)",
+      "params": [
+        "a",
+        "p"
+      ],
+      "variadic": -1
+    },
+    "is_quad_residue": {
+      "display": "is_quad_residue(a, p)",
+      "params": [
+        "a",
+        "p"
+      ],
+      "variadic": -1
+    },
+    "is_strictly_decreasing": {
+      "display": "is_strictly_decreasing(expression, interval, symbol=None)",
+      "params": [
+        "expression",
+        "interval",
+        "symbol=None"
+      ],
+      "variadic": -1
+    },
+    "is_strictly_increasing": {
+      "display": "is_strictly_increasing(expression, interval, symbol=None)",
+      "params": [
+        "expression",
+        "interval",
+        "symbol=None"
+      ],
+      "variadic": -1
+    },
+    "is_zero_dimensional": {
+      "display": "is_zero_dimensional(F, *gens, **args)",
+      "params": [
+        "F",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "isolate": {
+      "display": "isolate(alg, eps=None, fast=False)",
+      "params": [
+        "alg",
+        "eps=None",
+        "fast=False"
+      ],
+      "variadic": -1
+    },
+    "isprime": {
+      "display": "isprime(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "itermonomials": {
+      "display": "itermonomials(variables, max_degrees, min_degrees=None)",
+      "params": [
+        "variables",
+        "max_degrees",
+        "min_degrees=None"
+      ],
+      "variadic": -1
+    },
+    "jacobi": {
+      "display": "jacobi(n, a, b, x)",
+      "params": [
+        "n",
+        "a",
+        "b",
+        "x"
+      ],
+      "variadic": -1
+    },
+    "jacobi_normalized": {
+      "display": "jacobi_normalized(n, a, b, x)",
+      "params": [
+        "n",
+        "a",
+        "b",
+        "x"
+      ],
+      "variadic": -1
+    },
+    "jacobi_poly": {
+      "display": "jacobi_poly(n, a, b, x=None, polys=False)",
+      "params": [
+        "n",
+        "a",
+        "b",
+        "x=None",
+        "polys=False"
+      ],
+      "variadic": -1
+    },
+    "jacobi_symbol": {
+      "display": "jacobi_symbol(m, n)",
+      "params": [
+        "m",
+        "n"
+      ],
+      "variadic": -1
+    },
+    "jn": {
+      "display": "jn(nu, z)",
+      "params": [
+        "nu",
+        "z"
+      ],
+      "variadic": -1
+    },
+    "jn_zeros": {
+      "display": "jn_zeros(n, k, method='sympy', dps=15)",
+      "params": [
+        "n",
+        "k",
+        "method='sympy'",
+        "dps=15"
+      ],
+      "variadic": -1
+    },
+    "jordan_cell": {
+      "display": "jordan_cell(eigenval, n)",
+      "params": [
+        "eigenval",
+        "n"
+      ],
+      "variadic": -1
+    },
+    "jscode": {
+      "display": "jscode(expr, assign_to=None, **settings)",
+      "params": [
+        "expr",
+        "assign_to=None",
+        "**settings"
+      ],
+      "variadic": -1
+    },
+    "julia_code": {
+      "display": "julia_code(expr, assign_to=None, **settings)",
+      "params": [
+        "expr",
+        "assign_to=None",
+        "**settings"
+      ],
+      "variadic": -1
+    },
+    "kronecker_product": {
+      "display": "kronecker_product(*matrices)",
+      "params": [
+        "*matrices"
+      ],
+      "variadic": 0
+    },
+    "kronecker_symbol": {
+      "display": "kronecker_symbol(a, n)",
+      "params": [
+        "a",
+        "n"
+      ],
+      "variadic": -1
+    },
+    "kroneckersimp": {
+      "display": "kroneckersimp(expr)",
+      "params": [
+        "expr"
+      ],
+      "variadic": -1
+    },
+    "laguerre": {
+      "display": "laguerre(n, x)",
+      "params": [
+        "n",
+        "x"
+      ],
+      "variadic": -1
+    },
+    "laguerre_poly": {
+      "display": "laguerre_poly(n, x=None, alpha=0, polys=False)",
+      "params": [
+        "n",
+        "x=None",
+        "alpha=0",
+        "polys=False"
+      ],
+      "variadic": -1
+    },
+    "laplace_correspondence": {
+      "display": "laplace_correspondence(f, fdict)",
+      "params": [
+        "f",
+        "fdict"
+      ],
+      "variadic": -1
+    },
+    "laplace_initial_conds": {
+      "display": "laplace_initial_conds(f, t, fdict)",
+      "params": [
+        "f",
+        "t",
+        "fdict"
+      ],
+      "variadic": -1
+    },
+    "laplace_transform": {
+      "display": "laplace_transform(f, t, s, legacy_matrix=True, **hints)",
+      "params": [
+        "f",
+        "t",
+        "s",
+        "legacy_matrix=True",
+        "**hints"
+      ],
+      "variadic": -1
+    },
+    "latex": {
+      "display": "latex(expr, full_prec=False, fold_frac_powers=False, fold_func_brackets=False, fold_short_frac=None, inv_trig_style='abbreviated', itex=False, ln_notation=False, long_frac_ratio=None, mat_delim='[', mat_str=None, mode='plain', mul_symbol=None, order=None, symbol_names, root_notation=True, mat_symbol_style='plain', imaginary_unit='i', gothic_re_im=False, decimal_separator='period', perm_cyclic=True, parenthesize_super=True, min=None, max=None, diff_operator='d', adjoint_style='dagger', disable_split_super_sub=False)",
+      "params": [
+        "expr",
+        "full_prec=False",
+        "fold_frac_powers=False",
+        "fold_func_brackets=False",
+        "fold_short_frac=None",
+        "inv_trig_style='abbreviated'",
+        "itex=False",
+        "ln_notation=False",
+        "long_frac_ratio=None",
+        "mat_delim='['",
+        "mat_str=None",
+        "mode='plain'",
+        "mul_symbol=None",
+        "order=None",
+        "symbol_names",
+        "root_notation=True",
+        "mat_symbol_style='plain'",
+        "imaginary_unit='i'",
+        "gothic_re_im=False",
+        "decimal_separator='period'",
+        "perm_cyclic=True",
+        "parenthesize_super=True",
+        "min=None",
+        "max=None",
+        "diff_operator='d'",
+        "adjoint_style='dagger'",
+        "disable_split_super_sub=False"
+      ],
+      "variadic": -1
+    },
+    "lazy_function": {
+      "display": "lazy_function(module, name)",
+      "params": [
+        "module",
+        "name"
+      ],
+      "variadic": -1
+    },
+    "lcm": {
+      "display": "lcm(f, g=None, *gens, **args)",
+      "params": [
+        "f",
+        "g=None",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "lcm_list": {
+      "display": "lcm_list(seq, *gens, **args)",
+      "params": [
+        "seq",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "legendre": {
+      "display": "legendre(n, x)",
+      "params": [
+        "n",
+        "x"
+      ],
+      "variadic": -1
+    },
+    "legendre_poly": {
+      "display": "legendre_poly(n, x=None, polys=False)",
+      "params": [
+        "n",
+        "x=None",
+        "polys=False"
+      ],
+      "variadic": -1
+    },
+    "legendre_symbol": {
+      "display": "legendre_symbol(a, p)",
+      "params": [
+        "a",
+        "p"
+      ],
+      "variadic": -1
+    },
+    "lerchphi": {
+      "display": "lerchphi(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "lex": {
+      "display": "lex(monomial)",
+      "params": [
+        "monomial"
+      ],
+      "variadic": -1
+    },
+    "li": {
+      "display": "li(z)",
+      "params": [
+        "z"
+      ],
+      "variadic": -1
+    },
+    "limit": {
+      "display": "limit(e, z, z0, dir='+')",
+      "params": [
+        "e",
+        "z",
+        "z0",
+        "dir='+'"
+      ],
+      "variadic": -1
+    },
+    "limit_seq": {
+      "display": "limit_seq(expr, n=None, trials=5)",
+      "params": [
+        "expr",
+        "n=None",
+        "trials=5"
+      ],
+      "variadic": -1
+    },
+    "line_integrate": {
+      "display": "line_integrate(field, curve, vars)",
+      "params": [
+        "field",
+        "curve",
+        "vars"
+      ],
+      "variadic": -1
+    },
+    "linear_eq_to_matrix": {
+      "display": "linear_eq_to_matrix(equations, *symbols)",
+      "params": [
+        "equations",
+        "*symbols"
+      ],
+      "variadic": 1
+    },
+    "linsolve": {
+      "display": "linsolve(system, *symbols)",
+      "params": [
+        "system",
+        "*symbols"
+      ],
+      "variadic": 1
+    },
+    "list2numpy": {
+      "display": "list2numpy(l, dtype)",
+      "params": [
+        "l",
+        "dtype"
+      ],
+      "variadic": -1
+    },
+    "ln": {
+      "display": "ln(arg, base=None)",
+      "params": [
+        "arg",
+        "base=None"
+      ],
+      "variadic": -1
+    },
+    "log": {
+      "display": "log(arg, base=None)",
+      "params": [
+        "arg",
+        "base=None"
+      ],
+      "variadic": -1
+    },
+    "logcombine": {
+      "display": "logcombine(expr, force=False)",
+      "params": [
+        "expr",
+        "force=False"
+      ],
+      "variadic": -1
+    },
+    "loggamma": {
+      "display": "loggamma(z)",
+      "params": [
+        "z"
+      ],
+      "variadic": -1
+    },
+    "lowergamma": {
+      "display": "lowergamma(a, x)",
+      "params": [
+        "a",
+        "x"
+      ],
+      "variadic": -1
+    },
+    "lucas": {
+      "display": "lucas(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "maple_code": {
+      "display": "maple_code(expr, assign_to=None, **settings)",
+      "params": [
+        "expr",
+        "assign_to=None",
+        "**settings"
+      ],
+      "variadic": -1
+    },
+    "marcumq": {
+      "display": "marcumq(m, a, b)",
+      "params": [
+        "m",
+        "a",
+        "b"
+      ],
+      "variadic": -1
+    },
+    "mathematica_code": {
+      "display": "mathematica_code(expr, **settings)",
+      "params": [
+        "expr",
+        "**settings"
+      ],
+      "variadic": -1
+    },
+    "mathieuc": {
+      "display": "mathieuc(a, q, z)",
+      "params": [
+        "a",
+        "q",
+        "z"
+      ],
+      "variadic": -1
+    },
+    "mathieucprime": {
+      "display": "mathieucprime(a, q, z)",
+      "params": [
+        "a",
+        "q",
+        "z"
+      ],
+      "variadic": -1
+    },
+    "mathieus": {
+      "display": "mathieus(a, q, z)",
+      "params": [
+        "a",
+        "q",
+        "z"
+      ],
+      "variadic": -1
+    },
+    "mathieusprime": {
+      "display": "mathieusprime(a, q, z)",
+      "params": [
+        "a",
+        "q",
+        "z"
+      ],
+      "variadic": -1
+    },
+    "mathml": {
+      "display": "mathml(expr, printer='content', order=None, encoding='utf-8', fold_frac_powers=False, fold_func_brackets=False, fold_short_frac=None, inv_trig_style='abbreviated', ln_notation=False, long_frac_ratio=None, mat_delim='[', mat_symbol_style='plain', mul_symbol=None, root_notation=True, symbol_names, mul_symbol_mathml_numbers='&#xB7;', disable_split_super_sub=False)",
+      "params": [
+        "expr",
+        "printer='content'",
+        "order=None",
+        "encoding='utf-8'",
+        "fold_frac_powers=False",
+        "fold_func_brackets=False",
+        "fold_short_frac=None",
+        "inv_trig_style='abbreviated'",
+        "ln_notation=False",
+        "long_frac_ratio=None",
+        "mat_delim='['",
+        "mat_symbol_style='plain'",
+        "mul_symbol=None",
+        "root_notation=True",
+        "symbol_names",
+        "mul_symbol_mathml_numbers='&#xB7;'",
+        "disable_split_super_sub=False"
+      ],
+      "variadic": -1
+    },
+    "matrix2numpy": {
+      "display": "matrix2numpy(m, dtype)",
+      "params": [
+        "m",
+        "dtype"
+      ],
+      "variadic": -1
+    },
+    "matrix_multiply_elementwise": {
+      "display": "matrix_multiply_elementwise(A, B)",
+      "params": [
+        "A",
+        "B"
+      ],
+      "variadic": -1
+    },
+    "matrix_symbols": {
+      "display": "matrix_symbols(expr)",
+      "params": [
+        "expr"
+      ],
+      "variadic": -1
+    },
+    "maximum": {
+      "display": "maximum(f, symbol, domain)",
+      "params": [
+        "f",
+        "symbol",
+        "domain"
+      ],
+      "variadic": -1
+    },
+    "meijerg": {
+      "display": "meijerg(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "mellin_transform": {
+      "display": "mellin_transform(f, x, s, **hints)",
+      "params": [
+        "f",
+        "x",
+        "s",
+        "**hints"
+      ],
+      "variadic": -1
+    },
+    "memoize_property": {
+      "display": "memoize_property(propfunc)",
+      "params": [
+        "propfunc"
+      ],
+      "variadic": -1
+    },
+    "mersenne_prime_exponent": {
+      "display": "mersenne_prime_exponent(nth)",
+      "params": [
+        "nth"
+      ],
+      "variadic": -1
+    },
+    "minimal_polynomial": {
+      "display": "minimal_polynomial(ex, x=None, compose=True, polys=False, domain=None)",
+      "params": [
+        "ex",
+        "x=None",
+        "compose=True",
+        "polys=False",
+        "domain=None"
+      ],
+      "variadic": -1
+    },
+    "minimum": {
+      "display": "minimum(f, symbol, domain)",
+      "params": [
+        "f",
+        "symbol",
+        "domain"
+      ],
+      "variadic": -1
+    },
+    "minpoly": {
+      "display": "minpoly(ex, x=None, compose=True, polys=False, domain=None)",
+      "params": [
+        "ex",
+        "x=None",
+        "compose=True",
+        "polys=False",
+        "domain=None"
+      ],
+      "variadic": -1
+    },
+    "mobius": {
+      "display": "mobius(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "mobius_transform": {
+      "display": "mobius_transform(seq, subset=True)",
+      "params": [
+        "seq",
+        "subset=True"
+      ],
+      "variadic": -1
+    },
+    "mod_inverse": {
+      "display": "mod_inverse(a, m)",
+      "params": [
+        "a",
+        "m"
+      ],
+      "variadic": -1
+    },
+    "monic": {
+      "display": "monic(f, *gens, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "motzkin": {
+      "display": "motzkin(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "multigamma": {
+      "display": "multigamma(x, p)",
+      "params": [
+        "x",
+        "p"
+      ],
+      "variadic": -1
+    },
+    "multiline_latex": {
+      "display": "multiline_latex(lhs, rhs, terms_per_line=1, environment='align*', use_dots=False, **settings)",
+      "params": [
+        "lhs",
+        "rhs",
+        "terms_per_line=1",
+        "environment='align*'",
+        "use_dots=False",
+        "**settings"
+      ],
+      "variadic": -1
+    },
+    "multinomial_coefficients": {
+      "display": "multinomial_coefficients(m, n)",
+      "params": [
+        "m",
+        "n"
+      ],
+      "variadic": -1
+    },
+    "multiplicity": {
+      "display": "multiplicity(p, n)",
+      "params": [
+        "p",
+        "n"
+      ],
+      "variadic": -1
+    },
+    "n_order": {
+      "display": "n_order(a, n)",
+      "params": [
+        "a",
+        "n"
+      ],
+      "variadic": -1
+    },
+    "nextprime": {
+      "display": "nextprime(n, ith=1)",
+      "params": [
+        "n",
+        "ith=1"
+      ],
+      "variadic": -1
+    },
+    "nfloat": {
+      "display": "nfloat(expr, n=15, exponent=False, dkeys=False)",
+      "params": [
+        "expr",
+        "n=15",
+        "exponent=False",
+        "dkeys=False"
+      ],
+      "variadic": -1
+    },
+    "nonlinsolve": {
+      "display": "nonlinsolve(system, *symbols)",
+      "params": [
+        "system",
+        "*symbols"
+      ],
+      "variadic": 1
+    },
+    "not_empty_in": {
+      "display": "not_empty_in(finset_intersection, *syms)",
+      "params": [
+        "finset_intersection",
+        "*syms"
+      ],
+      "variadic": 1
+    },
+    "npartitions": {
+      "display": "npartitions(n, verbose=False)",
+      "params": [
+        "n",
+        "verbose=False"
+      ],
+      "variadic": -1
+    },
+    "nroots": {
+      "display": "nroots(f, n=15, maxsteps=50, cleanup=True)",
+      "params": [
+        "f",
+        "n=15",
+        "maxsteps=50",
+        "cleanup=True"
+      ],
+      "variadic": -1
+    },
+    "nsimplify": {
+      "display": "nsimplify(expr, constants, tolerance=None, full=False, rational=None, rational_conversion='base10')",
+      "params": [
+        "expr",
+        "constants",
+        "tolerance=None",
+        "full=False",
+        "rational=None",
+        "rational_conversion='base10'"
+      ],
+      "variadic": -1
+    },
+    "nsolve": {
+      "display": "nsolve(*args, dict=False, **kwargs)",
+      "params": [
+        "*args",
+        "dict=False",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "nth_power_roots_poly": {
+      "display": "nth_power_roots_poly(f, n, *gens, **args)",
+      "params": [
+        "f",
+        "n",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "nthroot_mod": {
+      "display": "nthroot_mod(a, n, p, all_roots=False)",
+      "params": [
+        "a",
+        "n",
+        "p",
+        "all_roots=False"
+      ],
+      "variadic": -1
+    },
+    "ntt": {
+      "display": "ntt(seq, prime)",
+      "params": [
+        "seq",
+        "prime"
+      ],
+      "variadic": -1
+    },
+    "num_digits": {
+      "display": "num_digits(n, base=10)",
+      "params": [
+        "n",
+        "base=10"
+      ],
+      "variadic": -1
+    },
+    "numbered_symbols": {
+      "display": "numbered_symbols(prefix='x', cls=None, start=0, exclude, *args, **assumptions)",
+      "params": [
+        "prefix='x'",
+        "cls=None",
+        "start=0",
+        "exclude",
+        "*args",
+        "**assumptions"
+      ],
+      "variadic": 4
+    },
+    "numer": {
+      "display": "numer(expr, exact=False)",
+      "params": [
+        "expr",
+        "exact=False"
+      ],
+      "variadic": -1
+    },
+    "octave_code": {
+      "display": "octave_code(expr, assign_to=None, **settings)",
+      "params": [
+        "expr",
+        "assign_to=None",
+        "**settings"
+      ],
+      "variadic": -1
+    },
+    "ode_order": {
+      "display": "ode_order(expr, func)",
+      "params": [
+        "expr",
+        "func"
+      ],
+      "variadic": -1
+    },
+    "ones": {
+      "display": "ones(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "ordered": {
+      "display": "ordered(seq, keys=None, default=True, warn=False)",
+      "params": [
+        "seq",
+        "keys=None",
+        "default=True",
+        "warn=False"
+      ],
+      "variadic": -1
+    },
+    "parallel_poly_from_expr": {
+      "display": "parallel_poly_from_expr(exprs, *gens, **args)",
+      "params": [
+        "exprs",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "partition": {
+      "display": "partition(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "pde_separate": {
+      "display": "pde_separate(eq, fun, sep, strategy='mul')",
+      "params": [
+        "eq",
+        "fun",
+        "sep",
+        "strategy='mul'"
+      ],
+      "variadic": -1
+    },
+    "pde_separate_add": {
+      "display": "pde_separate_add(eq, fun, sep)",
+      "params": [
+        "eq",
+        "fun",
+        "sep"
+      ],
+      "variadic": -1
+    },
+    "pde_separate_mul": {
+      "display": "pde_separate_mul(eq, fun, sep)",
+      "params": [
+        "eq",
+        "fun",
+        "sep"
+      ],
+      "variadic": -1
+    },
+    "pdiv": {
+      "display": "pdiv(f, g, *gens, **args)",
+      "params": [
+        "f",
+        "g",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "pdsolve": {
+      "display": "pdsolve(eq, func=None, hint='default', dict=False, solvefun=None, **kwargs)",
+      "params": [
+        "eq",
+        "func=None",
+        "hint='default'",
+        "dict=False",
+        "solvefun=None",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "per": {
+      "display": "per(matexpr)",
+      "params": [
+        "matexpr"
+      ],
+      "variadic": -1
+    },
+    "perfect_power": {
+      "display": "perfect_power(n, candidates=None, big=True, factor=True)",
+      "params": [
+        "n",
+        "candidates=None",
+        "big=True",
+        "factor=True"
+      ],
+      "variadic": -1
+    },
+    "periodic_argument": {
+      "display": "periodic_argument(ar, period)",
+      "params": [
+        "ar",
+        "period"
+      ],
+      "variadic": -1
+    },
+    "periodicity": {
+      "display": "periodicity(f, symbol, check=False)",
+      "params": [
+        "f",
+        "symbol",
+        "check=False"
+      ],
+      "variadic": -1
+    },
+    "permutedims": {
+      "display": "permutedims(expr, perm=None, index_order_old=None, index_order_new=None)",
+      "params": [
+        "expr",
+        "perm=None",
+        "index_order_old=None",
+        "index_order_new=None"
+      ],
+      "variadic": -1
+    },
+    "pexquo": {
+      "display": "pexquo(f, g, *gens, **args)",
+      "params": [
+        "f",
+        "g",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "piecewise_exclusive": {
+      "display": "piecewise_exclusive(expr, skip_nan=False, deep=True)",
+      "params": [
+        "expr",
+        "skip_nan=False",
+        "deep=True"
+      ],
+      "variadic": -1
+    },
+    "piecewise_fold": {
+      "display": "piecewise_fold(expr, evaluate=True)",
+      "params": [
+        "expr",
+        "evaluate=True"
+      ],
+      "variadic": -1
+    },
+    "polar_lift": {
+      "display": "polar_lift(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "polarify": {
+      "display": "polarify(eq, subs=True, lift=False)",
+      "params": [
+        "eq",
+        "subs=True",
+        "lift=False"
+      ],
+      "variadic": -1
+    },
+    "pollard_pm1": {
+      "display": "pollard_pm1(n, B=10, a=2, retries=0, seed=1234)",
+      "params": [
+        "n",
+        "B=10",
+        "a=2",
+        "retries=0",
+        "seed=1234"
+      ],
+      "variadic": -1
+    },
+    "pollard_rho": {
+      "display": "pollard_rho(n, s=2, a=1, retries=5, seed=1234, max_steps=None, F=None)",
+      "params": [
+        "n",
+        "s=2",
+        "a=1",
+        "retries=5",
+        "seed=1234",
+        "max_steps=None",
+        "F=None"
+      ],
+      "variadic": -1
+    },
+    "poly": {
+      "display": "poly(expr, *gens, **args)",
+      "params": [
+        "expr",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "poly_from_expr": {
+      "display": "poly_from_expr(expr, *gens, **args)",
+      "params": [
+        "expr",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "polygamma": {
+      "display": "polygamma(n, z)",
+      "params": [
+        "n",
+        "z"
+      ],
+      "variadic": -1
+    },
+    "polylog": {
+      "display": "polylog(s, z)",
+      "params": [
+        "s",
+        "z"
+      ],
+      "variadic": -1
+    },
+    "posify": {
+      "display": "posify(eq)",
+      "params": [
+        "eq"
+      ],
+      "variadic": -1
+    },
+    "postfixes": {
+      "display": "postfixes(seq)",
+      "params": [
+        "seq"
+      ],
+      "variadic": -1
+    },
+    "postorder_traversal": {
+      "display": "postorder_traversal(node, keys=None)",
+      "params": [
+        "node",
+        "keys=None"
+      ],
+      "variadic": -1
+    },
+    "powdenest": {
+      "display": "powdenest(eq, force=False, polar=False)",
+      "params": [
+        "eq",
+        "force=False",
+        "polar=False"
+      ],
+      "variadic": -1
+    },
+    "powsimp": {
+      "display": "powsimp(expr, deep=False, combine='all', force=False, measure)",
+      "params": [
+        "expr",
+        "deep=False",
+        "combine='all'",
+        "force=False",
+        "measure"
+      ],
+      "variadic": -1
+    },
+    "pquo": {
+      "display": "pquo(f, g, *gens, **args)",
+      "params": [
+        "f",
+        "g",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "prefixes": {
+      "display": "prefixes(seq)",
+      "params": [
+        "seq"
+      ],
+      "variadic": -1
+    },
+    "prem": {
+      "display": "prem(f, g, *gens, **args)",
+      "params": [
+        "f",
+        "g",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "preorder_traversal": {
+      "display": "preorder_traversal(node, keys=None)",
+      "params": [
+        "node",
+        "keys=None"
+      ],
+      "variadic": -1
+    },
+    "pretty": {
+      "display": "pretty(expr, order=None, full_prec='auto', use_unicode=None, wrap_line=True, num_columns=None, use_unicode_sqrt_char=True, root_notation=True, mat_symbol_style='plain', imaginary_unit='i', perm_cyclic=True)",
+      "params": [
+        "expr",
+        "order=None",
+        "full_prec='auto'",
+        "use_unicode=None",
+        "wrap_line=True",
+        "num_columns=None",
+        "use_unicode_sqrt_char=True",
+        "root_notation=True",
+        "mat_symbol_style='plain'",
+        "imaginary_unit='i'",
+        "perm_cyclic=True"
+      ],
+      "variadic": -1
+    },
+    "prevprime": {
+      "display": "prevprime(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "prime": {
+      "display": "prime(nth)",
+      "params": [
+        "nth"
+      ],
+      "variadic": -1
+    },
+    "prime_decomp": {
+      "display": "prime_decomp(p, T=None, ZK=None, dK=None, radical=None)",
+      "params": [
+        "p",
+        "T=None",
+        "ZK=None",
+        "dK=None",
+        "radical=None"
+      ],
+      "variadic": -1
+    },
+    "prime_valuation": {
+      "display": "prime_valuation(I, P)",
+      "params": [
+        "I",
+        "P"
+      ],
+      "variadic": -1
+    },
+    "primefactors": {
+      "display": "primefactors(n, limit=None, verbose=False, **kwargs)",
+      "params": [
+        "n",
+        "limit=None",
+        "verbose=False",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "primenu": {
+      "display": "primenu(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "primeomega": {
+      "display": "primeomega(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "primepi": {
+      "display": "primepi(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "primerange": {
+      "display": "primerange(a, b=None)",
+      "params": [
+        "a",
+        "b=None"
+      ],
+      "variadic": -1
+    },
+    "primitive": {
+      "display": "primitive(f, *gens, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "primitive_element": {
+      "display": "primitive_element(extension, x=None, ex=False, polys=False)",
+      "params": [
+        "extension",
+        "x=None",
+        "ex=False",
+        "polys=False"
+      ],
+      "variadic": -1
+    },
+    "primitive_root": {
+      "display": "primitive_root(p, smallest=True)",
+      "params": [
+        "p",
+        "smallest=True"
+      ],
+      "variadic": -1
+    },
+    "primorial": {
+      "display": "primorial(n, nth=True)",
+      "params": [
+        "n",
+        "nth=True"
+      ],
+      "variadic": -1
+    },
+    "principal_branch": {
+      "display": "principal_branch(x, period)",
+      "params": [
+        "x",
+        "period"
+      ],
+      "variadic": -1
+    },
+    "prod": {
+      "display": "prod(a, start=1)",
+      "params": [
+        "a",
+        "start=1"
+      ],
+      "variadic": -1
+    },
+    "product": {
+      "display": "product(f, *symbols, **kwargs)",
+      "params": [
+        "f",
+        "*symbols",
+        "**kwargs"
+      ],
+      "variadic": 1
+    },
+    "proper_divisor_count": {
+      "display": "proper_divisor_count(n, modulus=1)",
+      "params": [
+        "n",
+        "modulus=1"
+      ],
+      "variadic": -1
+    },
+    "proper_divisors": {
+      "display": "proper_divisors(n, generator=False)",
+      "params": [
+        "n",
+        "generator=False"
+      ],
+      "variadic": -1
+    },
+    "public": {
+      "display": "public(obj)",
+      "params": [
+        "obj"
+      ],
+      "variadic": -1
+    },
+    "pycode": {
+      "display": "pycode(expr, **settings)",
+      "params": [
+        "expr",
+        "**settings"
+      ],
+      "variadic": -1
+    },
+    "python": {
+      "display": "python(expr, **settings)",
+      "params": [
+        "expr",
+        "**settings"
+      ],
+      "variadic": -1
+    },
+    "quadratic_congruence": {
+      "display": "quadratic_congruence(a, b, c, n)",
+      "params": [
+        "a",
+        "b",
+        "c",
+        "n"
+      ],
+      "variadic": -1
+    },
+    "quadratic_residues": {
+      "display": "quadratic_residues(p)",
+      "params": [
+        "p"
+      ],
+      "variadic": -1
+    },
+    "quo": {
+      "display": "quo(f, g, *gens, **args)",
+      "params": [
+        "f",
+        "g",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "rad": {
+      "display": "rad(d)",
+      "params": [
+        "d"
+      ],
+      "variadic": -1
+    },
+    "radsimp": {
+      "display": "radsimp(expr, symbolic=True, max_terms=4)",
+      "params": [
+        "expr",
+        "symbolic=True",
+        "max_terms=4"
+      ],
+      "variadic": -1
+    },
+    "randMatrix": {
+      "display": "randMatrix(r, c=None, min=0, max=99, seed=None, symmetric=False, percent=100, prng=None)",
+      "params": [
+        "r",
+        "c=None",
+        "min=0",
+        "max=99",
+        "seed=None",
+        "symmetric=False",
+        "percent=100",
+        "prng=None"
+      ],
+      "variadic": -1
+    },
+    "random_poly": {
+      "display": "random_poly(x, n, inf, sup, domain, polys=False)",
+      "params": [
+        "x",
+        "n",
+        "inf",
+        "sup",
+        "domain",
+        "polys=False"
+      ],
+      "variadic": -1
+    },
+    "randprime": {
+      "display": "randprime(a, b)",
+      "params": [
+        "a",
+        "b"
+      ],
+      "variadic": -1
+    },
+    "rational_interpolate": {
+      "display": "rational_interpolate(data, degnum, X)",
+      "params": [
+        "data",
+        "degnum",
+        "X"
+      ],
+      "variadic": -1
+    },
+    "ratsimp": {
+      "display": "ratsimp(expr)",
+      "params": [
+        "expr"
+      ],
+      "variadic": -1
+    },
+    "ratsimpmodprime": {
+      "display": "ratsimpmodprime(expr, G, *gens, quick=True, polynomial=False, **args)",
+      "params": [
+        "expr",
+        "G",
+        "*gens",
+        "quick=True",
+        "polynomial=False",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "rcode": {
+      "display": "rcode(expr, assign_to=None, **settings)",
+      "params": [
+        "expr",
+        "assign_to=None",
+        "**settings"
+      ],
+      "variadic": -1
+    },
+    "rcollect": {
+      "display": "rcollect(expr, *vars)",
+      "params": [
+        "expr",
+        "*vars"
+      ],
+      "variadic": 1
+    },
+    "re": {
+      "display": "re(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "real_root": {
+      "display": "real_root(arg, n=None, evaluate=None)",
+      "params": [
+        "arg",
+        "n=None",
+        "evaluate=None"
+      ],
+      "variadic": -1
+    },
+    "real_roots": {
+      "display": "real_roots(f, multiple=True, radicals=True, extension=False)",
+      "params": [
+        "f",
+        "multiple=True",
+        "radicals=True",
+        "extension=False"
+      ],
+      "variadic": -1
+    },
+    "reduce_abs_inequalities": {
+      "display": "reduce_abs_inequalities(exprs, gen)",
+      "params": [
+        "exprs",
+        "gen"
+      ],
+      "variadic": -1
+    },
+    "reduce_abs_inequality": {
+      "display": "reduce_abs_inequality(expr, rel, gen)",
+      "params": [
+        "expr",
+        "rel",
+        "gen"
+      ],
+      "variadic": -1
+    },
+    "reduce_inequalities": {
+      "display": "reduce_inequalities(inequalities, symbols)",
+      "params": [
+        "inequalities",
+        "symbols"
+      ],
+      "variadic": -1
+    },
+    "reduced": {
+      "display": "reduced(f, G, *gens, **args)",
+      "params": [
+        "f",
+        "G",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "reduced_totient": {
+      "display": "reduced_totient(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "refine": {
+      "display": "refine(expr, assumptions=True)",
+      "params": [
+        "expr",
+        "assumptions=True"
+      ],
+      "variadic": -1
+    },
+    "refine_root": {
+      "display": "refine_root(f, s, t, eps=None, steps=None, fast=False, check_sqf=False)",
+      "params": [
+        "f",
+        "s",
+        "t",
+        "eps=None",
+        "steps=None",
+        "fast=False",
+        "check_sqf=False"
+      ],
+      "variadic": -1
+    },
+    "register_handler": {
+      "display": "register_handler(key, handler)",
+      "params": [
+        "key",
+        "handler"
+      ],
+      "variadic": -1
+    },
+    "rem": {
+      "display": "rem(f, g, *gens, **args)",
+      "params": [
+        "f",
+        "g",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "remove_handler": {
+      "display": "remove_handler(key, handler)",
+      "params": [
+        "key",
+        "handler"
+      ],
+      "variadic": -1
+    },
+    "reshape": {
+      "display": "reshape(seq, how)",
+      "params": [
+        "seq",
+        "how"
+      ],
+      "variadic": -1
+    },
+    "residue": {
+      "display": "residue(expr, x, x0)",
+      "params": [
+        "expr",
+        "x",
+        "x0"
+      ],
+      "variadic": -1
+    },
+    "resultant": {
+      "display": "resultant(f, g, *gens, includePRS=False, **args)",
+      "params": [
+        "f",
+        "g",
+        "*gens",
+        "includePRS=False",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "rf": {
+      "display": "rf(x, k)",
+      "params": [
+        "x",
+        "k"
+      ],
+      "variadic": -1
+    },
+    "riemann_xi": {
+      "display": "riemann_xi(s)",
+      "params": [
+        "s"
+      ],
+      "variadic": -1
+    },
+    "ring": {
+      "display": "ring(symbols, domain, order)",
+      "params": [
+        "symbols",
+        "domain",
+        "order"
+      ],
+      "variadic": -1
+    },
+    "root": {
+      "display": "root(arg, n, k=0, evaluate=None)",
+      "params": [
+        "arg",
+        "n",
+        "k=0",
+        "evaluate=None"
+      ],
+      "variadic": -1
+    },
+    "rootof": {
+      "display": "rootof(f, x, index=None, radicals=True, expand=True)",
+      "params": [
+        "f",
+        "x",
+        "index=None",
+        "radicals=True",
+        "expand=True"
+      ],
+      "variadic": -1
+    },
+    "roots": {
+      "display": "roots(f, *gens, auto=True, cubics=True, trig=False, quartics=True, quintics=False, multiple=False, filter=None, predicate=None, strict=False, **flags)",
+      "params": [
+        "f",
+        "*gens",
+        "auto=True",
+        "cubics=True",
+        "trig=False",
+        "quartics=True",
+        "quintics=False",
+        "multiple=False",
+        "filter=None",
+        "predicate=None",
+        "strict=False",
+        "**flags"
+      ],
+      "variadic": 1
+    },
+    "rot_axis1": {
+      "display": "rot_axis1(theta)",
+      "params": [
+        "theta"
+      ],
+      "variadic": -1
+    },
+    "rot_axis2": {
+      "display": "rot_axis2(theta)",
+      "params": [
+        "theta"
+      ],
+      "variadic": -1
+    },
+    "rot_axis3": {
+      "display": "rot_axis3(theta)",
+      "params": [
+        "theta"
+      ],
+      "variadic": -1
+    },
+    "rot_ccw_axis1": {
+      "display": "rot_ccw_axis1(theta)",
+      "params": [
+        "theta"
+      ],
+      "variadic": -1
+    },
+    "rot_ccw_axis2": {
+      "display": "rot_ccw_axis2(theta)",
+      "params": [
+        "theta"
+      ],
+      "variadic": -1
+    },
+    "rot_ccw_axis3": {
+      "display": "rot_ccw_axis3(theta)",
+      "params": [
+        "theta"
+      ],
+      "variadic": -1
+    },
+    "rot_givens": {
+      "display": "rot_givens(i, j, theta, dim=3)",
+      "params": [
+        "i",
+        "j",
+        "theta",
+        "dim=3"
+      ],
+      "variadic": -1
+    },
+    "rotations": {
+      "display": "rotations(s, dir=1)",
+      "params": [
+        "s",
+        "dir=1"
+      ],
+      "variadic": -1
+    },
+    "round_two": {
+      "display": "round_two(T, radicals=None)",
+      "params": [
+        "T",
+        "radicals=None"
+      ],
+      "variadic": -1
+    },
+    "rsolve": {
+      "display": "rsolve(f, y, init=None)",
+      "params": [
+        "f",
+        "y",
+        "init=None"
+      ],
+      "variadic": -1
+    },
+    "rsolve_hyper": {
+      "display": "rsolve_hyper(coeffs, f, n, **hints)",
+      "params": [
+        "coeffs",
+        "f",
+        "n",
+        "**hints"
+      ],
+      "variadic": -1
+    },
+    "rsolve_poly": {
+      "display": "rsolve_poly(coeffs, f, n, shift=0, **hints)",
+      "params": [
+        "coeffs",
+        "f",
+        "n",
+        "shift=0",
+        "**hints"
+      ],
+      "variadic": -1
+    },
+    "rsolve_ratio": {
+      "display": "rsolve_ratio(coeffs, f, n, **hints)",
+      "params": [
+        "coeffs",
+        "f",
+        "n",
+        "**hints"
+      ],
+      "variadic": -1
+    },
+    "rust_code": {
+      "display": "rust_code(expr, assign_to=None, **settings)",
+      "params": [
+        "expr",
+        "assign_to=None",
+        "**settings"
+      ],
+      "variadic": -1
+    },
+    "satisfiable": {
+      "display": "satisfiable(expr, algorithm=None, all_models=False, minimal=False, use_lra_theory=False)",
+      "params": [
+        "expr",
+        "algorithm=None",
+        "all_models=False",
+        "minimal=False",
+        "use_lra_theory=False"
+      ],
+      "variadic": -1
+    },
+    "sec": {
+      "display": "sec(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "sech": {
+      "display": "sech(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "separatevars": {
+      "display": "separatevars(expr, symbols, dict=False, force=False)",
+      "params": [
+        "expr",
+        "symbols",
+        "dict=False",
+        "force=False"
+      ],
+      "variadic": -1
+    },
+    "sequence": {
+      "display": "sequence(seq, limits=None)",
+      "params": [
+        "seq",
+        "limits=None"
+      ],
+      "variadic": -1
+    },
+    "series": {
+      "display": "series(expr, x=None, x0=0, n=6, dir='+')",
+      "params": [
+        "expr",
+        "x=None",
+        "x0=0",
+        "n=6",
+        "dir='+'"
+      ],
+      "variadic": -1
+    },
+    "seterr": {
+      "display": "seterr(divide=False)",
+      "params": [
+        "divide=False"
+      ],
+      "variadic": -1
+    },
+    "sfield": {
+      "display": "sfield(exprs, *symbols, **options)",
+      "params": [
+        "exprs",
+        "*symbols",
+        "**options"
+      ],
+      "variadic": 1
+    },
+    "shape": {
+      "display": "shape(expr)",
+      "params": [
+        "expr"
+      ],
+      "variadic": -1
+    },
+    "sift": {
+      "display": "sift(seq, keyfunc, binary=False)",
+      "params": [
+        "seq",
+        "keyfunc",
+        "binary=False"
+      ],
+      "variadic": -1
+    },
+    "sign": {
+      "display": "sign(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "signsimp": {
+      "display": "signsimp(expr, evaluate=None)",
+      "params": [
+        "expr",
+        "evaluate=None"
+      ],
+      "variadic": -1
+    },
+    "simplify": {
+      "display": "simplify(expr, ratio=1.7, measure, rational=False, inverse=False, doit=True, **kwargs)",
+      "params": [
+        "expr",
+        "ratio=1.7",
+        "measure",
+        "rational=False",
+        "inverse=False",
+        "doit=True",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "simplify_logic": {
+      "display": "simplify_logic(expr, form=None, deep=True, force=False, dontcare=None)",
+      "params": [
+        "expr",
+        "form=None",
+        "deep=True",
+        "force=False",
+        "dontcare=None"
+      ],
+      "variadic": -1
+    },
+    "sin": {
+      "display": "sin(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "sinc": {
+      "display": "sinc(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "sine_transform": {
+      "display": "sine_transform(f, x, k, **hints)",
+      "params": [
+        "f",
+        "x",
+        "k",
+        "**hints"
+      ],
+      "variadic": -1
+    },
+    "singularities": {
+      "display": "singularities(expression, symbol, domain=None)",
+      "params": [
+        "expression",
+        "symbol",
+        "domain=None"
+      ],
+      "variadic": -1
+    },
+    "singularityintegrate": {
+      "display": "singularityintegrate(f, x)",
+      "params": [
+        "f",
+        "x"
+      ],
+      "variadic": -1
+    },
+    "sinh": {
+      "display": "sinh(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "smtlib_code": {
+      "display": "smtlib_code(expr, auto_assert=True, auto_declare=True, precision=None, symbol_table=None, known_types=None, known_constants=None, known_functions=None, prefix_expressions=None, suffix_expressions=None, log_warn=None)",
+      "params": [
+        "expr",
+        "auto_assert=True",
+        "auto_declare=True",
+        "precision=None",
+        "symbol_table=None",
+        "known_types=None",
+        "known_constants=None",
+        "known_functions=None",
+        "prefix_expressions=None",
+        "suffix_expressions=None",
+        "log_warn=None"
+      ],
+      "variadic": -1
+    },
+    "solve": {
+      "display": "solve(f, *symbols, **flags)",
+      "params": [
+        "f",
+        "*symbols",
+        "**flags"
+      ],
+      "variadic": 1
+    },
+    "solve_linear": {
+      "display": "solve_linear(lhs, rhs=0, symbols, exclude)",
+      "params": [
+        "lhs",
+        "rhs=0",
+        "symbols",
+        "exclude"
+      ],
+      "variadic": -1
+    },
+    "solve_linear_system": {
+      "display": "solve_linear_system(system, *symbols, **flags)",
+      "params": [
+        "system",
+        "*symbols",
+        "**flags"
+      ],
+      "variadic": 1
+    },
+    "solve_linear_system_LU": {
+      "display": "solve_linear_system_LU(matrix, syms)",
+      "params": [
+        "matrix",
+        "syms"
+      ],
+      "variadic": -1
+    },
+    "solve_poly_inequality": {
+      "display": "solve_poly_inequality(poly, rel)",
+      "params": [
+        "poly",
+        "rel"
+      ],
+      "variadic": -1
+    },
+    "solve_poly_system": {
+      "display": "solve_poly_system(seq, *gens, strict=False, **args)",
+      "params": [
+        "seq",
+        "*gens",
+        "strict=False",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "solve_rational_inequalities": {
+      "display": "solve_rational_inequalities(eqs)",
+      "params": [
+        "eqs"
+      ],
+      "variadic": -1
+    },
+    "solve_triangulated": {
+      "display": "solve_triangulated(polys, *gens, **args)",
+      "params": [
+        "polys",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "solve_undetermined_coeffs": {
+      "display": "solve_undetermined_coeffs(equ, coeffs, *syms, **flags)",
+      "params": [
+        "equ",
+        "coeffs",
+        "*syms",
+        "**flags"
+      ],
+      "variadic": 2
+    },
+    "solve_univariate_inequality": {
+      "display": "solve_univariate_inequality(expr, gen, relational=True, domain, continuous=False)",
+      "params": [
+        "expr",
+        "gen",
+        "relational=True",
+        "domain",
+        "continuous=False"
+      ],
+      "variadic": -1
+    },
+    "solveset": {
+      "display": "solveset(f, symbol=None, domain)",
+      "params": [
+        "f",
+        "symbol=None",
+        "domain"
+      ],
+      "variadic": -1
+    },
+    "sqf": {
+      "display": "sqf(f, *gens, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "sqf_list": {
+      "display": "sqf_list(f, *gens, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "sqf_norm": {
+      "display": "sqf_norm(f, *gens, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "sqf_part": {
+      "display": "sqf_part(f, *gens, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "sqrt": {
+      "display": "sqrt(arg, evaluate=None)",
+      "params": [
+        "arg",
+        "evaluate=None"
+      ],
+      "variadic": -1
+    },
+    "sqrt_mod": {
+      "display": "sqrt_mod(a, p, all_roots=False)",
+      "params": [
+        "a",
+        "p",
+        "all_roots=False"
+      ],
+      "variadic": -1
+    },
+    "sqrt_mod_iter": {
+      "display": "sqrt_mod_iter(a, p, domain)",
+      "params": [
+        "a",
+        "p",
+        "domain"
+      ],
+      "variadic": -1
+    },
+    "sqrtdenest": {
+      "display": "sqrtdenest(expr, max_iter=3)",
+      "params": [
+        "expr",
+        "max_iter=3"
+      ],
+      "variadic": -1
+    },
+    "srepr": {
+      "display": "srepr(expr, order=None, perm_cyclic=True)",
+      "params": [
+        "expr",
+        "order=None",
+        "perm_cyclic=True"
+      ],
+      "variadic": -1
+    },
+    "sring": {
+      "display": "sring(exprs, *symbols, **options)",
+      "params": [
+        "exprs",
+        "*symbols",
+        "**options"
+      ],
+      "variadic": 1
+    },
+    "sstr": {
+      "display": "sstr(expr, order=None, full_prec='auto', sympy_integers=False, abbrev=False, perm_cyclic=True, min=None, max=None, dps=None)",
+      "params": [
+        "expr",
+        "order=None",
+        "full_prec='auto'",
+        "sympy_integers=False",
+        "abbrev=False",
+        "perm_cyclic=True",
+        "min=None",
+        "max=None",
+        "dps=None"
+      ],
+      "variadic": -1
+    },
+    "sstrrepr": {
+      "display": "sstrrepr(expr, order=None, full_prec='auto', sympy_integers=False, abbrev=False, perm_cyclic=True, min=None, max=None, dps=None)",
+      "params": [
+        "expr",
+        "order=None",
+        "full_prec='auto'",
+        "sympy_integers=False",
+        "abbrev=False",
+        "perm_cyclic=True",
+        "min=None",
+        "max=None",
+        "dps=None"
+      ],
+      "variadic": -1
+    },
+    "stationary_points": {
+      "display": "stationary_points(f, symbol, domain)",
+      "params": [
+        "f",
+        "symbol",
+        "domain"
+      ],
+      "variadic": -1
+    },
+    "stieltjes": {
+      "display": "stieltjes(n, a=None)",
+      "params": [
+        "n",
+        "a=None"
+      ],
+      "variadic": -1
+    },
+    "sturm": {
+      "display": "sturm(f, *gens, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "subfactorial": {
+      "display": "subfactorial(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "subresultants": {
+      "display": "subresultants(f, g, *gens, **args)",
+      "params": [
+        "f",
+        "g",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "subsets": {
+      "display": "subsets(seq, k=None, repetition=False)",
+      "params": [
+        "seq",
+        "k=None",
+        "repetition=False"
+      ],
+      "variadic": -1
+    },
+    "substitution": {
+      "display": "substitution(system, symbols, result, known_symbols, exclude, all_symbols=None)",
+      "params": [
+        "system",
+        "symbols",
+        "result",
+        "known_symbols",
+        "exclude",
+        "all_symbols=None"
+      ],
+      "variadic": -1
+    },
+    "summation": {
+      "display": "summation(f, *symbols, **kwargs)",
+      "params": [
+        "f",
+        "*symbols",
+        "**kwargs"
+      ],
+      "variadic": 1
+    },
+    "swinnerton_dyer_poly": {
+      "display": "swinnerton_dyer_poly(n, x=None, polys=False)",
+      "params": [
+        "n",
+        "x=None",
+        "polys=False"
+      ],
+      "variadic": -1
+    },
+    "symarray": {
+      "display": "symarray(prefix, shape, **kwargs)",
+      "params": [
+        "prefix",
+        "shape",
+        "**kwargs"
+      ],
+      "variadic": -1
+    },
+    "symbols": {
+      "display": "symbols(names, cls, **args)",
+      "params": [
+        "names",
+        "cls",
+        "**args"
+      ],
+      "variadic": -1
+    },
+    "symmetric_poly": {
+      "display": "symmetric_poly(n, *gens, polys=False)",
+      "params": [
+        "n",
+        "*gens",
+        "polys=False"
+      ],
+      "variadic": 1
+    },
+    "symmetrize": {
+      "display": "symmetrize(F, *gens, **args)",
+      "params": [
+        "F",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "take": {
+      "display": "take(iter, n)",
+      "params": [
+        "iter",
+        "n"
+      ],
+      "variadic": -1
+    },
+    "tan": {
+      "display": "tan(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "tanh": {
+      "display": "tanh(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "tensorcontraction": {
+      "display": "tensorcontraction(array, *contraction_axes)",
+      "params": [
+        "array",
+        "*contraction_axes"
+      ],
+      "variadic": 1
+    },
+    "tensordiagonal": {
+      "display": "tensordiagonal(array, *diagonal_axes)",
+      "params": [
+        "array",
+        "*diagonal_axes"
+      ],
+      "variadic": 1
+    },
+    "tensorproduct": {
+      "display": "tensorproduct(*args)",
+      "params": [
+        "*args"
+      ],
+      "variadic": 0
+    },
+    "terms_gcd": {
+      "display": "terms_gcd(f, *gens, **args)",
+      "params": [
+        "f",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 1
+    },
+    "test": {
+      "display": "test(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "threaded": {
+      "display": "threaded(func)",
+      "params": [
+        "func"
+      ],
+      "variadic": -1
+    },
+    "timed": {
+      "display": "timed(func, setup='pass', limit=None)",
+      "params": [
+        "func",
+        "setup='pass'",
+        "limit=None"
+      ],
+      "variadic": -1
+    },
+    "to_cnf": {
+      "display": "to_cnf(expr, simplify=False, force=False)",
+      "params": [
+        "expr",
+        "simplify=False",
+        "force=False"
+      ],
+      "variadic": -1
+    },
+    "to_dnf": {
+      "display": "to_dnf(expr, simplify=False, force=False)",
+      "params": [
+        "expr",
+        "simplify=False",
+        "force=False"
+      ],
+      "variadic": -1
+    },
+    "to_nnf": {
+      "display": "to_nnf(expr, simplify=True)",
+      "params": [
+        "expr",
+        "simplify=True"
+      ],
+      "variadic": -1
+    },
+    "to_number_field": {
+      "display": "to_number_field(extension, theta=None, gen=None, alias=None)",
+      "params": [
+        "extension",
+        "theta=None",
+        "gen=None",
+        "alias=None"
+      ],
+      "variadic": -1
+    },
+    "together": {
+      "display": "together(expr, deep=False, fraction=True)",
+      "params": [
+        "expr",
+        "deep=False",
+        "fraction=True"
+      ],
+      "variadic": -1
+    },
+    "topological_sort": {
+      "display": "topological_sort(graph, key=None)",
+      "params": [
+        "graph",
+        "key=None"
+      ],
+      "variadic": -1
+    },
+    "total_degree": {
+      "display": "total_degree(f, *gens)",
+      "params": [
+        "f",
+        "*gens"
+      ],
+      "variadic": 1
+    },
+    "totient": {
+      "display": "totient(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "trace": {
+      "display": "trace(expr)",
+      "params": [
+        "expr"
+      ],
+      "variadic": -1
+    },
+    "trailing": {
+      "display": "trailing(n)",
+      "params": [
+        "n"
+      ],
+      "variadic": -1
+    },
+    "transpose": {
+      "display": "transpose(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "tribonacci": {
+      "display": "tribonacci(n, sym=None)",
+      "params": [
+        "n",
+        "sym=None"
+      ],
+      "variadic": -1
+    },
+    "trigamma": {
+      "display": "trigamma(z)",
+      "params": [
+        "z"
+      ],
+      "variadic": -1
+    },
+    "trigsimp": {
+      "display": "trigsimp(expr, inverse=False, **opts)",
+      "params": [
+        "expr",
+        "inverse=False",
+        "**opts"
+      ],
+      "variadic": -1
+    },
+    "trunc": {
+      "display": "trunc(f, p, *gens, **args)",
+      "params": [
+        "f",
+        "p",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "unbranched_argument": {
+      "display": "unbranched_argument(arg)",
+      "params": [
+        "arg"
+      ],
+      "variadic": -1
+    },
+    "unflatten": {
+      "display": "unflatten(iter, n=2)",
+      "params": [
+        "iter",
+        "n=2"
+      ],
+      "variadic": -1
+    },
+    "unpolarify": {
+      "display": "unpolarify(eq, subs=None, exponents_only=False)",
+      "params": [
+        "eq",
+        "subs=None",
+        "exponents_only=False"
+      ],
+      "variadic": -1
+    },
+    "uppergamma": {
+      "display": "uppergamma(a, z)",
+      "params": [
+        "a",
+        "z"
+      ],
+      "variadic": -1
+    },
+    "use": {
+      "display": "use(expr, func, level=0, args, kwargs)",
+      "params": [
+        "expr",
+        "func",
+        "level=0",
+        "args",
+        "kwargs"
+      ],
+      "variadic": -1
+    },
+    "var": {
+      "display": "var(names, **args)",
+      "params": [
+        "names",
+        "**args"
+      ],
+      "variadic": -1
+    },
+    "variations": {
+      "display": "variations(seq, n, repetition=False)",
+      "params": [
+        "seq",
+        "n",
+        "repetition=False"
+      ],
+      "variadic": -1
+    },
+    "vectorize": {
+      "display": "vectorize(*mdargs)",
+      "params": [
+        "*mdargs"
+      ],
+      "variadic": 0
+    },
+    "vfield": {
+      "display": "vfield(symbols, domain, order)",
+      "params": [
+        "symbols",
+        "domain",
+        "order"
+      ],
+      "variadic": -1
+    },
+    "viete": {
+      "display": "viete(f, roots=None, *gens, **args)",
+      "params": [
+        "f",
+        "roots=None",
+        "*gens",
+        "**args"
+      ],
+      "variadic": 2
+    },
+    "vring": {
+      "display": "vring(symbols, domain, order)",
+      "params": [
+        "symbols",
+        "domain",
+        "order"
+      ],
+      "variadic": -1
+    },
+    "wronskian": {
+      "display": "wronskian(functions, var, method='bareiss')",
+      "params": [
+        "functions",
+        "var",
+        "method='bareiss'"
+      ],
+      "variadic": -1
+    },
+    "xfield": {
+      "display": "xfield(symbols, domain, order)",
+      "params": [
+        "symbols",
+        "domain",
+        "order"
+      ],
+      "variadic": -1
+    },
+    "xring": {
+      "display": "xring(symbols, domain, order)",
+      "params": [
+        "symbols",
+        "domain",
+        "order"
+      ],
+      "variadic": -1
+    },
+    "xthreaded": {
+      "display": "xthreaded(func)",
+      "params": [
+        "func"
+      ],
+      "variadic": -1
+    },
+    "yn": {
+      "display": "yn(nu, z)",
+      "params": [
+        "nu",
+        "z"
+      ],
+      "variadic": -1
+    },
+    "zeros": {
+      "display": "zeros(*args, **kwargs)",
+      "params": [
+        "*args",
+        "**kwargs"
+      ],
+      "variadic": 0
+    },
+    "zeta": {
+      "display": "zeta(s, a=None)",
+      "params": [
+        "s",
+        "a=None"
+      ],
+      "variadic": -1
+    }
+  }
+}

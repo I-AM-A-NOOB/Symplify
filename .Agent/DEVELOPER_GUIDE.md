@@ -30,7 +30,9 @@ python/
                                 #   -> Success | Failure; Assignment; ErrorKind; the parse
                                 #   transformations. Answers with a value *and* its TeX spelling,
                                 #   plus `Success.origin` — the transform call the request *was*
-                                #   (see Plotting), recorded without parsing the text.
+                                #   (see Plotting), recorded without parsing the text. A Failure
+                                #   that names the rejected text carries `code` and a span into
+                                #   `source` (see "Lexical diagnostics").
     latex.py                    #   render_latex(value) / render_latex_definition(name, value): how a
                                 #   value is spelled in TeX (sympy's printer). Pure representation,
                                 #   so it is a peer of lexer.py rather than part of the evaluator —
@@ -55,6 +57,12 @@ python/
                                 # what each run of characters IS, plus the two Python-grammar
                                 # exceptions a disabled switch creates (zero Qt, zero SymPy; the
                                 # static SymPy name table lives in names.py). See Code colouring.
+  diagnostics.py                # diagnostics(text, scope, policy) -> absolute (start, length,
+                                # message, code, hint, fixes) rows for unterminated strings,
+                                # invalid juxtapositions/!, unexpected characters and unmatched
+                                # brackets. semantic_diagnostic(ResultView, text) turns a worker
+                                # failure's span into the same row, but only while the editor
+                                # still holds the failing text. Zero Qt/SymPy.
   brackets.py                   # Rainbow bracket pairing + nesting layers + parse_colors() for
                                 # the custom palette (zero Qt). Ported from the v1 QWidget app's
                                 # RainbowBracketsHighlighter.
@@ -72,6 +80,20 @@ python/
                                 # whole-token replacement range. It inserts the bare name, never a
                                 # call shape. Pure: the Store names and the static SymPy table are
                                 # already in the UI. See Code editing.
+  signatures.py                 # signature_help(text, caret, policy) -> the innermost call and its
+                                # active argument, from the generated sympy_help.json. Also owns
+                                # describe_callable()/generated_signatures(), which the generator
+                                # and the runtime table test share (zero Qt/SymPy). See Code editing.
+  symbol_docs.py                # documentation(name) -> the generated one-paragraph SymPy prose
+                                # for a completion row, plus summarize() shared by the generator
+                                # and the runtime table test (zero Qt/SymPy).
+  hover.py                      # hover_at(text, position, scope, policy) -> HoverInfo for the name
+                                # under the pointer: the same lexer boundary, generated signature/
+                                # doc tables and stored-variable type labels as completion.
+                                # character_at(text, x, y, position_at, cell_at, width) is the
+                                # glyph hit test that turns a pointer into that character index
+                                # (Qt's positionAt is only the nearest caret). Zero Qt/SymPy; a
+                                # pointer move never reaches a worker. See Code editing.
   indent_rainbow.py             # (start, length, level) for each line's leading whitespace, so
                                 # the highlighter can tint nesting depth. Zero Qt. See Code colouring.
   code_themes.py                # The colour families (a dark + a light member each), from VS Code's
@@ -121,6 +143,10 @@ python/
                                 # canonical order (zero Qt/SymPy). Settings and the parser share
                                 # this vocabulary.
   plot_programs.py              # attach qmlmathplot display programs to a result (worker side)
+  plot_render.py                # Which qmlmathplot renderer this launch can use: gpu (compute
+                                # shaders) on D3D11/Metal/Vulkan, cpu (QPainter) on OpenGL,
+                                # software/null and Linux without an explicit Vulkan backend.
+                                # SYMPLIFY_PLOT_RENDER_MODE overrides. See Plotting.
   printing.py                   # Format id -> SymPy printer (code/markup/text: C/C++/Fortran/Python/
                                 # NumPy/LaTeX/MathML/Unicode/...), render/render_value -> PrintResult. Runs in
                                 # the Compute worker; the UI only sees strings and metadata.
@@ -243,10 +269,25 @@ qml/
                                 #     the press that opens it: one line per field, and the field's
                                 #     own Qt menu switched off with it — see the context-menu
                                 #     bullet under the trap list),
-                                #   CompletionPopup (the completion list: one Popup per code
-                                #     input, floating over the page rather than inside the
-                                #     110px box; it owns request/selection/acceptance while the
-                                #     TextArea keeps focus, the caret and the undo stack),
+                                #   OverlayPanel (shared code-intelligence overlay base:
+                                #     reparent/detach to the window contentItem, page-lifetime
+                                #     guard, enter/exit fade+scale, opened/closed),
+                                #   CompletionPopup (the completion list: one window-overlay Item per code
+                                #     input, floating over the page rather than inside the 110px box;
+                                #     it owns request/selection/acceptance while the TextArea keeps
+                                #     focus, the caret and the undo stack),
+                                #   SignaturePopup (the selectable function-signature hint: the
+                                #     same window-overlay surface, blocked while completion is open;
+                                #     Python supplies escaped HTML with the active parameter bold),
+                                #   CompletionDocsPane (the selectable/scrollable document
+                                #     shared by the completion popup and HoverPopup: label,
+                                #     signature and generated prose, its own RinUI
+                                #     scroll bar, and a borderless selectable TextEdit),
+                                #   HoverPopup (the documentation/diagnostic card under the
+                                #     pointer: the editor's passive HoverHandler feeds it, a
+                                #     short dwell debounces, the shared CompletionDocsPane
+                                #     supplies selection and the RinUI scrollbar, and a stored
+                                #     variable's current value is appended to its prose),
                                 #   SelectionBar (the selected-item accent bar shared by the
                                 #     History card and the completion list: caller-supplied
                                 #     height/y and its own enter animation, no Indicator -23),
@@ -351,11 +392,16 @@ icon/
   Symplify.ico                  # BUILD ARTIFACT, committed: nine sizes (16/20/24/32/40/48/64/128/256)
                                 # as PNG entries, ~35 KB. Nuitka embeds it into the exe; regenerate
                                 # it with scripts/build_icon.py after any change to the SVG.
-  Symplify_mono.svg             # BUILD ARTIFACT, committed, written by the same script: the master
-                                # geometry with one solid fill (a placeholder the app re-tints to the
-                                # theme ink), with duplicate gradient/shade paths collapsed. The
-                                # empty-result watermark draws it (see the watermark bullet under
-                                # Calculator workspace).
+  Symplify_mono_light.svg      # BUILD ARTIFACT, committed, written by scripts/build_icon.py -
+  Symplify_mono_dark.svg       # the master's unique paths, one copy each, all filled with one
+                                # solid ink: #1b1b1b for the light side and #ffffff for the dark
+                                # side (RinUI's textColor, which the LaTeX watermark uses too).
+                                # The empty-result watermark selects one by theme; the app never
+                                # substitutes a fill. See the watermark bullet under Calculator
+                                # workspace.
+  Sigma_regular.svg             # ICONFONT ARTWORK, committed: the Sigma glyph as a stroked outline,
+                                # for future icon use. Shipped in the app's data files.
+  Sigma_filled.svg              # ICONFONT ARTWORK, committed: the same glyph filled. Future use.
   python-logo-only.svg          # DESIGN REFERENCE ONLY (PSF Python logo): provenance for the
                                 # gold/blue palette. Not shipped, not part of the app's licence.
   Sigma_v08_uniform-width_85982da.svg
@@ -365,12 +411,12 @@ icon/
                                 # the outline. Not shipped.
 icons-png/                      # BUILD ARTIFACT, git-ignored, written by the same script: those
                                 # nine sizes as loose 32-bit PNGs. Kept outside icon/ on purpose -
-                                # build_windows.py includes only the three shipped files, and nothing
+                                # build_windows.py includes only the files it names, and nothing
                                 # in the app reads a loose PNG.
                                 #   uv run python scripts/build_icon.py
 
 scripts/
-  build_icon.py                 # Regenerates icon/Symplify.ico + icon/Symplify_mono.svg +
+  build_icon.py                 # Regenerates icon/Symplify.ico + both single-ink watermark SVGs +
                                 # icons-png/ from the SVG (Qt, so no external tool - see the
                                 # icon bullet under Building)
   build_windows.py              # Nuitka standalone build
@@ -383,9 +429,10 @@ scripts/
                                 # theme bullet under Rendering)
   update_translations.py        # lupdate the QML template and every symplify_*.ts, then
                                 # lrelease those plus the hand-written rinui_*.ts fragments
-  update_sympy_names.py         # Regenerates python/sympy_names.json from the installed SymPy;
-                                # the UI lexer reads that static table (no SymPy import). A test
-                                # holds it to the runtime list, so an upgrade cannot drift silently.
+  update_sympy_names.py         # Regenerates python/sympy_names.json and python/sympy_help.json
+                                # from the installed SymPy; the UI lexer/completion/signature
+                                # paths read the static tables (no SymPy import). Tests hold both
+                                # to the runtime namespace, so an upgrade cannot drift silently.
   ruff_all.py                   # `ruff check` over every project .py file (tests/scripts included)
   cheat-sheet.md                # Human quick reference
 installer/
@@ -609,7 +656,8 @@ transparent corner, not `srgba(255,255,255,1)`.
   the Compute worker returns, and `CommitRequest(expected_revision, candidate)` makes a stale
   editor a conflict instead of an overwrite. The UI receives `VariableView` (the display columns
   including `latex` and `warning`), `ResultView` (with `error_kind` so follow-up decisions never
-  re-parse a message, and `srepr` for printing) and `VariantView`, never a SymPy object.
+  re-parse a message, the failure span for the editor, and `srepr` for printing) and
+  `VariantView`, never a SymPy object.
   `PRINT_FORMATS`/`PrintFormat` are the zero-SymPy format catalogue the Printing page's
   language/version pickers (and the Advanced dialog's Fortran Fixed/Free choice) read;
   `PrintRequest` carries a restored-result `srepr` plus a format id and optional
@@ -1628,8 +1676,8 @@ mode hides the input and most chrome, and the window-level side of it lives in
   Undo button targets it.
   Undo/Redo do **not** live here — they are normal buttons in `KeyboardPanel`,
   after the cursor pair and before Backspace. The vertical separators sit after
-  Shift and after the cursor pair, exactly as the mock-up groups them. Examples
-  stays a dropdown, not an action.
+  Shift, after the cursor pair and after Undo/Redo; the completion toggle sits
+  to the right of Redo. Examples stays a dropdown, not an action.
 - **The input is the first `SplitView` item, not a sidebar card.** Its width is
   the splitter's; the handle is hidden with the pane in Zen. Normal mode always
   shows the input; there is no second collapse toggle competing with Zen. The
@@ -1865,12 +1913,16 @@ mode hides the input and most chrome, and the window-level side of it lives in
   item per empty-ride from `workspace.result_watermark_pool` (a list of LaTeX or
   `\text(...)`, `resultWatermarkPool` is the writable setting property). Both
   kinds reach QML through one contract, `CalculatorViewModel.watermarkSvgUrl`:
-  the icon kind is `icon/Symplify_mono.svg` (a committed artefact of
-  `scripts/build_icon.py`) with its placeholder fill substituted by the theme
-  ink, and the random kind is the rolled item rendered by the shared renderer.
-  That substitution is what makes the two the *same colour on screen*; it also
-  keeps the artwork a plain `Image` + QtSvg with `sourceSize` at device pixels —
-  deliberately *not* a `ColorOverlay` effect, so it stays crisp on HiDPI.
+  the icon kind selects `icon/Symplify_mono_light.svg` or
+  `icon/Symplify_mono_dark.svg` (committed artefacts of `scripts/build_icon.py`)
+  from `setPlotTheme`'s UI side, and the random kind is the rolled item rendered
+  by the shared renderer. The monochrome files are **one solid ink each**: the
+  master's unique paths filled with the light-side `textColor` (#1b1b1b) or the
+  dark-side `textColor` (#ffffff), the same colour the LaTeX watermark renders
+  in. Python only chooses the file, never substitutes a fill, so an icon is a
+  plain `Image` + QtSvg with `sourceSize` at device pixels — deliberately *not*
+  a `ColorOverlay` effect, so it stays crisp on HiDPI. The
+  random kind still takes the theme's LaTeX ink.
   The random kind typesets at the fixed `WATERMARK_SIZE` (48 pt), not the
   result-size setting, and draws at the renderer's size — it is never stretched
   up to the pane; only an item larger than the pane shrinks (keeping its aspect,
@@ -2075,12 +2127,19 @@ that run one curve in both directions, so only the entering one is exposed.)
   the tab strip inside the same card, not part of the tab strip: Shift is a real `ToggleButton`
   (flat while off, accent background while locked, a lock across tab switches), cursor-left/right
   are transparent auto-repeating buttons immediately to its right, and Backspace is transparent at
-  the far right.
+  the far right. Undo/Redo follow the cursor pair; a separator then the completion toggle
+  (`ic_fluent_text_bullet_list_square_sparkle_20_regular`) sit after them.
   The toolbar grew the card from 240 to 282px so the key rows keep their old height. Cursor buttons
   move one character, collapse a selection to its edge, and refocus the editor; there is no Del
   because mobile keyboards omit it. Typing over a selection now removes it first
-  (`insertToInput`/`removeSelection`), and Backspace deletes a selection before deleting the
-  character behind the cursor.
+  (`insertToInput`/`removeSelection`).
+- **A soft key uses the same editing rules as a physical one.** A one-character bracket/quote from
+  the keyboard goes through `vm.editCode`, so `(` inserts `()`, a closer steps over an existing
+  partner, a selection is wrapped, and quotes close/step over inside strings. Soft Backspace first
+  asks `editCode("backspace")` to delete an empty pair or one indentation level; only when that
+  answers `false` does it remove the selection or the character behind the caret. Plain text and
+  multi-character function keys keep the old `insert()` path. Both paths change the document, so
+  completion/heighlighting sees them as one edit.
 - **Plot setup follows the result, it does not precede it.** `_apply_result` applies the text and
   LaTeX source, emits `resultChanged`, then schedules `_apply_plot(result, token)` with
   `QTimer.singleShot(0, …)` (headless tests call it immediately). `_plot_token` invalidates a
@@ -2090,6 +2149,14 @@ that run one curve in both directions, so only the entering one is exposed.)
   The UI only calls `plot.add_program(program)`; it imports neither SymPy nor qmlmathplot's
   calculator for the plot. The point of the split is that curve reconciliation and shader
   preparation no longer sit between the reply and the visible result.
+- **The plot renderer is chosen before the first curve.** qmlmathplot's GPU path is a compute
+  pipeline whose baked shaders carry SPIR-V/HLSL/MSL, not GLSL. Qt Quick's default Linux backend is
+  OpenGL, so the pipeline cannot be created there (`cannot create the path compute pipeline`); WSL
+  hits the same path. `python/plot_render.py` therefore selects `cpu` (qmlmathplot's QPainter
+  fallback) for OpenGL/software/null and for Linux without an explicit Vulkan backend, and `gpu` on
+  Windows (D3D11), macOS (Metal) and explicit Vulkan. `SYMPLIFY_PLOT_RENDER_MODE=gpu|cpu` overrides it;
+  a WSL user who has fixed `/dev/dri` permissions and has a Vulkan ICD can force `gpu` with
+  `QSG_RHI_BACKEND=vulkan`.
 - **Unevaluated symbolic forms are skipped, but special functions are not.** `plot_series` still
   rejects expressions containing an `Integral`, `Derivative`, `Sum`, `Product` or `Limit` atom;
   those are not numeric curves. Everything else goes to qmlmathplot's `build_program` in the
@@ -2203,6 +2270,16 @@ Wiring:
   a cell.
 - `CodeField` has none: it edits identifiers, where brackets and quotes are not part of the language.
 
+**First keystrokes need first focus.** `Component.onCompleted` in `InputPane` calls
+`codeInput.forceActiveFocus()` before the window is shown, but RinUI then removes
+`FramelessWindowHint` and recreates the native window, silently dropping that focus on a cold
+launch. Nothing reaches the editor, so both bracket pairing and completion look broken until the
+reader clicks the box. `InputPane.tryStartupFocus()` (a 100ms retry timer, at most 20 tries, plus the
+window's `activeChanged`) re-asserts focus on the current mode's editor until it actually owns
+`activeFocus`; the retry stops as soon as it does, so it never steals focus from a reader who
+tabbed/clicked elsewhere. A cold QML cache or a slow first compile makes the drop more likely,
+which is why it showed up as a first-run-only failure.
+
 What the rules are:
 
 - An opening bracket or quote pairs itself (`()`) or wraps the selection; a closing bracket next to
@@ -2237,9 +2314,113 @@ SymPy callables minus the parser's own refusals (`plot`, `sympify`, `print_*`), 
 Ctrl+Space path; automatic triggers require a prefix and a focused, armed editor. `applyCompletion`
 is the same `QTextCursor.beginEditBlock` shape as `editCode`, so accepting is one undo step.
 
-`CompletionPopup` owns the popup and the key contract. It is a `Popup` (not a layout row) so eight
-rows can float over the page; its x/y are relative to the enclosing `CodeScrollArea` root or the
-bare `CodeArea`. The surface is opaque (`backgroundAcrylicColor`, not the translucent `cardColor`)
+The completion rows also carry `documentation` and `signature`. `symbol_docs.py` reads
+`python/sympy_docs.json` (generated prose for constants/callables), while variables get a short
+"Stored variable of type …" line from the scope's type label. `CompletionDocsPane` lives **inside**
+`CompletionPopup`, to the right of the list (the popup widens while it is shown), following
+`currentIndex`/`items`. It shows the label, the signature and the prose. The prose is a bare read-only
+`TextEdit` in a `Flickable` with RinUI's own `ScrollBar` attached (`Rin.ScrollBar.vertical`, the same
+arrangement as `PageBody`): no border/background of its own, but selectable and copyable with the
+app's accent selection colours and keyboard copy. The `Flickable` fills the pane (no right margin),
+so the attached bar sits on the pane edge; the content keeps the 6px inset on the other three sides
+and leaves a 12px lane on the right so text never runs under the thumb. `interactive: false` keeps
+mouse drags for selection, but also turns off Flickable's own wheel handling (measured: contentY
+stays 0), so a `WheelHandler` drives the wheel: the target accumulates on the flickable, a
+`NumberAnimation` (`Motion.fast`, OutQuint) eases to it, and past either end the distance is damped
+(×0.35, capped at 24–64px) before a 140ms idle `SpringAnimation` settles back to the edge. The
+attached bar stays independently draggable. The list's `boundsBehavior` is
+`Flickable.DragAndOvershootBounds`, which is also Qt's default flag (measured 3) and what RinUI's
+ListView leaves in place, so the two bounces are the same. The pane lives in the same window-overlay card instead of a second `Popup`, so a selectable
+document cannot compete with the list for focus. Clicking the document moves focus into the pane;
+the outside-press catcher, not a focus change, closes the card, and its caret handler ignores
+events while the editor is unfocused, so selecting the document neither closes nor reloads the
+list. A pending 90 ms refresh from the last keystroke is
+the exception that used to close it: `CompletionDocsPane.textFocused` feeds
+`CompletionPopup.docsFocused`, and while that is true an automatic `request(false)` is dropped
+(not turned into `close()`) and `textChanged` is ignored. Focus in the document is not the reader
+leaving the input; the list refreshes on the next editor keystroke or Ctrl+Space instead. A
+passive `HoverHandler` over the popup content (`pointerInside`) extends the same rule to a drag that
+has not moved focus into the document yet: while the editor is unfocused, a request or text change
+with the pointer inside the popup is dropped instead of closing. `docsPane.selecting`
+(`selectedText` non-empty) keeps the same protection once a drag has actually selected something,
+even if focus wanders mid-drag. The body also sets
+`persistentSelection: true`, because Qt otherwise clears the painted highlight as soon as focus
+flickers during a drag (unlike `CopyableLabel`, this document is read-only and the popup disappears
+on the outside press, so a lingering highlight is never left behind). The
+`contentInset` (6) plus the popup padding (4) puts the document's title, signature and body on the same
+10px line as the list row text. The popup width grows by the pane's 340px (plus a divider) only when
+the selected row has documentation; the list keeps its 272px width and row height.
+
+**Hover answers the same question for the pointer.** `python/hover.py` is another pure function,
+`hover_at(text, position, scope, policy)`; `MainViewModel.hover(text, position)` is its data door.
+It uses the lexer's shared `name_token_at` (the token under the pointer, not the caret), the same
+scope mapping completion receives, and the same generated `sympy_help.json`/`sympy_docs.json`; a
+stored variable wins over a SymPy name and reports its type label. Whitespace, numbers, strings,
+attribute access (`x.sin`) and names the parser refuses (`plot`) answer `{}`. `CodeArea` and
+`CodeScrollArea` each declare a passive `HoverHandler` on their inner `TextArea`; after a 350 ms
+dwell (restarted on every move, withdrawn while the pointer moves or a key is pressed) it hands
+`point.position` to `MainViewModel.hoverAt(editor, x, y)`. `hover`/`hoverAt` first look for the
+worker's semantic span (only while the editor still holds the failing text), then the local lexical
+diagnostics, and only then the name documentation; the same card labels a diagnostic **Error** or
+**Warning** and shows its message, so pointing at a red wave explains it. `HoverPopup` places the
+card below-right of the pointer and flips/clamps it inside the **window** (`viewport()`), not the
+input box.
+Completion still owns the pointer's space. Signature help remains the caret hint and is not
+suppressed by the pointer merely entering the editor; it is blocked only while a hover card is
+`pending` or visible, closes for that hand-off, and refreshes again when the pointer leaves. Thus a
+click cannot leave the signature popup permanently suppressing the card, and the two flyouts never
+share the surface. The card is interactive: `leaveEditor()` arms a 350 ms grace timer and an
+80 ms poll compares `QCursor.pos()` with the card's global `mapToGlobal` rectangle while the
+card is reparented into the window contentItem; hover events alone are not reliable across the
+editor/card boundary. Entering the card cancels the timer; moving away lets
+it close. The body is the same `CompletionDocsPane` as the completion document (selectable
+read-only `TextEdit`, persistent selection, RinUI scrollbar, wheel/overshoot), with a separate
+syntax-highlighted `name = value` row for stored variables. A text/caret/page change clears the
+card; focus moving into the document does not.
+
+**The trigger must not swallow its own card.** Two measured failures made the card blink or vanish.
+(1) The window system re-sends a hover move at the coordinates already stored when a window appears
+under the pointer — the card itself does — and `notePointer` treated that as a move: it closed the
+just-opened card, restarted the 350 ms dwell, and opened it again, a flicker loop (measured: every
+open followed by one same-point event and a close). A same-coordinate event is now ignored; only a
+real move closes and restarts. (2) The placement was clamped to the input box, which is 110px high
+and narrower than the 380px card, so the flip/clamp pinned the card at the box's top-left corner —
+covering the pointer; the card's own window then sent the editor a hover leave, `dismiss()` closed
+it, and the reader saw one flash. Placement is clamped to the window (`viewport()`, the same helper
+pattern as `CompletionPopup`). The popup test drives the dwell, re-sends the same point (the card
+must stay), moves for real (it must close), and asserts the card is placed off the box's corner.
+
+**The pointer-to-character rule is a glyph hit test, not `positionAt`.** Qt's `positionAt` answers
+the *nearest caret*: measured on a real `TextArea`, each glyph splits at its midpoint, so the right
+half of `sin`'s `n` returns 3 — the insertion point after the name, which resolves to nothing —
+while padding and the blank space below the line snap in to the nearest text and opened a card
+where no glyph was. `hover.character_at(text, x, y, position_at, cell_at, width)` therefore uses
+`positionAt` only to nominate the characters on either side; the glyph cell decides, from
+`positionToRectangle`: the pointer is over `c` when `y` is inside its line and `x` is inside
+`[caretX(c), caretX(c + 1))`. At a soft wrap the next caret is on the following line, so the
+editor's width bounds the last glyph. The rule is Python (zero Qt) because it is a decision; the
+VM door adapts the editor's two invokables (`positionAt`, `positionToRectangle`) to it, and
+`HoverPopup.showAt` is the one-line QML call. `showTextPosition` stays as the data-only path
+(`vm.hover` -> card). `tests/test_hover.py` locks the token, kind and refusal rules plus the
+nearest-caret/padding/blank/wrap cases against a fake oracle; `tests/test_process` drives a real
+`TextArea` layout through `vm.hoverAt` (asserting `positionAt` really answers `n + 1` for the
+right half) and the popup's `showAt` with a stub editor — RinUI's theme singleton zeroes text
+metrics under the offscreen platform, so the popup test supplies fixed cells while the layout test
+stays RinUI-free.
+
+`CompletionPopup` owns the card and the key contract. It is an Item reparented into
+`Window.contentItem` (not a layout row) so eight rows can float over the page; its x/y are window
+coordinates. A transparent window-level `MouseArea` behind the card closes it on an outside press,
+replacing the old `Popup.CloseOnPressOutside` behaviour. The `armed` gate is not decided only by the startup `Qt.callLater`: a cold QML
+recompile can run that callback before the editor's focus lands, leaving automatic completion off
+for the first session. `CodeScrollArea`'s `Keys.onPressed`/virtual-keyboard path and `CodeArea`'s
+`handleKey` set `armed` on the first user key as well, and `onActiveFocusChanged` still arms on
+focus. Besides the explicit `request`/resize updates, `editor.cursorRectangleChanged`
+schedules `updatePosition` after the edit's layout pass, so the list stays under the caret while
+typing at a line end, after a newline, or while the editor scrolls. The clamp is the **window**
+(`Window.window.contentItem`, mapped into the popup's parent), not the input box: once the
+documentation pane opens, the popup (621px) is wider than the input (340–400px), and clamping to
+the box pinned x at 0 so it could not follow the caret horizontally. The surface is opaque (`backgroundAcrylicColor`, not the translucent `cardColor`)
 with RinUI's `flyout` `Shadow` and border, its row selection copies `TableView` (`subtleTertiaryColor`
 plus `SelectionBar` and the `subtleSecondaryColor` fade), and opening replays TableView's
 `updateAnimation` (a small contentY shift plus fade). A keystroke refreshes the rows in place:
@@ -2254,29 +2435,119 @@ jump, so auto-repeat chases the selection smoothly. Each row carries a VSCode-li
 braces for a variable, a formula for a function, a number symbol for a constant. The editor keeps
 focus, so the list must never take it: `CodeScrollArea`/`CodeArea` call
 `completion.handleKey(event)` before their editing mechanics, and while the list is visible
-Up/Down/PageUp/PageDown move, Enter/Tab accept and Escape closes. The editor's own `textChanged`
-drives automatic requests (the on-screen keyboard uses `insert()` and therefore reaches the same
-path), while a `Qt.callLater` arming flag keeps page-construction text from opening a list.
+Up/Down/PageUp/PageDown move, Enter/Tab accept and Escape closes. The document body is a second
+focus owner: after a drag-select it keeps `activeFocus`, so `CompletionDocsPane.keyPressed` forwards
+Up/Down/Page/Enter/Tab/Escape to the same `handleKey`, accepts the event (the read-only selection
+does not also move), and accepting/Escape returns focus to the editor. The editor's own `textChanged`
+drives automatic requests (the on-screen keyboard edits through `insert()` for plain text and
+`editCode` for brackets/quotes, and both reach the same `textChanged` path), while a `Qt.callLater`
+arming flag keeps page-construction text from opening a list. The
+same debounce is cancelled by a **caret move that is not the tail of an edit**: `textEditInProgress`
+is set by a *real* text change and cleared on the next turn, so an arrow/click before the 90ms fires
+stops the timer instead of opening a list the reader just navigated away from. Crucially,
+`TextEdit.textChanged` is **not** a typing signal: the highlighter's format updates and
+selection/caret moves emit it too. `CompletionPopup` therefore compares the actual string against
+`lastText` and treats only a different string as an edit; otherwise Left/Right restarted the
+debounce and a closed list alternated open/closed on successive caret moves.
 `onCursorPositionChanged` closes a list computed for a different caret; typing reopens it after the
-90ms debounce. `items` are `CompletionItem.to_dict()` rows (camelCase for QML). When the on-screen
+90ms debounce. There is deliberately no master code-intelligence toggle in the toolbar: VSCode
+has no equivalent switch. Automatic suggestions are always available; Ctrl+Space asks explicitly
+(including for an empty prefix), and Esc dismisses the current completion/signature/hover card
+without disabling the feature. A running calculation temporarily closes all cards and hides the
+highlighter's diagnostic marks; typing, hovering or Ctrl+Space after it finishes brings the
+relevant surface back.
+`items` are `CompletionItem.to_dict()` rows (camelCase for QML). When the on-screen
 keyboard is the source, `CodeScrollArea.noteVirtualKeyboardInput()` (called by `InputPane` before
 inserting/backspacing) turns `besideInput` on: the list then sits outside the input box, to its
 right, rather than under the caret, so it cannot cover the keyboard; a physical key clears the flag.
 
-`tests/test_completion.py` locks the token boundary, ranking, bare-name insertion and the parser's
-refusals; `tests/test_model.py` locks the VM door and the one-undo-step acceptance; the QML path is
-a process test (request rows, move, accept one) plus a launch check: type `(`, Tab/Shift+Tab a
-selection, Backspace an empty pair, and undo each with one Ctrl+Z.
+The popup's 90 ms debounce is stopped in `Component.onDestruction`, and every delayed focus callback
+checks that `editor` is still live (`root.editor ? … : false`, `typeof root.request === "function"`,
+the same in `SignaturePopup`/`HoverPopup`). A page that is replaced during startup otherwise fires a
+pending timer or a `Qt.callLater` at a half-destroyed popup, which is what produced
+`Property 'request' … is not a function` and `activeFocus of undefined` in the Log.
+
+`tests/test_completion.py` locks the token boundary, ranking, bare-name insertion, docs/signatures and
+the parser's refusals; `tests/test_hover.py` the pointer's token and the variable/constant/function
+resolution; `tests/test_diagnostics.py` the lexical diagnostic ranges and parser switches;
+`tests/test_model.py` locks both VM doors, diagnostic-aware hover, and the one-undo-step acceptance;
+the QML path is a process test (request rows, move, accept one, focus/select the document, survive a
+pending refresh while the document is focused, show a hover card, explain a semantic mark, keep the
+card open while the pointer crosses onto it, and expose its scrollbar/selectable body).
+Type `(`, Tab/Shift+Tab a selection, Backspace an empty pair, and undo each with one Ctrl+Z.
+
+**Signature help** reuses the same token scan. `python/signatures.py` finds the innermost unmatched
+`(` before the caret, the identifier immediately before it, and the number of top-level commas
+between them; nested calls/strings are masked exactly as the highlighter does. Only an explicit call
+triggers help (`sin(`, `integrate(x,`) — `sin x` and `sin^2 x` have no parameter index. The static
+`python/sympy_help.json` is generated by the same script from `inspect.signature` for every
+`EXPRESSION_CALLABLES` name, with `SIGNATURE_OVERRIDES` for signatures `inspect` reports as generic
+`*args` (currently `integrate`, `product`). The generator and the runtime test share
+`describe_callable()`/`generated_signatures()`, so the JSON cannot drift from the installed SymPy.
+`MainViewModel.signatureHelp(text, caret)` returns a QVariantMap (`name`, `display`, `html`,
+`activeParameter`) or `{}`; `SignaturePopup` renders the escaped HTML with the active parameter in
+bold in a read-only selectable TextEdit, is blocked while `CompletionPopup` is visible, and follows
+the same beside-input placement for
+on-screen keyboard input. A variadic parameter stays active for later arguments rather than walking
+into `**kwargs`.
+
+**Lexical diagnostics** are the local half of inline diagnostics. `python/diagnostics.py` turns
+the lexer's `Token.invalid` flags, unexpected characters and `brackets.spans()`'s unmatched
+brackets into absolute `Diagnostic(start, length, message, code)` rows: an unterminated string, a
+disabled juxtaposition, a disabled `!`, an unknown character, or an unmatched/unclosed bracket.
+A disabled juxtaposition marks the **whole pair** - previous significant token through the right
+operand, so `2x` and `2 x` are fully underlined, while `f(x)y` marks the `)y` junction.
+`CodeHighlighter._recompute` paints each diagnostic as one **wave underline in the error ink**,
+after the syntax spans and the indent tint, so the mark cannot be erased by a later background
+and the whole `2x` range (foreground and squiggle) reads as one error instead of inheriting
+`2`'s number colour and `x`'s invalid-name colour. This layer never asks the Compute worker.
+
+**Semantic diagnostics** are the worker's half of the same feature. `Failure` carries `code`
+(a stable `worker_protocol.ERROR_*` id), `source` (the user's text the offsets index) and
+`start`/`length`; `ResultView` transports them as `error_code`/`error_source`/`error_start`/
+`error_length`. The parser reports a *name*, never an offset — it sees generated code whose
+positions do not map back — so the model finds the rejected spelling in the original text:
+`_call_span` uses the same `_CALL_RE` as `unknown_calls` (so `foo + foo(2)` marks the call,
+not the free name), and `_attribute_span` requires the dot (so `foo + x.nope()` marks `nope`).
+Today the span-carrying rules are an unresolved call, a call the AST gate refuses, a refused
+attribute read, and a best-effort grammar position for `_SyntaxProblem`/`SyntaxError`/
+`TokenError`/`IndexError`. SymPy reports offsets in generated Python, so those errors first
+reuse an exact lexical diagnostic when one exists, then mark an operator following an operator,
+a trailing operator, or the final token. `Calculator.assign` keeps the value field's span while
+it rewraps the failure as the `name op value` request, because that value field is the editor
+showing the failing characters.
+
+The UI compares, it does not guess: `diagnostics.semantic_diagnostic(view, text)` answers only
+when `error_source` equals the editor's current text, so a mark disappears with the characters
+it described (and an assignment does not mark the Code box that happens to hold the same
+string). `CalculatorViewModel.error_diagnostic` is the door over the displayed outcome;
+`MainViewModel` passes it to `attachCodeHighlighting` as the highlighter's `semantic_provider`
+and re-`refresh`es every attached highlighter from `CalculatorViewModel.resultChanged` (a new
+outcome does not touch the document, so no `contentsChanged` fires). The highlighter paints it
+last, as VS Code's red wave (`brackets.ERROR_COLOR`) with no foreground override — a lexical
+diagnostic underlines in the token's own colour because it is about that spelling, while a
+semantic failure is about the range's meaning. The result pane keeps the message and hint;
+nothing here adds a second copy of the prose. A `Diagnostic` also carries the worker's `hint`
+and a tuple of `QuickFix(title, start, end, text)` rows; lexical and semantic producers fill them
+for conservative cases (insert `*`, close/remove a bracket, use a `did you mean` name). The
+highlighter's diagnostic card shows flat **Fix** and **Fix all** buttons; `MainViewModel.
+applyQuickFixAt` is the `Ctrl+.` door, and `applyAllQuickFixes` applies the first non-overlapping
+fix from every current diagnostic in one undo block. `tests/test_diagnostics` locks the range,
+code, edited-text refusal and fix rows; `tests/test_process` locks the two card buttons and the
+all-fixes edit;
+`tests/test_model` locks the model's spans, the red wave reaching `QTextDocument`, and a
+`Ctrl+.` fix end-to-end.
 
 **After a SymPy upgrade**, regenerate the static tables instead of editing them by hand:
 `uv run python scripts/update_sympy_names.py` writes `python/sympy_names.json` (version, constants,
-callables); `names.EXPRESSION_CALLABLES` filters that table with `UNSAFE_CALLS`. Run
+callables), `python/sympy_help.json` (signatures) and `python/sympy_docs.json` (completion prose);
+`names.EXPRESSION_CALLABLES` filters the name table with `UNSAFE_CALLS`. Run
 `tests.test_completion` and `tests.test_model`; `test_the_static_sympy_name_table_matches_the_runtime`
 fails if the JSON and the installed SymPy drift. If the upgrade adds a parse/compile/print/plot
 helper, add it to `UNSAFE_CALLS` in `names.py` in the same change — safety is app policy, not
-something the generator can infer. The UI reads only the JSON, so the completion path never imports
-SymPy. Future signature/documentation data belongs in the same generator (a separate JSON, loaded
-lazily) and must be held to the runtime by the same kind of test.
+something the generator can infer. The UI reads only the JSON, so the completion, signature and hover
+paths never import SymPy. The static name/signature/doc tables are all regenerated by that one script
+and each is held to the runtime by its own test.
 
 ## Code colouring
 
@@ -3274,15 +3545,16 @@ Data-file pitfalls for frozen builds (update this list when you add data-reading
   Qt's `qsb.exe`, which it runs *at runtime* to bake each expression's GLSL (shipped as
   `PySide6/qsb.exe` via `--include-data-files`, because that is where `qmlmathplot.qsb` looks for
   it). The build script refuses to run without the `qsb` it is about to ship — see Plotting.
-- **The icon reaches three surfaces through three files, and only those files may ship.**
+- **The icon reaches the window and the watermark through separately shipped files.**
   `--windows-icon-from-ico=icon/Symplify.ico` embeds the `.ico` in the exe (Explorer, the shortcut,
-  the pinned taskbar entry), while three `--include-data-files` entries ship only
-  `Symplify.svg`, `Symplify.ico` and `Symplify_mono.svg` for the *running* app: `main.py` sets the
-  window icon from `Symplify.svg` — the vector, so every size is drawn rather than resampled — with
-  the `.ico` behind it as a fallback, and `MainWindow.qml` hands the same SVG to RinUI's title bar
-  (`icon:`, which reaches `Icon.qml`'s `Image`). The Python logo and `icon/source/` beside them are
-  design references and are deliberately not in the data files. Regenerate the committed artefacts
-  with `uv run python scripts/build_icon.py` after any change to the SVG (see Source layout).
+  the pinned taskbar entry), while the explicit `--include-data-files` entries ship
+  `Symplify.svg`, `Symplify.ico`, the two pre-toned monograms and the two Sigma iconfont files for
+  the *running* app: `main.py` sets the window icon from `Symplify.svg` — the vector, so every size
+  is drawn rather than resampled — with the `.ico` behind it as a fallback, and `MainWindow.qml`
+  hands the same SVG to RinUI's title bar (`icon:`, which reaches `Icon.qml`'s `Image`). The Python
+  logo and `icon/source/` beside them are design references and are deliberately not in the data
+  files. Regenerate the committed artefacts with `uv run python scripts/build_icon.py` after any
+  change to the SVG (see Source layout).
   Two things this needs that a Qt prune can silently take away, so keep them in mind when editing
   the lists above: `qt6svg.dll` (in `KEEP_QT_DLLS`) and the two plugins under
   `PySide6/qt-plugins/` that Qt only loads by name — `imageformats/qsvg.dll` for QML's `Image` and
@@ -3755,8 +4027,12 @@ files are also pytest-compatible if one is ever added). One command runs everyth
 
 ```bash
 uv run python -m tests                # every module
-uv run python -m tests.test_completion # token boundary, ranking, replacement range, refusals
+uv run python -m tests.test_completion # token boundary, ranking, docs, replacement range, refusals
+uv run python -m tests.test_signatures # call/active-parameter scan, generated signature table
+uv run python -m tests.test_hover      # pointer token, variable/constant/function resolution
+uv run python -m tests.test_diagnostics # lexical diagnostics ranges, messages, policy switches
 uv run python -m tests.test_model     # model + viewmodels
+uv run python -m tests.test_plot_render # GPU/CPU renderer choice for qmlmathplot
 uv run python -m tests.test_protocol  # worker DTOs, scope revisions, JSON round trips
 uv run python -m tests.test_store     # Store revisions, deltas, snapshot persistence
 uv run python -m tests.test_scope     # Compute cache, only-changed restore, srepr corpus
@@ -3766,9 +4042,10 @@ uv run python scripts/ruff_all.py      # same check over every project .py expli
 uv run python scripts/ruff_all.py --select UP --fix  # mechanical typing migration
 ```
 
-`python/sympy_names.json` is generated by `scripts/update_sympy_names.py`; the UI lexer reads it
-without importing SymPy, and `test_the_static_sympy_name_table_matches_the_runtime` fails if an
-upgrade drifts. `test_building_the_app_viewmodels_does_not_import_sympy` constructs the Store-backed
+`python/sympy_names.json`, `python/sympy_help.json` and `python/sympy_docs.json` are generated by
+`scripts/update_sympy_names.py`; the UI lexer/completion/signature/hover/docs paths read them
+without importing SymPy, and the three `test_the_static_*_table_matches_the_runtime` tests fail if
+an upgrade drifts. `test_building_the_app_viewmodels_does_not_import_sympy` constructs the Store-backed
 `MainViewModel` in a fresh interpreter and asserts `sympy` and `python.model` are absent — the
 regression that matters for the UI/worker boundary.
 

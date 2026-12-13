@@ -23,6 +23,7 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import (
     QColor,
+    QCursor,
     QFontMetricsF,
     QGuiApplication,
     QKeyEvent,
@@ -33,10 +34,13 @@ from .. import log_capture
 from ..brackets import parse_colors
 from ..code_style import Style, theme, to_rich_text
 from ..completion import completion_at
+from ..diagnostics import Diagnostic, diagnostics
 from ..editing import apply as apply_edit
+from ..hover import character_at, hover_at
 from ..keyboard_config import load_keyboard_layout
 from ..latex_render import LatexStyle
 from ..settings import SettingsStore
+from ..signatures import signature_help
 from ..store_client import StoreClient
 from .calculator_viewmodel import CalculatorViewModel
 from .highlighter import attach
@@ -48,6 +52,11 @@ from .search import HistoryFilterModel, VariablesFilterModel
 from .settings_viewmodel import SettingsViewModel
 from .syntax_highlighter import attach as attach_syntax
 from .variables_viewmodel import VariablesViewModel
+
+
+def _text_cell(rect) -> tuple[float, float, float]:
+    """One Qt caret rectangle as ``(x, y, height)`` for ``character_at``."""
+    return rect.x(), rect.y(), rect.height()
 
 
 class MainViewModel(QObject):
@@ -120,9 +129,10 @@ class MainViewModel(QObject):
             translation_dir: Folder with compiled ``symplify_<code>.qm`` files
                 (and the ``rinui_<code>.qm`` fragments); defaults to the
                 repository's ``i18n/``.
-            icon_dir: Folder holding ``Symplify_mono.svg``, the markup the icon
-                watermark is built from; defaults to the ``icon/`` folder beside
-                the resolved translation folder (``ROOT/icon`` both in a
+            icon_dir: Folder holding ``Symplify_mono_light.svg`` and
+                ``Symplify_mono_dark.svg``, the single-ink monograms the icon
+                watermark selects by UI side; defaults to the ``icon/`` folder
+                beside the resolved translation folder (``ROOT/icon`` both in a
                 checkout and next to the frozen exe).
             history_path: Optional ``history.json``. The app passes the file
                 beside ``config.yaml``; tests/headless callers leave it None.
@@ -156,6 +166,9 @@ class MainViewModel(QObject):
             store=store_client,
             parent=self,
         )
+        icon_svg_light, icon_svg_dark = self._read_watermark_svgs(
+            icon_dir, translation_dir
+        )
         self._calculator_vm = CalculatorViewModel(
             self._variable_manager,
             self._history,
@@ -164,7 +177,8 @@ class MainViewModel(QObject):
             parent=self,
             backend=calculation_backend,
             latex_service=self._latex_service,
-            icon_svg=self._read_watermark_svg(icon_dir, translation_dir),
+            icon_svg_light=icon_svg_light,
+            icon_svg_dark=icon_svg_dark,
             scope_source=(
                 self._variables_vm.scope_for
                 if store_client is not None else None
@@ -228,6 +242,10 @@ class MainViewModel(QObject):
         #: owns the highlighter; the token is how `refreshBracketMatch` finds it.
         self._code_highlighters: dict[int, object] = {}
         self._next_highlighter_token = 1
+        #: An outcome replaces the semantic mark an editor may be showing (a
+        #: new failure, a success, a cleared result), and the document itself
+        #: did not change, so the highlighters must be asked to recompute.
+        self._calculator_vm.resultChanged.connect(self._refresh_semantic_marks)
         #: Pygments highlighters for the Printing page's generated code. They use
         #: the same token-on-the-document registry as the expression
         #: highlighters, but a separate token property and language because a
@@ -262,6 +280,9 @@ class MainViewModel(QObject):
         self._settings.appearanceChanged.connect(self._invalidate_palette)
         self._settings.keyboardChanged.connect(self._refresh_keyboard_layout)
         self._settings.parseSettingsChanged.connect(self._apply_parse_policy)
+        # Diagnostic marks are hidden while a calculation runs; the state
+        # changes without touching the document.
+        self._calculator_vm.backendStateChanged.connect(self._refresh_semantic_marks)
         #: Any variable write changes what a name resolves to, so the markup memo
         #: and the highlighters' scope provider must see the new snapshot.
         model = self._variables_vm.model
@@ -310,10 +331,10 @@ class MainViewModel(QObject):
         """
         log_capture.install(self._log)
 
-    def _read_watermark_svg(
+    def _read_watermark_svgs(
         self, icon_dir: Path | None, translation_dir: Path | None
-    ) -> str:
-        """Read the monogram markup the icon watermark tints, or `""`.
+    ) -> tuple[str, str]:
+        """Read the light and dark single-ink monograms, or ``("", "")``.
 
         Absent artwork is not an error: the pane then simply draws nothing for
         the icon kind, while the random kind keeps working. Only when neither
@@ -326,10 +347,17 @@ class MainViewModel(QObject):
             base = (Path(translation_dir) if translation_dir is not None
                     else Path(__file__).resolve().parents[2] / "i18n")
             folder = base.resolve().parent / "icon"
-        try:
-            return (folder / "Symplify_mono.svg").read_text(encoding="utf-8")
-        except OSError:
-            return ""
+
+        def read(name: str) -> str:
+            try:
+                return (folder / name).read_text(encoding="utf-8")
+            except OSError:
+                return ""
+
+        return (
+            read("Symplify_mono_light.svg"),
+            read("Symplify_mono_dark.svg"),
+        )
 
     def _apply_watermark(self) -> None:
         """Hand the empty-result watermark's kind and pool to the calculator.
@@ -700,6 +728,29 @@ class MainViewModel(QObject):
             if entry.valid
         }
 
+    def _variable_values(self) -> dict[str, str]:
+        """Committed variable names -> their display expression.
+
+        The same local mirror completion and hover read, never a blocking
+        Store snapshot. Invalid entries are absent: they are not in the
+        calculation scope and the hover card has no value to show.
+        """
+        model = self._variables_vm.model
+        if model.is_store_backed():
+            return {
+                entry.name: entry.display
+                for entry in model.entries()
+                if entry.valid
+            }
+        manager = self._variable_manager
+        if manager is None:
+            return {}
+        return {
+            entry.name: entry.expr_str
+            for entry in manager.entries()
+            if entry.valid
+        }
+
     def _invalidate_scope(self, *_args) -> None:
         """A variable was written: markup classified names against the old scope."""
         self._scope_revision += 1
@@ -763,6 +814,8 @@ class MainViewModel(QObject):
             styles,
             bracket_colors,
             policy_provider=self._settings.parse_policy,
+            semantic_provider=self._semantic_diagnostic,
+            marks_provider=self._diagnostic_marks_enabled,
             indent_rainbow=self._settings.indentRainbow,
         )
         token = self._next_highlighter_token
@@ -775,6 +828,33 @@ class MainViewModel(QObject):
         highlighter.destroyed.connect(
             lambda *_: self._code_highlighters.pop(token, None)
         )
+
+    def _diagnostic_marks_enabled(self) -> bool:
+        """Whether the current calculation state allows diagnostic marks."""
+        return not self._calculator_vm.backendBusy
+
+    def _semantic_diagnostic(self, text: str) -> Diagnostic | None:
+        """The worker's failure on ``text``, for an attached code editor.
+
+        The calculator viewmodel owns the outcome and the "is this still the
+        text that failed" rule; this door only keeps the highlighter from
+        importing the viewmodels back.
+        """
+        return self._calculator_vm.error_diagnostic(text)
+
+    def _refresh_semantic_marks(self) -> None:
+        """Repaint every attached editor after an outcome changed.
+
+        A new result does not touch the document, so no `contentsChanged` fires;
+        the marks would otherwise describe the previous answer until the reader
+        types. Each recompute is a tokenize of a short expression.
+        """
+        for token, highlighter in list(self._code_highlighters.items()):
+            try:
+                highlighter.refresh()
+            except RuntimeError:
+                # The QObject was deleted before its `destroyed` hook ran.
+                self._code_highlighters.pop(token, None)
 
     @Slot(QObject, str, bool)
     def attachCodeSyntaxHighlighting(
@@ -940,6 +1020,189 @@ class MainViewModel(QObject):
                 allow_empty=allow_empty,
             )
         ]
+
+    @Slot(str, int, result="QVariantMap")
+    def signatureHelp(self, text: str, caret: int) -> dict[str, Any]:
+        """The signature at the caret, or an empty map when there is none.
+
+        Same local-data rule as completion: the token scan and the static
+        signature table are already in this process, so this never becomes an
+        IPC request and the UI never imports SymPy.
+        """
+        result = signature_help(text, caret, self._settings.parse_policy())
+        return {} if result is None else result.to_dict()
+
+    @Slot(str, int, result="QVariantMap")
+    def hover(self, text: str, position: int) -> dict[str, Any]:
+        """The pointer card's answer for one character index.
+
+        A diagnostic owns the character first; otherwise this is the name's
+        documentation. The token scan, Store type labels and static tables are
+        already in this process, so a pointer move never becomes an IPC request.
+        """
+        return self._insight_at(text, position)
+
+    def _diagnostic_at(self, text: str, position: int) -> Diagnostic | None:
+        """The diagnostic covering ``position``, semantic first, then lexical.
+
+        The worker's mark is the outer authority: the highlighter paints it
+        last, so it is also the one the pointer card should explain. Lexical
+        diagnostics are local and cover every keystroke; the worker's semantic
+        span only covers the text it was computed from.
+        """
+        semantic = self._calculator_vm.error_diagnostic(text)
+        if (
+            semantic is not None
+            and semantic.start <= position < semantic.start + semantic.length
+        ):
+            return semantic
+        for item in diagnostics(
+            text, self._completion_scope(), self._settings.parse_policy()
+        ):
+            if item.start <= position < item.start + item.length:
+                return item
+        return None
+
+    def _insight_at(self, text: str, position: int) -> dict[str, Any]:
+        """Documentation for a name, or the diagnostic that owns the character."""
+        diagnostic = self._diagnostic_at(text, position)
+        if diagnostic is not None:
+            return diagnostic.to_dict()
+        result = hover_at(
+            text,
+            position,
+            self._completion_scope(),
+            self._settings.parse_policy(),
+            self._variable_values(),
+        )
+        return {} if result is None else result.to_dict()
+
+    @Slot(float, float, float, float, result=bool)
+    def cursorInRect(self, x: float, y: float, width: float, height: float) -> bool:
+        """Whether the OS pointer is inside a global rectangle.
+
+        ``HoverPopup`` computes the card's global origin with QML's
+        ``mapToGlobal`` and polls this while visible. Passing numbers keeps the
+        popup/content QObject out of Python, where a late timer can otherwise
+        touch an already-deleted wrapper.
+        """
+        pointer = QCursor.pos()
+        return x <= pointer.x() <= x + width and y <= pointer.y() <= y + height
+
+    @Slot(QObject, float, float, result="QVariantMap")
+    def hoverAt(self, editor: QObject, x: float, y: float) -> dict[str, Any]:
+        """What the editor knows about the glyph at ``(x, y)``, or ``{}``.
+
+        ``editor`` is the QML ``TextArea``; ``(x, y)`` are the same local
+        coordinates its ``HoverHandler`` reports. The glyph hit test lives here,
+        not in QML: it is a rule with an oracle (``hover.character_at``), and
+        keeping it in Python is what lets the real Qt layout be tested without
+        a visible window. Qt's ``positionAt`` only nominates candidates; the
+        character's cell decides.
+        """
+        text = editor.property("text")
+        if not isinstance(text, str):
+            return {}
+        index = character_at(
+            text,
+            x,
+            y,
+            lambda px, py: int(editor.positionAt(px, py)),
+            lambda i: _text_cell(editor.positionToRectangle(i)),
+            float(editor.property("width")),
+        )
+        if index < 0:
+            return {}
+        return self._insight_at(text, index)
+
+    @Slot(QObject, result=bool)
+    def applyQuickFixAt(self, editor: QObject) -> bool:
+        """Apply the first quick fix covering the caret, if there is one.
+
+        The card's buttons call `applyCompletion` with the fix's own range;
+        this slot is the keyboard `Ctrl+.` door. It looks at the caret cell and
+        then its left neighbour, because a caret commonly sits after the
+        offending token rather than inside it.
+        """
+        text = editor.property("text")
+        if not isinstance(text, str) or not text:
+            return False
+        caret = int(editor.property("cursorPosition"))
+        position = max(0, min(caret, len(text) - 1))
+        diagnostic = self._diagnostic_at(text, position)
+        if diagnostic is None and caret > 0:
+            diagnostic = self._diagnostic_at(text, caret - 1)
+        if diagnostic is None or not diagnostic.fixes:
+            return False
+        fix = diagnostic.fixes[0]
+        self.applyCompletion(
+            editor, fix.start, fix.end, fix.text, len(fix.text)
+        )
+        return True
+
+    @Slot(QObject, result=bool)
+    def applyAllQuickFixes(self, editor: QObject) -> bool:
+        """Apply every non-overlapping local quick fix in one undo block.
+
+        The diagnostic card's "Fix all" button uses this door. Each diagnostic
+        contributes its first fix; fixes are applied right-to-left so their
+        character offsets remain valid, and overlapping ranges are skipped
+        rather than guessing which one should win.
+        """
+        text = editor.property("text")
+        if not isinstance(text, str) or not text:
+            return False
+        candidates = []
+        semantic = self._calculator_vm.error_diagnostic(text)
+        if semantic is not None and semantic.fixes:
+            candidates.append(semantic.fixes[0])
+        for diagnostic in diagnostics(
+            text, self._completion_scope(), self._settings.parse_policy()
+        ):
+            if diagnostic.fixes:
+                candidates.append(diagnostic.fixes[0])
+        seen = set()
+        chosen = []
+        for fix in sorted(candidates, key=lambda item: (item.start, item.end)):
+            key = (fix.start, fix.end, fix.text)
+            if key in seen:
+                continue
+            if chosen and fix.start < chosen[-1].end:
+                continue
+            seen.add(key)
+            chosen.append(fix)
+        if not chosen:
+            return False
+
+        document = editor.property("textDocument")
+        text_document = None if document is None else document.textDocument()
+        if text_document is None:
+            return False
+        caret = int(editor.property("cursorPosition"))
+        cursor = QTextCursor(text_document)
+        cursor.beginEditBlock()
+        try:
+            for fix in reversed(chosen):
+                cursor.setPosition(fix.start)
+                cursor.setPosition(
+                    fix.end, QTextCursor.MoveMode.KeepAnchor
+                )
+                cursor.insertText(fix.text)
+            for fix in chosen:
+                if fix.start < caret:
+                    caret += len(fix.text) - (fix.end - fix.start)
+        finally:
+            cursor.endEditBlock()
+        new_length = text_document.characterCount() - 1
+        position = max(0, min(caret, new_length))
+        QMetaObject.invokeMethod(
+            editor,
+            "select",
+            Qt.ConnectionType.DirectConnection,
+            Q_ARG(int, position),
+            Q_ARG(int, position),
+        )
+        return True
 
     @Slot(QObject, int, int, str, int)
     def applyCompletion(

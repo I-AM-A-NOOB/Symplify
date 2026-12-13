@@ -19,8 +19,10 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from .lexer import Token, TokenKind, tokenize
+from .lexer import TokenKind, name_token_at, tokenize
 from .names import EXPRESSION_CALLABLES, SYMPY_CONSTANTS
+from .signatures import signature_for
+from .symbol_docs import documentation
 from .worker_protocol import ParsePolicy
 
 #: Candidate kinds, as the popup displays them.
@@ -29,15 +31,6 @@ CONSTANT = "constant"
 FUNCTION = "function"
 
 _KIND_RANK = {VARIABLE: 0, CONSTANT: 1, FUNCTION: 2}
-
-#: A name token can be completed by replacing its whole extent. A caret in a
-#: ``STRING`` is data (``Symbol("x")``), not a name to complete.
-_NAME_KINDS = frozenset({
-    TokenKind.NAME,
-    TokenKind.VARIABLE,
-    TokenKind.CALLABLE,
-    TokenKind.CONSTANT,
-})
 
 #: How many candidates one answer may hold. The popup shows eight at a time;
 #: this cap keeps a one-letter prefix from serialising the whole SymPy table.
@@ -62,6 +55,10 @@ class CompletionItem:
     replace_start: int
     replace_end: int
     caret_offset: int
+    #: The floating document shown beside the list; empty hides the panel.
+    documentation: str = ""
+    #: The call signature shown above the document, when the name has one.
+    signature: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         """The QML-facing shape (camelCase, one object per row)."""
@@ -73,6 +70,8 @@ class CompletionItem:
             "replaceStart": self.replace_start,
             "replaceEnd": self.replace_end,
             "caretOffset": self.caret_offset,
+            "documentation": self.documentation,
+            "signature": self.signature,
         }
 
 
@@ -83,33 +82,31 @@ class _Entry:
     label: str
     kind: str
     detail: str = ""
+    documentation: str = ""
+    signature: str = ""
 
 
 def _static_entries() -> list[_Entry]:
     """The parts of SymPy's namespace the parser resolves, as candidates."""
     constants = sorted(SYMPY_CONSTANTS)
     callables = sorted(EXPRESSION_CALLABLES)
-    entries = [_Entry(name, CONSTANT, "constant") for name in constants]
-    entries.extend(_Entry(name, FUNCTION, "function") for name in callables)
-    return entries
+
+    def entry(name: str, kind: str) -> _Entry:
+        spec = signature_for(name)
+        return _Entry(
+            name,
+            kind,
+            kind,
+            documentation(name),
+            spec.display if spec is not None else "",
+        )
+
+    return [entry(name, CONSTANT) for name in constants] + [
+        entry(name, FUNCTION) for name in callables
+    ]
 
 
 _STATIC = tuple(_static_entries())
-
-
-def _name_token(tokens: list[Token], caret: int) -> Token | None:
-    """The name token containing ``caret``, or None.
-
-    ``caret == token.start + token.length`` counts: a caret at the end of a
-    just-typed name is the normal completion position.
-    """
-    for token in tokens:
-        if token.kind not in _NAME_KINDS:
-            continue
-        end = token.start + token.length
-        if token.start <= caret <= end:
-            return token
-    return None
 
 
 def _score(label: str, prefix: str) -> int | None:
@@ -157,7 +154,7 @@ def completion_at(
 
     scope = {} if scope is None else scope
     tokens = tokenize(text, scope, policy)
-    token = _name_token(tokens, caret)
+    token = name_token_at(tokens, caret, include_end=True)
     if token is None:
         if not allow_empty:
             return []
@@ -191,7 +188,15 @@ def completion_at(
         if name in seen:
             continue
         seen.add(name)
-        entries.append(_Entry(name, VARIABLE, str(detail) if detail else "variable"))
+        type_label = str(detail) if detail else "variable"
+        entries.append(
+            _Entry(
+                name,
+                VARIABLE,
+                type_label,
+                f"Stored variable of type {type_label}.",
+            )
+        )
     for entry in _STATIC:
         if entry.label in seen:
             continue
@@ -218,6 +223,8 @@ def completion_at(
                 replace_start=replace_start,
                 replace_end=replace_end,
                 caret_offset=len(entry.label),
+                documentation=entry.documentation,
+                signature=entry.signature,
             )
         )
     return items
